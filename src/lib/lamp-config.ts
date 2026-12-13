@@ -61,14 +61,14 @@ export const NEUTRAL_LAMP_KELVIN = 4500;
 export const NEUTRAL_NOCTURNE_KELVIN = 6500;
 
 export const DEFAULT_LAMP_CONFIG: LampConfig = {
-  heightPx: 240,
+  heightPx: 280,
   kelvin: NEUTRAL_LAMP_KELVIN,
   nocturneAngleDeg: 125,
   nocturneElevationPx: 66,
   nocturneGlow: 1.15,
   nocturneKelvin: NEUTRAL_NOCTURNE_KELVIN,
-  poolRadiusPx: 900,
-  roomDim: 1,
+  poolRadiusPx: 1000,
+  roomDim: 0.8,
 };
 
 /**

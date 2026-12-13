@@ -20,7 +20,7 @@ describe("lamp rig and entrance", () => {
     );
     settle();
     expect(lamp.getNocturneMix()).toBe(0);
-    expect(lamp.getEffectiveLampHeight()).toBe(240);
+    expect(lamp.getEffectiveLampHeight()).toBe(280);
 
     lamp.setLightingMode("nocturne");
     expect(frames.size).toBe(1);
@@ -52,7 +52,7 @@ describe("lamp rig and entrance", () => {
     lamp.setLightingMode("lamp");
     settle();
     expect(lamp.getNocturneMix()).toBe(0);
-    expect(lamp.getEffectiveLampHeight()).toBe(240);
+    expect(lamp.getEffectiveLampHeight()).toBe(280);
   });
 
   it("publishes the day-to-night glide as --night variables", () => {
@@ -96,7 +96,7 @@ describe("lamp rig and entrance", () => {
     settle();
     const lampRig = lamp.getStudioRig();
     expect(lampRig.nocturne).toBe(0);
-    expect(lampRig.lamp).toEqual({ x: 600, y: 320, z: 240 });
+    expect(lampRig.lamp).toEqual({ x: 600, y: 320, z: 280 });
     expect(lampRig.horizon.z).toBe(66);
     expect(
       Math.hypot(
@@ -119,7 +119,7 @@ describe("lamp rig and entrance", () => {
     const midRig = lamp.getStudioRig();
     expect(midRig.nocturne).toBeGreaterThan(0);
     expect(midRig.nocturne).toBeLessThan(1);
-    expect(midRig.lamp).toEqual({ x: 600, y: 320, z: 240 });
+    expect(midRig.lamp).toEqual({ x: 600, y: 320, z: 280 });
     settle();
     const nocturneRig = lamp.getStudioRig();
     expect(nocturneRig.nocturne).toBe(1);

@@ -83,7 +83,7 @@ describe("StudioRig screen computation & local affine projection", () => {
       rig,
       width: 200,
     });
-    expect(flat.pointLamp).toEqual({ x: 300, y: 50, z: 240 });
+    expect(flat.pointLamp).toEqual({ x: 300, y: 50, z: 280 });
     expect(flat.softboxDir.x).toBeCloseTo(STUDIO_SOFTBOX_DIR.x, 6);
     expect(flat.softboxDir.y).toBeCloseTo(STUDIO_SOFTBOX_DIR.y, 6);
     expect(flat.softboxDir.z).toBeCloseTo(STUDIO_SOFTBOX_DIR.z, 6);
@@ -103,7 +103,7 @@ describe("StudioRig screen computation & local affine projection", () => {
     expect(local.scale).toBeCloseTo(2, 6);
     expect(local.pointLamp.x).toBeCloseTo(100, 4);
     expect(local.pointLamp.y).toBeCloseTo(50 - 200 / 2, 4);
-    expect(local.pointLamp.z).toBeCloseTo(120, 4);
+    expect(local.pointLamp.z).toBeCloseTo(140, 4);
     expect(local.stripA.z).toBeCloseTo(66 / 2, 4);
     expect(local.stripB.z).toBeCloseTo(66 / 2, 4);
     expect(
