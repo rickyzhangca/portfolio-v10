@@ -113,7 +113,7 @@ Use the local pnpm 12.11.2 and its shared store, not a separate pnpm version.
 ## Project layout
 - Document and persistent canvas session shell: `src/router/root.tsx`
 - Route configuration: `src/router/routes.ts`, `react-router.config.ts`
-- Client canvas: `src/app.tsx` is shared; `src/router/root-canvas.tsx` chooses `src/app-compact.tsx` or `src/app-desktop.tsx` before requesting any scene modules. Only the desktop entry loads the five desk toys and their renderers.
+- Client canvas: `src/app.tsx` is shared; `src/router/root-canvas.tsx` chooses `src/app-compact.tsx` or `src/app-desktop.tsx` before requesting any scene modules. Only the desktop entry loads the five desk toys and their renderers. Keep the entry import asynchronous but mount its result via state: `React.lazy` delayed the hidden desk and GPU startup by about 280ms on a local production build while Suspense waited to retry.
 - Route/scene composition: `src/scenes/*`
 - Reusable UI: `src/components/**`
 - Canvas-specific UI: `src/components/canvas/**`

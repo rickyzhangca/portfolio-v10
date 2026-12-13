@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const loadDesktop = vi.hoisted(() => vi.fn());
@@ -24,6 +24,7 @@ const canvasProps = {
 };
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.resetModules();
   vi.unstubAllGlobals();
 });
@@ -41,11 +42,13 @@ describe("canvas startup", () => {
     expect(loadDesktop).not.toHaveBeenCalled();
   });
 
-  it("loads the desktop entry at 640px", async () => {
+  it("mounts the desktop at 640px without waiting for a retry timer", async () => {
     vi.stubGlobal("innerWidth", 640);
     const { renderRootCanvas } = await import("./root-canvas");
+    vi.useFakeTimers();
     render(renderRootCanvas(canvasProps));
-    await screen.findByText("Desktop desk");
+    await act(() => vi.dynamicImportSettled());
+    expect(screen.getByText("Desktop desk")).toBeTruthy();
     expect(loadDesktop).toHaveBeenCalledOnce();
   });
 });
