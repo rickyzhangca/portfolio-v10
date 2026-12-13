@@ -1,6 +1,7 @@
 import ipadProMeta from "@/assets/moss-world/ipad-pro.json";
 import { getMossCameraScale, MOSS_FLOOR } from "@/lib/moss-floor";
 import { MOSS_MEDIA_ASPECT, MOSS_MEDIA_BOX } from "@/lib/moss-screen-layout";
+import { MOSS_FLIGHT_EYE } from "./moss-flight-mode";
 import type { CloudTargets, SharedMossGpu } from "./moss-renderer-gpu-types";
 import { writeLens } from "./moss-renderer-lens";
 import type { SlideSlot } from "./moss-renderer-media";
@@ -163,6 +164,7 @@ export const writeMossFrame = ({
   // The screenshot's box on the screen (world px): its inset and its foot.
   f[FRAME.theme + 1] = media.x;
   f[FRAME.theme + 2] = media.y + media.height;
+  f[FRAME.theme + 3] = MOSS_FLIGHT_EYE;
   writeLens(
     f,
     FRAME.lens0Rect,

@@ -2,9 +2,20 @@
   * {
     @apply border-border;
   }
-  /* No focus outline anywhere: the orange ring read as a stray highlight. */
+  /* No focus ring anywhere, outline or Tailwind ring, the Liquid Glass
+     kit's included (it is vendored and keeps its own ring classes): the
+     ring read as a stray highlight. Important declarations in this first
+     layer outrank every utility. The kit's slider rings its track, not the
+     focused input, so that ancestor is cleared too. */
+  :focus,
+  :focus-visible,
+  :has(input[type="range"]:focus-visible) {
+    outline: none !important;
+  }
+  :focus,
   :focus-visible {
-    outline: none;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
   }
   /*
    * At least a screen tall. `min-height: 100%` resolved to nothing on

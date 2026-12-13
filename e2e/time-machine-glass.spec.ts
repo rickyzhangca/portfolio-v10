@@ -105,7 +105,7 @@ test("clear room glass reflects moving windows in real time", async ({
     .toBeLessThan(2);
   await page.keyboard.press("Enter");
   await expect(back).toBeFocused();
-  await expect(back).toHaveCSS("outline-style", "solid");
+  await expect(back).toHaveCSS("outline-style", "none");
   await expect
     .poll(async () => (await sampleTopRim(back)).redMinusBlue, {
       timeout: 700,

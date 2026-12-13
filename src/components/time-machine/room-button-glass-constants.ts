@@ -1,10 +1,11 @@
 import { DESIGN_HEIGHT, type Rgb } from "@/components/liquid-glass/engine";
+import { GLASS_ACTION_PX } from "@/lib/glass-tokens";
 
 /** Squircle (superellipse, exponent 4) handle length, matching `time-machine.ts`. */
 export const SQUIRCLE_HANDLE = 0.909;
 
 /** Side of each room control button, in CSS px. */
-export const BUTTON_PX = 56;
+export const BUTTON_PX = GLASS_ACTION_PX;
 /**
  * Optical reference height in CSS px: taller than the 56px button so the rim
  * mirror (`MIRROR.reach * 96 ≈ 53px`) reaches across the gap to the window

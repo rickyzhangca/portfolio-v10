@@ -28,5 +28,5 @@ Craft shows how much the people behind a product cared about making it. Look and
 
 - **Iterate in small steps**: Consistent small wins beat draining our momentum in endless back-and-forth. Keep shipping.
 - **Own the problem**: I like being the DRI on a problem area and seeing it through end to end.
-- **Build tools for others**: Some of my favorite work is building systems and tools that make other people faster.
+- **Be trusted**: Not by being perfect, but by owning my work. If something's wrong, I'll fix it. If something's bad, I'll unship it.
 - **Remote-first, non-corporate teams**: Life is short. Energy spent commuting is better spent building things we're proud of with ambitious people.

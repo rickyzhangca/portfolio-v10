@@ -17,14 +17,16 @@ describe("moss flight curve", () => {
 
   it("settles into the destination more gently than it leaves", () => {
     const step = 0.005;
-    const cruise = travel(0.5, 0.5 + step);
     expect(travel(1 - step, 1)).toBeGreaterThan(0);
     expect(travel(1 - step, 1)).toBeLessThan(travel(0, step));
-    expect(travel(0.9, 0.9 + step)).toBeLessThan(cruise * 0.75);
+    // Slower than just after the pull-away (the cloud deck is slower still).
+    expect(travel(0.9, 0.9 + step)).toBeLessThan(
+      travel(0.15, 0.15 + step) * 0.75
+    );
   });
 
-  it("never holds a constant cruise speed", () => {
-    expect(travel(0.45, 0.55)).toBeGreaterThan(travel(0.2, 0.3) * 1.05);
+  it("lingers in the cloud deck rather than holding a constant cruise", () => {
+    expect(travel(0.45, 0.55)).toBeLessThan(travel(0.2, 0.3) * 0.85);
   });
 
   it("leaves the sky quickly and lands on the desk softly", () => {

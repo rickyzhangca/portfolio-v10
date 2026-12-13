@@ -1,0 +1,107 @@
+/* Shared glass tokens: the one recipe every glass face drawn in CSS uses (the
+   toolbar's resting faces, the playground's frost, Moss World's fallback), and
+   the hover and press every glass control answers with. The numbers in
+   `src/lib/glass-tokens.ts` mirror the scales here, for glass drawn on the GPU
+   that must follow its DOM button (`tools/glass-tokens.test.ts` keeps them in
+   step).
+   They live on the root, where Nocturne puts `dark`, so a face inherits the
+   night values the moment the class lands. */
+:root {
+  /* Fill: a light glance from the upper left over a deeper middle. The three
+     stops are separate colours so a registered copy can glide between day and
+     night (the playground's popover). */
+  --glass-fill-a: rgb(255 255 255 / 0.86);
+  --glass-fill-b: rgb(255 255 255 / 0.68);
+  --glass-fill-c: rgb(255 255 255 / 0.78);
+  --glass-fill-at: 52%;
+  --glass-fill: linear-gradient(
+    155deg,
+    var(--glass-fill-a) 0%,
+    var(--glass-fill-b) var(--glass-fill-at),
+    var(--glass-fill-c) 100%
+  );
+  /* Directional Fresnel rim: bright at the lit corner and its echo. */
+  --glass-rim: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.96) 0%,
+    rgb(255 255 255 / 0.32) 30%,
+    rgb(0 0 0 / 0.09) 52%,
+    rgb(255 255 255 / 0.28) 74%,
+    rgb(255 255 255 / 0.86) 100%
+  );
+  --glass-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.85),
+    inset 0 -1px 2px rgb(0 0 0 / 0.06),
+    0 0 0 0.5px rgb(0 0 0 / 0.08),
+    0 4px 14px -2px rgb(0 0 0 / 0.1),
+    0 1px 3px rgb(0 0 0 / 0.06);
+  /* Frost for a control (a 40-56px button) and for a surface (a panel or a
+     dock), which needs more to keep its text readable over a busy desk. */
+  --glass-backdrop: blur(6px) saturate(1.9) brightness(1.04);
+  --glass-backdrop-surface: blur(18px) saturate(1.8) brightness(1.04);
+  /* Interaction. */
+  --glass-hover-scale: 1.05;
+  --glass-press-scale: 0.95;
+  --glass-press-duration: 220ms;
+  --glass-press-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --glass-fill-a: rgb(18 20 24 / 0.5);
+  --glass-fill-b: rgb(13 15 19 / 0.58);
+  --glass-fill-c: rgb(9 11 14 / 0.66);
+  --glass-fill-at: 24%;
+  --glass-rim: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.48) 0%,
+    rgb(255 255 255 / 0.12) 30%,
+    rgb(255 255 255 / 0.04) 52%,
+    rgb(255 255 255 / 0.1) 74%,
+    rgb(255 255 255 / 0.34) 100%
+  );
+  --glass-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.22),
+    inset 0 -1px 2px rgb(0 0 0 / 0.35),
+    0 0 0 0.5px rgb(0 0 0 / 0.42),
+    0 6px 18px -2px rgb(0 0 0 / 0.45),
+    0 2px 5px rgb(0 0 0 / 0.3);
+  --glass-backdrop: blur(8px) saturate(1.9) brightness(1.06);
+}
+
+@layer components {
+  /* Hover grows a glass control and a press gives under the finger. The
+     individual `scale` property composes with any transform the kit or a
+     flight sets, and each control keeps its own transition (a curve, or the
+     time machine's spring). A control the kit is morphing is left alone. */
+  .glass-press:not([data-glass-morphing], [data-morphing]):hover {
+    scale: var(--glass-hover-scale);
+  }
+  .glass-press:not([data-glass-morphing], [data-morphing]):active {
+    scale: var(--glass-press-scale);
+  }
+  /* A face's rim: the token gradient in a 1px ring, masked to the border. */
+  .glass-rim::after {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    pointer-events: none;
+    content: "";
+    background: var(--glass-rim);
+    border-radius: inherit;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-press:not([data-glass-morphing], [data-morphing]):hover,
+  .glass-press:not([data-glass-morphing], [data-morphing]):active {
+    scale: none;
+  }
+}

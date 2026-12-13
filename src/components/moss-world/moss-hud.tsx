@@ -137,8 +137,8 @@ export const MossHud = ({
         <button
           aria-label="Back to desk"
           className={tw(
-            "flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-900 transition-[transform,opacity,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.08] hover:text-black active:scale-[0.93] dark:text-neutral-100 dark:hover:text-white",
-            isFallback ? "moss-hud-fallback" : "bg-transparent",
+            "glass-press flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-900 transition-[scale,opacity,color] duration-(--glass-press-duration) ease-(--glass-press-ease) hover:text-black dark:text-neutral-100 dark:hover:text-white",
+            isFallback ? "moss-hud-fallback glass-rim" : "bg-transparent",
             !uiVisible && "pointer-events-none opacity-0"
           )}
           data-moss-back=""

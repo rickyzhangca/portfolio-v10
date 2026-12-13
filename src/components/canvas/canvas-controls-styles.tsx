@@ -3,7 +3,7 @@ import type { ColorScheme } from "@/lib/color-scheme";
 
 /** 40px glass circles, grown to 44px touch targets on coarse pointers. */
 export const ICON_BUTTON =
-  "canvas-control canvas-control-face canvas-control-button !h-10 !w-10 !px-0 pointer-coarse:!h-11 pointer-coarse:!w-11";
+  "canvas-control canvas-control-face canvas-control-button glass-press !h-10 !w-10 !px-0 pointer-coarse:!h-11 pointer-coarse:!w-11";
 /**
  * The kit's tabs stood upright with square 32px items (36px on coarse
  * pointers). Their grey well stays: on the card's white glass it is what
@@ -18,7 +18,7 @@ export const SCHEME_TABS =
 // The glass snapshots computed icon colours. A CSS colour transition here
 // would bake its first (old theme) frame into the whole landing animation.
 export const SCHEME_OPTION =
-  "relative inline-flex size-8 cursor-pointer select-none items-center justify-center rounded-full text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#3291ff] pointer-coarse:size-9";
+  "relative inline-flex size-8 cursor-pointer select-none items-center justify-center rounded-full text-[15px] font-semibold outline-none pointer-coarse:size-9";
 export const RESTING_PILL =
   "pointer-events-none absolute inset-0 rounded-full bg-(--scheme-highlight) shadow-[0_1px_3px_rgb(0_0_0/0.08),inset_0_0.5px_0_rgb(255_255_255/0.85)] dark:shadow-[0_1px_3px_rgb(0_0_0/0.28),inset_0_0.5px_0_rgb(255_255_255/0.2)] [[data-glass-traveling]_&]:opacity-0";
 export const SCHEME_CARD =

@@ -10,7 +10,7 @@ export const PLANE_LAUNCH_HANDOFF_MS = 620;
 /** Total takeoff spiral duration (ms) before dissolving into the rising clouds. */
 export const PLANE_TAKEOFF_DURATION_MS = 1950;
 /** Delay (ms) after Moss World Descent begins before the plane emerges from clouds. */
-export const PLANE_LANDING_DELAY_MS = 1480;
+export const PLANE_LANDING_DELAY_MS = 2050;
 /** Total descending approach + touchdown flare + side tip-over duration (ms). */
 export const PLANE_LANDING_DURATION_MS = 1820;
 

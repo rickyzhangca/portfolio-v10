@@ -1,3 +1,4 @@
+import { getGlassSwellPx } from "@/lib/glass-tokens";
 import { getFlightLens } from "./moss-flight-lens";
 import type {
   MossGlassLens,
@@ -91,7 +92,8 @@ export const getMossFrameState = (
   } else if (rawBackLens) {
     const hover = refs.backHoverCurRef.current;
     const press = refs.backPressCurRef.current;
-    const swell = hover * 5 - press * 4.5;
+    // The lens grows and gives as the DOM button's `scale` does.
+    const swell = getGlassSwellPx(rawBackLens.height, hover, press);
     if (Math.abs(swell) > 0.01 || hover > 0.005 || press > 0.005) {
       const nextW = rawBackLens.width + swell;
       const nextH = rawBackLens.height + swell;

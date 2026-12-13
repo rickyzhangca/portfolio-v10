@@ -51,7 +51,7 @@ export const SheetLink = ({ layout, transform }: SheetLinkProps) => {
       style={{ transform, transformOrigin: "0 0" }}
     >
       <a
-        className="no-drag invisible absolute inline-flex cursor-pointer items-center whitespace-nowrap text-transparent decoration-[#1d1c1a] decoration-[0.7px] underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-1 focus-visible:outline-[#1d1c1a] in-data-[open=true]:visible"
+        className="no-drag invisible absolute inline-flex cursor-pointer items-center whitespace-nowrap text-transparent decoration-[#1d1c1a] decoration-[0.7px] underline-offset-2 hover:underline focus-visible:underline in-data-[open=true]:visible"
         href={BLOCK_LINK.url}
         rel="noopener noreferrer"
         style={{

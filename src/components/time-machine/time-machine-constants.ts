@@ -114,11 +114,11 @@ export const smoothstep = (edge0: number, edge1: number, value: number) => {
  * than dimming, and every press gives under the finger.
  */
 export const STEP_BUTTON_CLASS =
-  "pointer-events-auto flex size-14 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/5 text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white data-[morphing]:outline-transparent motion-safe:active:scale-90 disabled:pointer-events-none disabled:scale-50 disabled:opacity-0 data-[away]:pointer-events-none data-[away]:scale-50 data-[away]:opacity-0";
+  "glass-press pointer-events-auto flex size-14 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/5 text-white hover:bg-white/10 disabled:pointer-events-none disabled:scale-50 disabled:opacity-0 data-[away]:pointer-events-none data-[away]:scale-50 data-[away]:opacity-0";
 /** A little overshoot as a button comes back or is let go. */
 export const BUTTON_SPRING = springCss(620, 26);
 export const STEP_BUTTON_STYLE = {
-  transition: `background-color 150ms ease, opacity 160ms ease, outline-color 120ms ease, scale ${BUTTON_SPRING.duration}ms ${BUTTON_SPRING.easing}`,
+  transition: `background-color 150ms ease, opacity 160ms ease, scale ${BUTTON_SPRING.duration}ms ${BUTTON_SPRING.easing}`,
 } as const;
 
 /** Newest first: the timeline runs from the present into the past. */

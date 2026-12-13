@@ -53,7 +53,7 @@ export const MossDock = ({
       aria-label="Fun projects dock"
       className={tw(
         "relative flex shrink-0 items-end transition-opacity duration-220 ease-out",
-        isFallback && "moss-hud-fallback",
+        isFallback && "moss-hud-fallback glass-rim",
         !visible && "pointer-events-none opacity-0"
       )}
       data-moss-dock=""
@@ -87,7 +87,7 @@ export const MossDock = ({
         >
           <span
             // The icons' own corners are ~26% of a side at any magnification.
-            className="block h-full w-full overflow-hidden rounded-[26.3%] shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 group-focus-visible:ring-2 group-focus-visible:ring-white group-active:scale-95"
+            className="block h-full w-full overflow-hidden rounded-[26.3%] shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 group-active:scale-(--glass-press-scale)"
           >
             <img
               alt=""

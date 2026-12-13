@@ -56,9 +56,9 @@ export const MossScreenInfo = ({
         />
         <h2 className="font-semibold text-white" style={BODY}>
           <a
-            className="pointer-events-auto inline-flex items-center gap-1 rounded-xs hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            href={project.url}
+            className="pointer-events-auto inline-flex items-center gap-1 rounded-xs hover:underline"
             data-project={project.id}
+            href={project.url}
             onClick={trackTitleClick}
             rel="noopener noreferrer"
             target="_blank"
@@ -74,7 +74,7 @@ export const MossScreenInfo = ({
         </h2>
         {project.slides.length > 1 ? (
           <button
-            className="pointer-events-auto sr-only focus:not-sr-only focus:w-fit focus:rounded-sm focus:bg-white focus:px-2 focus:py-1 focus:text-[12px] focus:text-neutral-950 focus:outline-2 focus:outline-offset-2"
+            className="pointer-events-auto sr-only focus:not-sr-only focus:w-fit focus:rounded-sm focus:bg-white focus:px-2 focus:py-1 focus:text-[12px] focus:text-neutral-950"
             onClick={onNextSlide}
             type="button"
           >

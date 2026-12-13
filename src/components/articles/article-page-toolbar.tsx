@@ -33,8 +33,7 @@ function ArticleToolbarGlass() {
 
 const CONTROL_FACE =
   "relative isolate shrink-0 rounded-full shadow-md ring-1 ring-black/5";
-const LINK_FACE =
-  "inline-flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]";
+const LINK_FACE = "inline-flex items-center justify-center rounded-full";
 
 export function ArticlePageToolbar(props: ArticleLanguageLinksProps) {
   const { locale } = props;

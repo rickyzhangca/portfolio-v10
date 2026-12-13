@@ -110,7 +110,7 @@ export const LightDirectionDial = () => {
         aria-valuemin={0}
         aria-valuenow={nocturneAngleDeg}
         aria-valuetext={`${nocturneAngleDeg}°`}
-        className="relative cursor-crosshair rounded-full bg-current/[0.04] outline outline-current/15 focus-visible:outline-2 focus-visible:outline-current/60"
+        className="relative cursor-crosshair rounded-full bg-current/[0.04] outline outline-current/15"
         onKeyDown={handleKeyDown}
         onLostPointerCapture={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
