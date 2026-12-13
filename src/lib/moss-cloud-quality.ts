@@ -7,7 +7,8 @@ const REDUCED_SCALE = 70 / 85;
 // The cloud buffer normally has 85 samples per 100 CSS px, before its cap.
 // Keep one tier through the whole trip, including a mid-flight reversal.
 export const MOSS_FLIGHT_SCALE = 45 / 85;
-export const MOSS_LIGHT_GRID_CEILING = 0.5;
+// Above this the perspective eye blends into the resting camera.
+export const MOSS_LIGHT_GRID_CEILING = 0.72;
 
 export const requestsMossAdaptiveQuality = (search: string) =>
   new URLSearchParams(search).get("moss-quality") === "adaptive";

@@ -126,7 +126,7 @@ describe("MossWorld", () => {
     expect(cloud()).toBe(0);
     expect(wrapper.style.transform).not.toBe(ground);
     expect(onRequestClose).not.toHaveBeenCalled();
-    // Only the rest of the descent remains (a full one would end at 4150).
+    // Only the rest of the descent remains, not a full trip from the sky.
     frame(2700);
     expect(onRequestClose).toHaveBeenCalledOnce();
     expect(onAscentComplete).not.toHaveBeenCalled();

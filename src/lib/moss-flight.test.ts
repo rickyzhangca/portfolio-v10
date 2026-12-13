@@ -1,11 +1,66 @@
 import { describe, expect, it } from "vitest";
-import { getMossFlightPose, getMossFlightProgress } from "./moss-flight";
+import {
+  CLOUD_BASE_HEIGHT,
+  getMossEyeZ,
+  getMossFlightDuration,
+  getMossFlightPose,
+  getMossFlightProgress,
+  MOSS_CLOUD_SEAL,
+} from "./moss-flight";
+import { PLANE_LANDING_DELAY_MS } from "./plane-flight-poses";
 
 const travel = (start: number, end: number) =>
   getMossFlightPose(end, "ascent").height -
   getMossFlightPose(start, "ascent").height;
 
 describe("moss flight curve", () => {
+  it.each([
+    ["ascent", 572.986, 1516.3, 810.714],
+    ["descent", 635.057, 1574.723, 790.22],
+  ] as const)(
+    "extends only the cloud crossing by half on %s",
+    (direction, before, crossing, after) => {
+      const top = CLOUD_BASE_HEIGHT + (1 - CLOUD_BASE_HEIGHT) * MOSS_CLOUD_SEAL;
+      const duration = getMossFlightDuration(direction);
+      const baseMs =
+        getMossFlightProgress(CLOUD_BASE_HEIGHT, direction) * duration;
+      const topMs = getMossFlightProgress(top, direction) * duration;
+      expect(Math.min(baseMs, topMs)).toBeCloseTo(before, 1);
+      expect(Math.abs(topMs - baseMs)).toBeCloseTo(crossing * 1.5, 1);
+      expect(duration - Math.max(baseMs, topMs)).toBeCloseTo(after, 1);
+      // The first half is mostly transparent mist. Keep its original timing.
+      const middle = CLOUD_BASE_HEIGHT + (1 - CLOUD_BASE_HEIGHT) * 0.5;
+      const middleMs = getMossFlightProgress(middle, direction) * duration;
+      const mistMs = direction === "ascent" ? 1157 : 1260;
+      expect(Math.abs(middleMs - baseMs)).toBeCloseTo(mistMs, -1);
+      const billows = CLOUD_BASE_HEIGHT + (1 - CLOUD_BASE_HEIGHT) * 0.56;
+      const billowsMs = getMossFlightProgress(billows, direction) * duration;
+      expect(Math.abs(topMs - billowsMs)).toBeGreaterThan(800);
+      if (direction === "descent") {
+        expect(baseMs - PLANE_LANDING_DELAY_MS).toBeCloseTo(160, 0);
+      }
+    }
+  );
+
+  it.each(["ascent", "descent"] as const)(
+    "keeps moving through fresh volume during %s",
+    (direction) => {
+      const duration = getMossFlightDuration(direction);
+      const sign = direction === "ascent" ? 1 : -1;
+      const eye = (ms: number) =>
+        getMossEyeZ(getMossFlightPose(ms / duration, direction).cloud);
+      // Sample 50ms windows through the billows. The old slow motion
+      // covered only ~5 world px per window at the centre.
+      for (let ms = 0; ms < duration; ms += 50) {
+        const z = eye(ms);
+        if (z >= -170 && z <= 380) {
+          expect((eye(ms + 50) - z) * sign).toBeGreaterThan(18);
+        }
+      }
+      expect(getMossEyeZ(0.66) - getMossEyeZ(0.52)).toBeGreaterThan(590);
+    }
+  );
+
   it("answers a departure at once, then builds speed", () => {
     const step = 0.005;
     const cruise = travel(0.5, 0.5 + step);
@@ -19,9 +74,11 @@ describe("moss flight curve", () => {
     const step = 0.005;
     expect(travel(1 - step, 1)).toBeGreaterThan(0);
     expect(travel(1 - step, 1)).toBeLessThan(travel(0, step));
-    // Slower than just after the pull-away (the cloud deck is slower still).
-    expect(travel(0.9, 0.9 + step)).toBeLessThan(
-      travel(0.15, 0.15 + step) * 0.75
+    // Compare the same 14.5ms windows on the original 2900ms clock.
+    const scale = 2900 / getMossFlightDuration("ascent");
+    const settle = 1 - 0.1 * scale;
+    expect(travel(settle, settle + step * scale)).toBeLessThan(
+      travel(0.15 * scale, (0.15 + step) * scale) * 0.75
     );
   });
 

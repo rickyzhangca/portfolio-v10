@@ -1,5 +1,9 @@
 import { syncPausedLampNow } from "@/components/lighting/desk-lamp";
-import { getMossFlightPose, MOSS_CLOUD_SEAL } from "@/lib/moss-flight";
+import {
+  getMossFlightDuration,
+  getMossFlightPose,
+  MOSS_CLOUD_SEAL,
+} from "@/lib/moss-flight";
 import { getMossIpadFlight } from "./moss-flight-mode";
 import {
   applyDeskFlightStyle,
@@ -13,9 +17,6 @@ import {
   computePierceMist,
 } from "./moss-world-environment";
 import type { MossWorldRefs } from "./moss-world-refs";
-
-export const ASCENT_DURATION_MS = 2900;
-export const DESCENT_DURATION_MS = 3000;
 
 interface FlightOptions {
   height: number;
@@ -47,7 +48,7 @@ export const advanceMossFlight = ({
   }
   refs.transitionStartMsRef.current ??= now;
   const ascending = phase === "ascent";
-  const duration = ascending ? ASCENT_DURATION_MS : DESCENT_DURATION_MS;
+  const duration = getMossFlightDuration(phase);
   const u = reduced
     ? 1
     : clamp((now - refs.transitionStartMsRef.current) / duration, 0, 1);

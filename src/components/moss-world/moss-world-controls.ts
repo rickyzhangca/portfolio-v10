@@ -1,6 +1,9 @@
 import { useCallback, useLayoutEffect } from "react";
 import { pauseLamp } from "@/components/lighting/desk-lamp";
-import { getMossFlightProgress } from "@/lib/moss-flight";
+import {
+  getMossFlightDuration,
+  getMossFlightProgress,
+} from "@/lib/moss-flight";
 import {
   getDefaultMossCamera,
   MOSS_FLOOR,
@@ -15,7 +18,6 @@ import {
   getViewportSize,
   prefersReducedMotion,
 } from "./moss-world-environment";
-import { DESCENT_DURATION_MS } from "./moss-world-flight";
 import type { MossWorldRefs } from "./moss-world-refs";
 
 interface ControlOptions {
@@ -117,7 +119,7 @@ export const useMossControls = ({
         refs.transitionStartMsRef.current =
           performance.now() -
           getMossFlightProgress(refs.flightHeightRef.current, "descent") *
-            DESCENT_DURATION_MS;
+            getMossFlightDuration("descent");
         refs.ambientDeadlineRef.current = null;
         scheduleFrame();
         return;

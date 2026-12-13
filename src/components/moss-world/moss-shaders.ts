@@ -1,7 +1,9 @@
 import { MOSS_LIGHT_GRID_CEILING } from "../../lib/moss-cloud-quality";
 import {
+  getMossEyeZ,
   MOSS_CLOUD_SEAL,
-  MOSS_FLIGHT_EYE_BASE_Z,
+  MOSS_CLOUD_TOP_Z,
+  MOSS_EXTRA_DEPTH,
   MOSS_FLIGHT_EYE_DISTANCE,
   MOSS_IPAD_ALTITUDE,
   MOSS_WORLD_SPAN_RATE,
@@ -47,7 +49,7 @@ struct Frame {
   scaleTime: vec4f,        // scale, time, dpr, reducedMotion
   worldSun: vec4f,         // world.xy, sunDir.xy
   windDt: vec4f,           // windDir.xy, dt, exposure
-  cloudFlags: vec4f,       // light grid active, unused, ptrActive, renderMode
+  cloudFlags: vec4f,       // light grid active, eye Z, ptrActive, renderMode
   pointerWorld: vec4f,     // ptrWorld.xy, ptrVelWorld.xy
   ripple: vec4f,           // rippleX, rippleY, rippleAge, rippleStrength
   ipadTransform: vec4f,    // ipadCenter.xy, ipadCos, ipadSin
@@ -511,11 +513,10 @@ fn sampleWake(world: vec2f) -> vec2f {
 }
 
 // Colossal close-up cloud deck far beneath the floating iPad (z in [0, 420], iPad high above at z = 560!).
-const CLOUD_Z_MIN = 0.0;
-const CLOUD_Z_MAX = 420.0;
+const EXTRA_DEPTH = ${MOSS_EXTRA_DEPTH.toFixed(1)};
+const CLOUD_Z_MAX = ${MOSS_CLOUD_TOP_Z.toFixed(1)};
 const IPAD_ALT_Z = ${MOSS_IPAD_ALTITUDE.toFixed(1)};
 const FLIGHT_EYE_DIST = ${MOSS_FLIGHT_EYE_DISTANCE.toFixed(3)};
-const FLIGHT_EYE_BASE_Z = ${MOSS_FLIGHT_EYE_BASE_Z.toFixed(3)};
 // Within this distance of the eye the vapour thins into eddies (world px), so
 // flying through a crown shows structured mist instead of a flat white wall.
 const NEAR_FOG_LO = 8.0;
@@ -523,11 +524,18 @@ const NEAR_FOG_HI = 110.0;
 // How much of the eye's fine vapour octaves this pixel's density carries (set per pixel).
 var<private> microDetail: f32 = 0.0;
 
+// Keep the original crown and base profiles. The new interior uses real
+// world Z for every noise octave, not a stretched copy of the old texture.
+fn cloudHeight(z: f32) -> f32 {
+  let bottom = -EXTRA_DEPTH * microDetail;
+  return clamp(max(z, min(0.36 * CLOUD_Z_MAX, z - bottom)) / CLOUD_Z_MAX, 0.0, 1.0);
+}
+
 // Evaluates 3D rolling cumulus density at world position p (z = altitude in [0, 420]).
 // All scales advect coherently with the air mass (no stationary clearing holes or mismatched
 // stencil speeds), while divergence-free 3D curl noise sculpts turbulent cauliflower crowns.
 fn sampleCloudDensity(p: vec3f, t: f32, wake: vec2f, detailLevel: bool, edgeRush: f32, ascentZ: f32) -> f32 {
-  let h = clamp((p.z - CLOUD_Z_MIN) / (CLOUD_Z_MAX - CLOUD_Z_MIN), 0.0, 1.0);
+  let h = cloudHeight(p.z);
   if (h <= 0.001 || h >= 0.999) {
     return 0.0;
   }
@@ -542,7 +550,7 @@ fn sampleCloudDensity(p: vec3f, t: f32, wake: vec2f, detailLevel: bool, edgeRush
   let covCoord = vec3f((p.xy - drift) / 3600.0, (p.z + ascentZ) * 0.00025 - t * 0.0012);
   let covSample = textureSampleLevel(cloudVol, repeatSamp, covCoord, 0.0);
   let covNorm = smoothstep(0.14, 0.62, covSample.r);
-  let coverage = clamp(0.28 + 0.60 * covNorm + edgeRush - length(wake) * 0.0014 * h, 0.10, 0.96);
+  var coverage = clamp(0.28 + 0.60 * covNorm + edgeRush - length(wake) * 0.0014 * h, 0.10, 0.96);
 
   // Vary cloud top altitude organically across the sky (low wispy shelves beside tall domes).
   let cloudTop = mix(0.62, 1.0, smoothstep(0.22, 0.78, covSample.g));
@@ -553,8 +561,16 @@ fn sampleCloudDensity(p: vec3f, t: f32, wake: vec2f, detailLevel: bool, edgeRush
 
   let xy = p.xy - drift - shearShift - wakePush;
   let boilZ = (p.z + ascentZ) * 0.00145 - t * 0.0038;
+  // Smaller, independent lobes in the extended core leave gaps between
+  // successive banks instead of a solid wall at the scale of the distant sky.
+  let interior = microDetail * (1.0 - smoothstep(140.0, 265.0, p.z));
   let baseCoord = vec3f(xy / 2100.0, boilZ);
-  let shape = textureSampleLevel(cloudVol, repeatSamp, baseCoord, 0.0);
+  var shape = textureSampleLevel(cloudVol, repeatSamp, baseCoord, 0.0);
+  if (interior > 0.0) {
+    let bank = textureSampleLevel(cloudVol, repeatSamp, vec3f(xy / 330.0, boilZ * 1.8), 0.0);
+    coverage = mix(coverage, 0.75, interior);
+    shape = mix(shape, bank, interior);
+  }
 
   // Sculpted Nubis Perlin-Worley cumulus carving.
   let baseFbm = shape.g * 0.625 + shape.b * 0.25 + shape.a * 0.125;
@@ -655,18 +671,17 @@ fn lightSpan() -> vec3f {
   if (frame.transition.x == 1.0) {
     return vec3f(viewport * 1.18, CLOUD_Z_MAX);
   }
-  let span = exp(-${MOSS_WORLD_SPAN_RATE} * (1.0 - ${MOSS_LIGHT_GRID_CEILING}));
-  let height = FLIGHT_EYE_BASE_Z + FLIGHT_EYE_DIST * span;
-  return vec3f(viewport * span, height * 1.02);
+  let height = ${(getMossEyeZ(MOSS_LIGHT_GRID_CEILING) + MOSS_EXTRA_DEPTH).toFixed(3)};
+  return vec3f(viewport * (1.02 * height / FLIGHT_EYE_DIST), CLOUD_Z_MAX + EXTRA_DEPTH);
 }
 
 @compute @workgroup_size(4, 4, 4)
 fn cs_main(@builtin(global_invocation_id) id: vec3u) {
   let size = vec3f(textureDimensions(sunlightOut));
   let uv = (vec3f(id) + 0.5) / size;
-  let p = vec3f(frame.viewportCam.zw, 0.0) + (uv - vec3f(0.5, 0.5, 0.0)) * lightSpan();
   let t = frame.scaleTime.y;
   microDetail = select(1.0, 0.0, frame.transition.x == 1.0);
+  let p = vec3f(frame.viewportCam.zw, -EXTRA_DEPTH * microDetail) + (uv - vec3f(0.5, 0.5, 0.0)) * lightSpan();
   let light = cloudVisibility(p, sunDir3(t), t, sampleWake(p.xy), 0.0, 0.0);
   textureStore(sunlightOut, id, vec4f(light.x / 6.0, light.y, 0.0, 0.0));
 }
@@ -704,8 +719,8 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   // classic zoom on a plane just under the cloud base, so the trip's pace is
   // unchanged, while nearer crowns grow faster than troughs and rush past the
   // edges. Before rest it hands back to the classic near-orthographic view.
-  let persp = frame.theme.w * (1.0 - smoothstep(0.72, 0.995, alt));
-  let eyeZ = FLIGHT_EYE_BASE_Z + FLIGHT_EYE_DIST * worldSpan;
+  let persp = frame.theme.w * (1.0 - smoothstep(${MOSS_LIGHT_GRID_CEILING}, 0.995, alt));
+  let eyeZ = frame.cloudFlags.y;
   let eyeDir = normalize(vec3f((worldBase - cam) / FLIGHT_EYE_DIST, -1.0));
   let rayDir = normalize(mix(classicDir, eyeDir, persp));
   let rayOrigin = mix(classicOrigin, vec3f(cam, eyeZ), persp);
@@ -736,8 +751,9 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   // The classic ray starts on the deck's top; the eye can start above it or inside.
   let invDown = 1.0 / max(-rayDir.z, 0.5);
   let enterDist = max(rayOrigin.z - CLOUD_Z_MAX, 0.0) * invDown;
-  let slabDist = max(rayOrigin.z - CLOUD_Z_MIN, 0.0) * invDown;
-  let coarseStep = max((slabDist - enterDist) / 22.0, 3.0);
+  let bottom = -EXTRA_DEPTH * persp;
+  let slabDist = max(rayOrigin.z - bottom, 0.0) * invDown;
+  let coarseStep = clamp((slabDist - enterDist) / 22.0, 3.0, CLOUD_Z_MAX * invDown / 22.0);
   let fineStep = coarseStep * 0.38;
 
   let wake = sampleWake(world);
@@ -783,27 +799,35 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
       break;
     }
     let p = rayOrigin + rayDir * dist;
+    // A distant sample covers more world space. Keep the near wisps fine
+    // but reach the lower billows before the fixed step budget runs out.
+    let stride = 1.0 + 2.5 * persp * smoothstep(125.0, 430.0, dist - enterDist);
+    let budgetStep = persp * (slabDist - dist) / f32(maxSteps - i);
 
     if (!inCloud) {
       let coarseD = sampleCloudDensity(p, t, wake, false, edgeRush, ascentZ);
       if (coarseD > 0.002) {
         inCloud = true;
         zeroRun = 0;
-        dist = max(rayStart, dist - coarseStep * 0.7);
+        // Repeatedly backing up at thin edges can exhaust the march
+        // before reaching the next bank. Taper that search in flight.
+        let backtrack = 1.0 - persp * smoothstep(24.0, 36.0, f32(i));
+        dist = max(rayStart, dist - coarseStep * stride * 0.7 * backtrack);
         continue;
       }
-      dist += coarseStep;
+      dist += max(coarseStep * stride, budgetStep);
       continue;
     }
 
+    let stepLength = max(fineStep * stride, budgetStep * smoothstep(32.0, 54.0, f32(i)));
     let density = sampleCloudDensity(p, t, wake, true, edgeRush, ascentZ);
     if (density > 0.0025) {
       zeroRun = 0;
-      let h = clamp((p.z - CLOUD_Z_MIN) / (CLOUD_Z_MAX - CLOUD_Z_MIN), 0.0, 1.0);
+      let h = cloudHeight(p.z);
 
       var visibility: vec2f;
       if (frame.cloudFlags.x > 0.5) {
-        let uv = (p - vec3f(cam, 0.0)) / lightSpan() + vec3f(0.5, 0.5, 0.0);
+        let uv = (p - vec3f(cam, bottom)) / lightSpan() + vec3f(0.5, 0.5, 0.0);
         let edge = 0.5 / vec3f(textureDimensions(sunlight));
         visibility = textureSampleLevel(sunlight, repeatSamp, clamp(uv, edge, 1.0 - edge), 0.0).rg * vec2f(6.0, 1.0);
       } else {
@@ -835,7 +859,7 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
 
       // Denser liquid-water extinction gives crisp, sculptural cumulus edges instead of soft smoke.
       let sigmaT = nearDensity * 0.23 * water;
-      let stepTrans = exp(-sigmaT * fineStep);
+      let stepTrans = exp(-sigmaT * stepLength);
       let integ = (1.0 - stepTrans) / max(sigmaT, 1e-4);
       let prevTrans = transmittance;
       scattered += prevTrans * stepLight * sigmaT * integ;
@@ -853,7 +877,7 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
       }
     }
     // Finer steps close to the eye, where one step spans most of the screen.
-    dist += fineStep * mix(1.0, mix(0.4, 1.0, smoothstep(0.0, NEAR_FOG_HI * 2.0, dist)), persp);
+    dist += stepLength * mix(1.0, mix(0.4, 1.0, smoothstep(0.0, NEAR_FOG_HI * 2.0, dist)), persp);
   }
 
   let wispLight = mix(vec3f(1.25, 1.32, 1.42), vec3f(0.045, 0.075, 0.15), night);

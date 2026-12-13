@@ -1,4 +1,5 @@
 import ipadProMeta from "@/assets/moss-world/ipad-pro.json";
+import { getMossEyeZ } from "@/lib/moss-flight";
 import { getMossCameraScale, MOSS_FLOOR } from "@/lib/moss-floor";
 import { MOSS_MEDIA_ASPECT, MOSS_MEDIA_BOX } from "@/lib/moss-screen-layout";
 import { MOSS_FLIGHT_EYE } from "./moss-flight-mode";
@@ -101,6 +102,7 @@ export const writeMossFrame = ({
     Math.max(0.002, state.dtSeconds ?? 1 / 60)
   );
   f[FRAME.windDt + 3] = EXPOSURE;
+  f[FRAME.cloudFlags + 1] = getMossEyeZ(skyProgress);
   f[FRAME.cloudFlags + 2] = !reduced && state.pointerActive ? 1 : 0;
   f[FRAME.cloudFlags + 3] = isVolumetricMode ? 1 : 0;
   f[FRAME.pointerWorld] = state.pointerWorldX ?? -10_000;

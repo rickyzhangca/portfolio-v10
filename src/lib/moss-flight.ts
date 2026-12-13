@@ -1,14 +1,10 @@
-/** Fraction of the trip spent below the cloud volume (in height, not time). */
-const CLOUD_BASE_HEIGHT = 0.24;
-/** Fraction of flight time spent pulling away from rest (~280ms of 2.9s). */
+/** Fraction of the trip below the cloud volume (in height, not time). */
+export const CLOUD_BASE_HEIGHT = 0.24;
+/** Fraction of the original clock spent pulling away from rest. */
 const DEPART = 0.0966;
-/** Fraction of flight time spent settling onto the destination (~510ms of 2.9s). */
+/** Fraction of the original clock spent settling onto the destination. */
 const ARRIVE = 0.176;
-/**
- * Speed lost in the middle of the trip, which the cloud deck fills: the eye
- * lingers in the vapour (~1.5s inside the deck) while leaving the desk and
- * landing take as long as before, and the cruise is never constant.
- */
+/** Speed lost in the middle of the original trip. */
 const LULL = 0.5;
 const STEPS = 1024;
 
@@ -17,8 +13,8 @@ export const MOSS_CLOUD_SEAL = 0.66;
 
 /** How fast the cloud view zooms with cloud depth (`exp(-rate * (1 - cloud))`). */
 export const MOSS_WORLD_SPAN_RATE = 3.4;
-/** Thickness of the cloud deck in world px (the shader's `CLOUD_Z_MAX`). */
-const CLOUD_DECK_DEPTH = 420;
+/** The original crown stays at the same world height above the desk. */
+export const MOSS_CLOUD_TOP_Z = 420;
 const getWorldSpan = (cloud: number) =>
   Math.exp(-MOSS_WORLD_SPAN_RATE * (1 - cloud));
 /**
@@ -27,9 +23,8 @@ const getWorldSpan = (cloud: number) =>
  * depth 0 and on the deck's top at the seal, so it really passes through.
  */
 export const MOSS_FLIGHT_EYE_DISTANCE =
-  CLOUD_DECK_DEPTH / (getWorldSpan(MOSS_CLOUD_SEAL) - getWorldSpan(0));
-export const MOSS_FLIGHT_EYE_BASE_Z =
-  -MOSS_FLIGHT_EYE_DISTANCE * getWorldSpan(0);
+  MOSS_CLOUD_TOP_Z / (getWorldSpan(MOSS_CLOUD_SEAL) - getWorldSpan(0));
+const MOSS_FLIGHT_EYE_BASE_Z = -MOSS_FLIGHT_EYE_DISTANCE * getWorldSpan(0);
 /** The iPad's height above the cloud base in world px (the shader's `IPAD_ALT_Z`). */
 export const MOSS_IPAD_ALTITUDE = 560;
 /**
@@ -68,35 +63,82 @@ const TRAVEL = (() => {
   return table.map((value) => value / total);
 })();
 
-/** Share of the trip covered after `progress` of its duration. */
-const getTravel = (progress: number): number => {
+const sample = (table: Float64Array, progress: number): number => {
   const scaled = Math.min(1, Math.max(0, progress)) * STEPS;
   const index = Math.min(STEPS - 1, Math.floor(scaled));
-  return TRAVEL[index] + (TRAVEL[index + 1] - TRAVEL[index]) * (scaled - index);
+  return table[index] + (table[index + 1] - table[index]) * (scaled - index);
 };
 
-const getProgress = (travel: number): number => {
+const getProgress = (table: Float64Array, travel: number): number => {
   const target = Math.min(1, Math.max(0, travel));
   let low = 0;
   let high = STEPS;
   while (high - low > 1) {
     const mid = Math.floor((low + high) / 2);
-    if (TRAVEL[mid] < target) {
+    if (table[mid] < target) {
       low = mid;
     } else {
       high = mid;
     }
   }
-  const span = TRAVEL[high] - TRAVEL[low];
-  return (low + (span > 0 ? (target - TRAVEL[low]) / span : 0)) / STEPS;
+  const span = table[high] - table[low];
+  return (low + (span > 0 ? (target - table[low]) / span : 0)) / STEPS;
 };
+
+const cloudTop = CLOUD_BASE_HEIGHT + (1 - CLOUD_BASE_HEIGHT) * MOSS_CLOUD_SEAL;
+
+// Extend downwards so the cloud tops, iPad and resting view stay in place.
+// At the original crossing speed (~550 world px/s), 0.77s adds ~420px.
+export const MOSS_EXTRA_DEPTH = 420;
+const BILLOWS_START = 0.52;
+const extraTravel = (cloud: number) => {
+  const u = Math.min(
+    1,
+    Math.max(0, (cloud - BILLOWS_START) / (MOSS_CLOUD_SEAL - BILLOWS_START))
+  );
+  return u ** 3 * (10 + u * (6 * u - 15));
+};
+
+export const getMossEyeZ = (cloud: number) =>
+  MOSS_FLIGHT_EYE_BASE_Z +
+  MOSS_FLIGHT_EYE_DISTANCE * getWorldSpan(cloud) -
+  MOSS_EXTRA_DEPTH * (1 - extraTravel(cloud));
+
+const stretchCloud = (duration: number, direction: MossFlightDirection) => {
+  const ascending = direction === "ascent";
+  const base = getProgress(
+    TRAVEL,
+    ascending ? CLOUD_BASE_HEIGHT : 1 - CLOUD_BASE_HEIGHT
+  );
+  const top = getProgress(TRAVEL, ascending ? cloudTop : 1 - cloudTop);
+  const extra = Math.abs(top - base) * 0.5;
+  // Advance time and physical distance together through the extra volume.
+  const clock = TRAVEL.map((distance, i) => {
+    const height = ascending ? distance : 1 - distance;
+    const cloud = (height - CLOUD_BASE_HEIGHT) / (1 - CLOUD_BASE_HEIGHT);
+    const added = extraTravel(cloud);
+    return (i / STEPS + extra * (ascending ? added : 1 - added)) / (1 + extra);
+  });
+  const travel = clock.map((_, i) =>
+    sample(TRAVEL, getProgress(clock, i / STEPS))
+  );
+  return { duration: duration * (1 + extra), travel };
+};
+
+const flights = {
+  ascent: stretchCloud(2900, "ascent"),
+  descent: stretchCloud(3000, "descent"),
+};
+
+export const getMossFlightDuration = (direction: MossFlightDirection) =>
+  flights[direction].duration;
 
 /** Camera height (0 desk, 1 sky) and cloud depth after `progress` of a trip. */
 export const getMossFlightPose = (
   progress: number,
   direction: MossFlightDirection
 ) => {
-  const travel = getTravel(progress);
+  const travel = sample(flights[direction].travel, progress);
   const height = direction === "ascent" ? travel : 1 - travel;
   const cloud = Math.max(
     0,
@@ -109,4 +151,8 @@ export const getMossFlightPose = (
 export const getMossFlightProgress = (
   height: number,
   direction: MossFlightDirection
-): number => getProgress(direction === "ascent" ? height : 1 - height);
+): number =>
+  getProgress(
+    flights[direction].travel,
+    direction === "ascent" ? height : 1 - height
+  );
