@@ -130,6 +130,10 @@ export const mountSheet = ({
       loop.markMap();
     }
   );
+  // The sheet's link works only while it is open and settled.
+  const syncLinkState = () => {
+    sheet.dataset.open = String(isOpen && ready);
+  };
   const setLamp = (on: boolean) => {
     isLampOn = on;
     lighting.set(on);
@@ -144,6 +148,7 @@ export const mountSheet = ({
       paintFront();
       renderPose();
       ready = true;
+      syncLinkState();
       stage.style.visibility = "";
       callbacks.current.onReady();
       if (isOpen) {
@@ -163,6 +168,7 @@ export const mountSheet = ({
           return;
         }
         isOpen = next;
+        syncLinkState();
         pointer.clear();
         if (ready) {
           loop.startMotion(next ? "open" : "close");

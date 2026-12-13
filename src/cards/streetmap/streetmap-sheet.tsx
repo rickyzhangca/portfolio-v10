@@ -89,6 +89,7 @@ export const StreetmapSheet = ({
 
   return (
     <SheetElements
+      compact={compact}
       panelRefs={panelRefs}
       shadowRef={shadowRef}
       sheetRef={sheetRef}

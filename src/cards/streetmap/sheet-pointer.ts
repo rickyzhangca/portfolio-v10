@@ -8,6 +8,7 @@ export const createSheetPointer = (input: SheetInput) => {
 
   const onPointerDown = (event: PointerEvent) => {
     if (
+      (event.target as Element).closest("a") ||
       !input.interactive() ||
       (event.pointerType === "mouse" && event.button !== 0)
     ) {

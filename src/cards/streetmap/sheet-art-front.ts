@@ -1,15 +1,40 @@
+import { drawCreases } from "./sheet-art-creases";
 import {
-  type PrintLayout,
+  applyMatrix,
+  BLOCK_LINK,
+  BLOCK_LINK_ARROW,
   FONT,
   INK,
+  type PrintLayout,
   YELLOW,
-  applyMatrix,
 } from "./sheet-art-layout";
-import { drawCreases } from "./sheet-art-creases";
 
 /** Map metres per world px when the index does not say (the first map's). */
 const DEFAULT_METRES_PER_PX = 300 / 1024;
 const SCALE_STEPS = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10_000];
+
+/** An up-right arrow whose foot sits on `baseline`, after the link's label. */
+const drawLinkArrow = (
+  context: CanvasRenderingContext2D,
+  x: number,
+  baseline: number
+) => {
+  const { size } = BLOCK_LINK_ARROW;
+  const top = baseline - size - 1.5;
+  context.save();
+  context.strokeStyle = INK;
+  context.lineWidth = 1.1;
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.beginPath();
+  context.moveTo(x, top + size);
+  context.lineTo(x + size, top);
+  context.moveTo(x, top);
+  context.lineTo(x + size, top);
+  context.lineTo(x + size, top + size);
+  context.stroke();
+  context.restore();
+};
 
 /**
  * Everything printed on the front except the map itself and its scale:
@@ -65,8 +90,15 @@ export const drawFrontPrint = (
   context.textAlign = "left";
   context.textBaseline = "alphabetic";
   context.fillStyle = INK;
-  context.font = `700 8.5px ${FONT}`;
-  context.fillText("toronto.rickyzhang.me", block.x + 9, block.y + 23);
+  context.font = `700 ${BLOCK_LINK.size}px ${FONT}`;
+  const labelX = block.x + BLOCK_LINK.x;
+  const baseline = block.y + BLOCK_LINK.baseline;
+  context.fillText(BLOCK_LINK.label, labelX, baseline);
+  drawLinkArrow(
+    context,
+    labelX + context.measureText(BLOCK_LINK.label).width + BLOCK_LINK_ARROW.gap,
+    baseline
+  );
 
   // North arrow.
   context.save();

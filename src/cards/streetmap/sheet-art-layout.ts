@@ -13,6 +13,17 @@ export const YELLOW = "#ffd21f";
 export const UNDRAWN = "#dfe6eb";
 export const FONT = "Helvetica Neue, Arial, sans-serif";
 
+/** The title block's link, in layout px from the block's corner. */
+export const BLOCK_LINK = {
+  baseline: 23,
+  label: "toronto.rickyzhang.me",
+  size: 8.5,
+  url: "https://toronto.rickyzhang.me",
+  x: 9,
+} as const;
+/** The arrow after the link's label, in layout px. */
+export const BLOCK_LINK_ARROW = { gap: 3, size: 5 } as const;
+
 export interface PrintRect {
   height: number;
   width: number;
