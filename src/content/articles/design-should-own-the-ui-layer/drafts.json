@@ -3,25 +3,22 @@
     {
       "chunks": [
         {
-          "cn": "Design 应该",
-          "en": "Design should",
+          "cn": "设计师应该",
+          "en": "Design needs",
           "enOrder": 0,
-          "enLiteral": "Design should",
-          "cnLiteral": "Design 应当",
-          "enAlternates": ["Design teams should", "Design orgs should"],
-          "cnAlternates": ["设计团队应该", "Design 应当"]
+          "enLiteral": "Designers should",
+          "cnLiteral": "设计 需要",
+          "enAlternates": ["Design ought", "Design has"],
+          "cnAlternates": ["设计团队该", "做设计的该"]
         },
         {
-          "cn": " own 整个 UI 层",
-          "en": "own the UI layer",
+          "cn": "去 build 更多东西",
+          "en": "to build more",
           "enOrder": 1,
-          "enLiteral": "own whole UI layer",
-          "cnLiteral": "拥有 这个 UI 层",
-          "enAlternates": [
-            "own the entire UI layer",
-            "take ownership of the UI layer"
-          ],
-          "cnAlternates": ["拥有整个 UI 层", "掌控整个 UI 层"]
+          "enLiteral": "go build more things",
+          "cnLiteral": "去 造 更多",
+          "enAlternates": ["to ship more", "to make more"],
+          "cnAlternates": ["去多造点东西", "多做一些产品"]
         }
       ]
     },
@@ -29,182 +26,176 @@
       "chunks": [
         {
           "cn": "Design 对用户体验负责，",
-          "en": "Design orgs are supposed to own design and the user experience,",
+          "en": "Design is responsible for the user experience,",
           "enOrder": 0,
-          "enLiteral": "Design for user experience responsible,",
-          "cnLiteral": "Design 组织 本应 负责 设计 和 用户体验，",
+          "enLiteral": "Design for user experience answers,",
+          "cnLiteral": "Design 负责 用户 体验，",
           "enAlternates": [
-            "Design is meant to be responsible for the user experience,",
-            "Design teams claim ownership of the user experience,"
+            "Design owns the user experience,",
+            "Design answers for user experience,"
           ],
-          "cnAlternates": [
-            "Design 本应对用户体验负责，",
-            "设计团队要对用户体验负责，"
-          ]
+          "cnAlternates": ["设计要对用户体验负责，", "Design 承担用户体验，"]
         },
         {
-          "cn": "而用户体验不是 mockup 或 prototype，",
-          "en": "yet the experience is not a mockup or a prototype.",
+          "cn": "而用户真正用上的，",
+          "en": "and what users actually use",
           "enOrder": 1,
-          "enLiteral": "while user experience is not mockup or prototype,",
-          "cnLiteral": "然而 体验 不是 mockup 或 prototype。",
+          "enLiteral": "while users really touch,",
+          "cnLiteral": "而 用户 真正 用 的，",
           "enAlternates": [
-            "but the experience isn't a mockup or prototype.",
-            "and user experience is more than mockups and prototypes."
+            "and what people really use",
+            "yet what users really use"
           ],
-          "cnAlternates": [
-            "但体验并不是设计稿或原型，",
-            "可用户体验不是 mockup 和 prototype，"
-          ]
+          "cnAlternates": ["可用户真正接触的，", "但用户实际使用的，"]
         },
         {
-          "cn": "是最终交付给用户的",
-          "en": "shipped to users.",
-          "enOrder": 3,
-          "enLiteral": "is finally delivered to users",
-          "cnLiteral": "交付 给 用户 的。",
-          "enAlternates": ["delivered to users.", "running in users' hands."],
-          "cnAlternates": ["而是最终发到用户手里的", "是真正交付到用户那里的"]
-        },
-        {
-          "cn": "代码。",
-          "en": "It is the code",
+          "cn": "是最终交付出去的代码，",
+          "en": "is the shipped code.",
           "enOrder": 2,
-          "enLiteral": "code.",
-          "cnLiteral": "它 是 代码",
-          "enAlternates": ["It's the actual code", "It is the live code"],
-          "cnAlternates": ["线上代码。", "那层代码。"]
+          "enLiteral": "is finally shipped code,",
+          "cnLiteral": "是 交付 的 代码，",
+          "enAlternates": ["is the code we ship.", "is the live code."],
+          "cnAlternates": ["是最后上线的代码，", "是真正发出去的代码，"]
         },
         {
-          "cn": "现在各团队的情况参差不齐：",
-          "en": "Reality today is uneven:",
+          "cn": "mockup 和 prototype 都只是中间过程。",
+          "en": "Mockups and prototypes are only steps along the way.",
+          "enOrder": 3,
+          "enLiteral": "mockup and prototype all just middle steps.",
+          "cnLiteral": "mockup 和 prototype 只是 沿途 步骤。",
+          "enAlternates": [
+            "Mockups and prototypes are just middle steps.",
+            "Mockups and prototypes are merely stepping stones."
+          ],
+          "cnAlternates": [
+            "设计稿和原型都只是中间步骤。",
+            "mockup 与 prototype 只是过程。"
+          ]
+        },
+        {
+          "cn": "在一个团队里，PM 有最多的 business context，",
+          "en": "On a product team, PMs hold the most business context",
           "enOrder": 4,
-          "enLiteral": "now each team situation uneven:",
-          "cnLiteral": "现实 今天 是 参差不齐：",
+          "enLiteral": "in a team, PM has most business context,",
+          "cnLiteral": "在 产品 团队 里，PM 握有 最多 商业 背景，",
           "enAlternates": [
-            "Across teams today, reality is uneven:",
-            "Things look uneven across teams right now:"
+            "In a product team, PMs carry the most business context",
+            "Across a team, PMs hold the deepest business context"
           ],
           "cnAlternates": [
-            "如今各团队的现状很不一致：",
-            "眼下不同团队的情况差别很大："
+            "在产品团队里，PM 掌握最多业务背景，",
+            "团队中 PM 有最全的 business context，"
           ]
         },
         {
-          "cn": "有的改什么都要等工程排期，",
-          "en": "some design teams rely entirely on engineering roadmaps for every change,",
+          "cn": "eng 掌握系统架构，",
+          "en": "and engineering owns the system architecture,",
           "enOrder": 5,
-          "enLiteral": "some change anything all wait engineering schedule,",
-          "cnLiteral": "有些 设计团队 完全 依赖 工程 排期 做 每次 改动，",
+          "enLiteral": "eng grasps system architecture,",
+          "cnLiteral": "而 工程 拥有 系统 架构，",
           "enAlternates": [
-            "some wait on engineering schedules for every edit,",
-            "some depend completely on engineering roadmaps,"
+            "and engineers own the system architecture,",
+            "and eng holds the system architecture,"
           ],
-          "cnAlternates": [
-            "有的连小改动都要完全靠工程排期，",
-            "有的事事都要等工程排期，"
-          ]
+          "cnAlternates": ["工程把控系统架构，", "eng 负责整体架构，"]
         },
         {
-          "cn": "有的能自己做点小修改，",
-          "en": "some can make small tweaks themselves,",
-          "enOrder": 6,
-          "enLiteral": "some can self make small edits,",
-          "cnLiteral": "有些 能 做 小 微调 自己，",
-          "enAlternates": [
-            "some can ship minor edits on their own,",
-            "some handle small UI tweaks themselves,"
-          ],
-          "cnAlternates": [
-            "有的可以自己动手改一点细节，",
-            "有的能自己做些小调整，"
-          ]
-        },
-        {
-          "cn": "也有的靠 design engineer 和工程紧密配合",
-          "en": "through close partnerships between design engineers and engineers.",
-          "enOrder": 8,
-          "enLiteral": "also some rely design engineer and engineering close collaboration",
-          "cnLiteral": "通过 紧密 合作 在 design engineer 与 工程师 之间。",
-          "enAlternates": [
-            "by pairing design engineers closely with engineers.",
-            "through tight collaboration between design engineers and engineering."
-          ],
-          "cnAlternates": [
-            "还有的凭借 design engineer 与工程的紧密协作",
-            "也有的通过 design engineer 和工程师深度配合"
-          ]
-        },
-        {
-          "cn": "拿到更多话语权。",
-          "en": "and some earn more say",
+          "cn": "在体验上最在乎、",
+          "en": "cares the most about the experience,",
           "enOrder": 7,
-          "enLiteral": "gain more say.",
-          "cnLiteral": "而 有些 赢得 更多 话语权",
+          "enLiteral": "on experience cares most,",
+          "cnLiteral": "最 在意 用户 体验、",
           "enAlternates": [
-            "and some gain real influence",
-            "and some win a stronger voice"
+            "cares deeply about the experience,",
+            "cares most about user experience,"
           ],
-          "cnAlternates": ["争取到更大的话语权。", "换来更多决定权。"]
+          "cnAlternates": ["最看重用户体验、", "对体验最上心、"]
         },
         {
-          "cn": "但只要没有真正的 ownership，",
-          "en": "Still, without real ownership,",
+          "cn": "改得最多、context 也最完整的",
+          "en": "changes it the most, and holds the most complete context around it.",
+          "enOrder": 8,
+          "enLiteral": "edits most, context also fullest",
+          "cnLiteral": "改 它 最多、且 握有 最 完整 上下文。",
+          "enAlternates": [
+            "iterates on it most, with the fullest context around it.",
+            "touches it most and keeps the fullest context on it."
+          ],
+          "cnAlternates": [
+            "迭代最多、上下文也最全的",
+            "调得最勤、context 最完整的"
+          ]
+        },
+        {
+          "cn": "其实是 design。",
+          "en": "while design",
+          "enOrder": 6,
+          "enLiteral": "actually is design.",
+          "cnLiteral": "而 设计",
+          "enAlternates": ["and design", "yet design"],
+          "cnAlternates": ["反而是 design。", "恰恰是设计。"]
+        },
+        {
+          "cn": "可只要没法自己把东西做出来，",
+          "en": "Still, as long as design cannot build things itself,",
           "enOrder": 9,
-          "enLiteral": "but so long as no real ownership,",
-          "cnLiteral": "但 没有 真正 的 ownership，",
+          "enLiteral": "yet while unable self build things out,",
+          "cnLiteral": "但 只要 设计 不能 自己 做出 东西，",
           "enAlternates": [
-            "Yet without formal ownership,",
-            "Even so, without true ownership,"
+            "Yet if design cannot build things on its own,",
+            "Still, while design cannot build things itself,"
           ],
           "cnAlternates": [
-            "可只要缺少正式的 ownership，",
-            "但没有真正的归属权，"
+            "但只要不能亲手把东西做出来，",
+            "可一旦没法自己动手落地，"
           ]
         },
         {
-          "cn": "大多数 designer 和不少 design engineer 就还是困在同一件事上：",
-          "en": "most designers and many design engineers are stuck in the same spot:",
-          "enOrder": 10,
-          "enLiteral": "most designer and many design engineer still stuck on same thing:",
-          "cnLiteral": "大多数 设计师 和 许多 design engineer 被 困在 同一 处境：",
-          "enAlternates": [
-            "most designers and plenty of design engineers face the same bind:",
-            "most designers and many design engineers hit the same wall:"
-          ],
-          "cnAlternates": [
-            "绝大多数设计师和不少 design engineer 依然困在同一个处境里：",
-            "大部分 designer 和许多 design engineer 还是卡在同一件事上："
-          ]
-        },
-        {
-          "cn": "工作要求我们不断改动 frontend of the frontend，",
-          "en": "constantly needing to shape the frontend of the frontend,",
+          "cn": "design 就很难拿到",
+          "en": "is hard to get.",
           "enOrder": 11,
-          "enLiteral": "work requires us constantly change frontend of the frontend,",
-          "cnLiteral": "不断 需要 塑造 frontend of the frontend，",
-          "enAlternates": [
-            "having to manipulate the frontend of the frontend every day,",
-            "always needing to adjust the frontend of the frontend,"
-          ],
-          "cnAlternates": [
-            "每天都要去调整 frontend of the frontend，",
-            "一直需要改动 frontend of the frontend，"
-          ]
+          "enLiteral": "design hard to get",
+          "cnLiteral": "很 难 拿到。",
+          "enAlternates": ["is hard to win.", "stays elusive."],
+          "cnAlternates": ["设计就很难争取到", "design 便很难握住"]
         },
         {
-          "cn": "自己却既不 own 它，也没法独立落地。",
-          "en": "without owning it or being able to execute it themselves.",
+          "cn": "真正的 product ownership，",
+          "en": "real product ownership",
+          "enOrder": 10,
+          "enLiteral": "real product ownership,",
+          "cnLiteral": "真正 的 产品 主导权",
+          "enAlternates": ["true product ownership", "genuine ownership"],
+          "cnAlternates": ["真正的主导权，", "实在的 product ownership，"]
+        },
+        {
+          "cn": "改点什么都要等 eng 排期，或者只能做些小修小补，",
+          "en": "Every change has to wait on engineering's schedule, or design is left making small tweaks,",
           "enOrder": 12,
-          "enLiteral": "self yet neither own it, nor can independently ship.",
-          "cnLiteral": "却 不 拥有 它 或 能够 独立 执行 它。",
+          "enLiteral": "any edit waits eng schedule, or only small patches,",
+          "cnLiteral": "每次 改动 都 得 等 工程 排期，或 只 剩 小 微调，",
           "enAlternates": [
-            "while neither owning it nor having the capacity to ship it.",
-            "without owning it or being able to build it on their own."
+            "Every edit waits on eng schedules, or design only makes minor tweaks,",
+            "Changes wait in engineering's queue, or design sticks to small tweaks,"
           ],
           "cnAlternates": [
-            "却既没有 ownership，也没能力自己执行。",
-            "自己既不拥有它，也无法独立交付。"
+            "动一点都要等工程排期，要么只能小修小补，",
+            "每次改动都得等 eng 排期，或只做点微调，"
+          ]
+        },
+        {
+          "cn": "能带来的 impact 自然有限。",
+          "en": "which limits the impact it can have.",
+          "enOrder": 13,
+          "enLiteral": "brought impact naturally limited.",
+          "cnLiteral": "从而 限制 它 能 带来 的 影响。",
+          "enAlternates": [
+            "capping the impact it can make.",
+            "so its impact stays limited."
+          ],
+          "cnAlternates": [
+            "能产生的价值自然受限。",
+            "能打出的 impact 自然有限。"
           ]
         }
       ]
@@ -212,682 +203,635 @@
     {
       "chunks": [
         {
-          "cn": "为了不被边缘化、",
-          "en": "To stay relevant",
+          "cn": "虽然 atomic design 完成了 UI 设计的“第一次工业化”，",
+          "en": "Atomic design already brought UI design through its \"first industrialization.\"",
           "enOrder": 0,
-          "enLiteral": "in order not be sidelined,",
-          "cnLiteral": "为了 保持 相关性",
-          "enAlternates": ["To remain relevant", "To avoid losing relevance"],
-          "cnAlternates": ["要保持不可替代、", "为了继续发挥作用、"]
+          "enLiteral": "though atomic design finished UI design's \"first industrialization,\"",
+          "cnLiteral": "原子 设计 已经 带 UI 设计 走过 “第一次 工业化”。",
+          "enAlternates": [
+            "Atomic design took UI design through its \"first industrialization.\"",
+            "Atomic design already gave UI design its \"first industrialization.\""
+          ],
+          "cnAlternates": [
+            "尽管 atomic design 走完了 UI 设计的“第一次工业化”，",
+            "哪怕原子设计完成了 UI 的“第一次工业化”，"
+          ]
         },
         {
-          "cn": "把我们的 vision 真正有效落地，",
-          "en": "and effectively execute our visions,",
+          "cn": "但是基于生产力限制和分工惯性，占绝对大头的依然是",
+          "en": "Even so, tooling limits and the inertia of how teams divide work meant most of the field remained",
           "enOrder": 1,
-          "enLiteral": "put our vision truly effectively landed,",
-          "cnLiteral": "并 有效地 执行 我们的 愿景，",
+          "enLiteral": "but from productivity limits and division inertia, the vast majority remained",
+          "cnLiteral": "即便 如此，工具 限制 与 分工 惯性 让 行业 大多数 仍是",
           "enAlternates": [
-            "and turn our visions into reality,",
-            "and actually ship our visions,"
+            "Still, tooling limits and role inertia meant most of the industry stayed",
+            "Yet limits in tooling and team habits kept the vast majority as"
           ],
           "cnAlternates": [
-            "并有效执行我们的产品愿景，",
-            "真正把我们的想法做出来，"
+            "但受限于工具和分工惯性，占大头的仍然是",
+            "可由于生产力瓶颈与分工惯性，主流依然是"
           ]
         },
         {
-          "cn": "design 应该大幅扩充工程能力，",
-          "en": "design should greatly expand its engineering capability",
-          "enOrder": 2,
-          "enLiteral": "design should greatly expand engineering capability,",
-          "cnLiteral": "design 应当 大幅 扩展 其 工程 能力",
-          "enAlternates": [
-            "design teams need to substantially grow their engineering strength",
-            "design must significantly build out engineering capacity"
-          ],
-          "cnAlternates": [
-            "设计团队必须大力扩充工程能力，",
-            "design 需要大幅增强工程实力，"
-          ]
-        },
-        {
-          "cn": "把 UI 实现内化进来，",
-          "en": "and internalize UI implementation",
+          "cn": "做日常产品功能的",
+          "en": "working on everyday features,",
           "enOrder": 3,
-          "enLiteral": "take UI implementation internalized in,",
-          "cnLiteral": "并 内化 UI 实现",
+          "enLiteral": "doing daily product features",
+          "cnLiteral": "负责 日常 功能 的，",
           "enAlternates": [
-            "and bring UI implementation in-house",
-            "and make UI engineering an internal capability"
+            "shipping everyday features,",
+            "designing routine features,"
           ],
-          "cnAlternates": [
-            "将 UI 层的开发内化为自身能力，",
-            "把界面的工程实现收归内部，"
-          ]
+          "cnAlternates": ["负责日常功能的", "做常规产品功能的"]
         },
         {
-          "cn": "直到 own 整个 UI layer。",
-          "en": "until it owns the entire UI layer.",
+          "cn": "传统 UX 和 product designer，",
+          "en": "traditional UX and product designers",
+          "enOrder": 2,
+          "enLiteral": "traditional UX and product designers,",
+          "cnLiteral": "传统 UX 与 产品 设计师",
+          "enAlternates": [
+            "classic UX and product designers",
+            "conventional UX and product designers"
+          ],
+          "cnAlternates": ["传统的 UX 与产品设计师，", "传统 UX 和产品设计师，"]
+        },
+        {
+          "cn": "工作还是停在画稿和 handoff 上。",
+          "en": "still stopping at mockups and handoff.",
           "enOrder": 4,
-          "enLiteral": "until own entire UI layer.",
-          "cnLiteral": "直到 它 拥有 整个 UI 层。",
+          "enLiteral": "work still stops at drawing mocks and handoff.",
+          "cnLiteral": "仍然 停在 画稿 与 交接 上。",
           "enAlternates": [
-            "to the point where design owns the whole UI layer.",
-            "until the entire UI layer belongs to design."
+            "still ending at mockups and handoff.",
+            "stopping short at mockups and handoff."
           ],
           "cnAlternates": [
-            "直到完整掌控整个 UI 层。",
-            "直至独立拥有整个 UI layer。"
+            "日常还是停在画图和交付上。",
+            "工作依旧止步于画稿和 handoff。"
           ]
         },
         {
-          "cn": "这既适用于紧密协作的 design org，",
-          "en": "That applies both to a close-knit design org",
+          "cn": "过去直接写代码的只占两侧很小众的角落，也游离在大多数主流讨论之外：",
+          "en": "In the past, the few who wrote code sat in two small corners on either side, largely outside mainstream design conversations.",
           "enOrder": 5,
-          "enLiteral": "this both applies to close-knit design org,",
-          "cnLiteral": "这 既 适用于 一个 紧密 的 design org",
+          "enLiteral": "before, those writing code only sat in two niche corners, outside mainstream talks:",
+          "cnLiteral": "过去，少数 写 代码 的 人 处在 两侧 小 角落，置身 主流 讨论 之外：",
           "enAlternates": [
-            "This holds for a centralized design org",
-            "That is true both for a unified design org"
+            "Previously, designers who coded lived in two small niches on the edges, outside mainstream debate.",
+            "Earlier on, the few who wrote code stayed in two niche corners, largely outside mainstream talk."
           ],
           "cnAlternates": [
-            "这对集中运作的 design org 成立，",
-            "无论是紧密合作的 design org，"
+            "以前直接写代码的人只分布在两头的小角落，也不在主流视野里：",
+            "早年亲自写代码的只占两端极小众的角落，游离于主流讨论之外："
           ]
         },
         {
-          "cn": "也适用于深度 embed 在 product team 里的 designer 和 design engineer，",
-          "en": "and to designers and design engineers deeply embedded in product teams,",
+          "cn": "做 design system 的算一类，主要造标准件、维护一致性；",
+          "en": "One side built design systems, making standard parts and keeping things consistent.",
           "enOrder": 6,
-          "enLiteral": "also applies to deeply embedded in product team designer and design engineer,",
-          "cnLiteral": "也 适用于 设计师 和 design engineer 深度 嵌入 产品 团队 中，",
+          "enLiteral": "doing design systems was one kind, making standard parts and keeping consistency;",
+          "cnLiteral": "一侧 构建 设计 系统，制作 标准件 并 保持 一致；",
           "enAlternates": [
-            "and for designers and design engineers embedded inside product squads,",
-            "as well as designers and design engineers embedded in product and engineering teams,"
+            "One group built design systems, crafting standard parts and maintaining consistency.",
+            "One camp worked on design systems, building standard components and consistency."
           ],
           "cnAlternates": [
-            "还是深度嵌入产品团队的 designer 与 design engineer，",
-            "对深入业务小队的各路设计师和 design engineer 也同样成立，"
+            "一头是做设计系统的，负责造标准组件、守住一致性；",
+            "做 design system 的是一类，主打标准件与一致性；"
           ]
         },
         {
-          "cn": "现实里两者往往并存。",
-          "en": "two models that often coexist.",
+          "cn": "再就是极少数专攻纯 craft 的，",
+          "en": "The other was a tiny group focused on pure craft,",
           "enOrder": 7,
-          "enLiteral": "in reality both often coexist.",
-          "cnLiteral": "两 种 模式 往往 并存。",
+          "enLiteral": "then a tiny few specializing in pure craft,",
+          "cnLiteral": "另一侧 是 极小 一群 专注 纯 手艺 的，",
           "enAlternates": [
-            "which often exist side by side.",
-            "and in practice both usually coexist."
+            "The other was a small group devoted to pure craft,",
+            "The other was a handful dedicated to pure craft,"
           ],
           "cnAlternates": [
-            "实际中两种模式常常同时存在。",
-            "很多时候两者本来就并存。"
-          ]
-        }
-      ]
-    },
-    {
-      "chunks": [
-        {
-          "cn": "PM 有最多的 business context，",
-          "en": "PMs hold the most business context,",
-          "enOrder": 0,
-          "enLiteral": "PM have most business context,",
-          "cnLiteral": "PM 握有 最多 商业 背景，",
-          "enAlternates": [
-            "PMs carry the most business context,",
-            "Product managers have the deepest business context,"
-          ],
-          "cnAlternates": [
-            "PM 掌握最多的业务上下文，",
-            "PM 手里有最全的 business context，"
+            "另一头是极少数深耕纯手艺的，",
+            "再有就是专攻纯 craft 的少数人，"
           ]
         },
         {
-          "cn": "engineering 掌握系统架构，",
-          "en": "and engineering holds system architecture context.",
-          "enOrder": 1,
-          "enLiteral": "engineering grasps system architecture,",
-          "cnLiteral": "而 工程 握有 系统 架构 上下文。",
-          "enAlternates": [
-            "and engineering owns the system architecture context.",
-            "while engineering holds context on system architecture."
-          ],
-          "cnAlternates": [
-            "工程团队掌握底层系统架构，",
-            "engineering 最清楚系统架构，"
-          ]
-        },
-        {
-          "cn": "而在设计、UI 和体验上，",
-          "en": "On design, UI, and the user experience,",
-          "enOrder": 2,
-          "enLiteral": "while on design, UI and experience,",
-          "cnLiteral": "在 设计、UI 和 用户体验 上，",
-          "enAlternates": [
-            "When it comes to design, UI, and experience,",
-            "Across design, UI, and the user experience,"
-          ],
-          "cnAlternates": [
-            "至于设计、界面与用户体验，",
-            "而在设计与交互体验上，"
-          ]
-        },
-        {
-          "cn": "最在乎、改得最多、context 最完整的",
-          "en": "cares the most, changes it the most, and holds the most context.",
-          "enOrder": 4,
-          "enLiteral": "care most, change most, context most complete",
-          "cnLiteral": "最 在乎、改动 最多，并 掌握 最多 上下文。",
-          "enAlternates": [
-            "cares deepest, touches it most often, and knows the context best.",
-            "invests the most care, makes the most edits, and holds the fullest context."
-          ],
-          "cnAlternates": [
-            "最上心、修改最频繁、掌握最多上下文的",
-            "最关注、动得最多、最懂来龙去脉的"
-          ]
-        },
-        {
-          "cn": "是 design。",
-          "en": "design",
-          "enOrder": 3,
-          "enLiteral": "is design.",
-          "cnLiteral": "是 设计",
-          "enAlternates": ["the design org", "the design team"],
-          "cnAlternates": ["则是 design。", "自然是设计团队。"]
-        },
-        {
-          "cn": "由 design 来 own 这层代码最顺理成章，",
-          "en": "Having design own that layer is the natural fit,",
-          "enOrder": 5,
-          "enLiteral": "by design to own this layer code most natural,",
-          "cnLiteral": "让 设计 拥有 那一 层 是 自然 契合，",
-          "enAlternates": [
-            "Putting that layer under design ownership only makes sense,",
-            "It is only natural for design to own that code,"
-          ],
-          "cnAlternates": [
-            "让 design 直接拥有这层代码最合理，",
-            "把这层代码交给 design 最自然不过，"
-          ]
-        },
-        {
-          "cn": "这项内化的能力也能解开长期以来资源和责任的错配。",
-          "en": "and this internalized capability fixes a longstanding mismatch between responsibility and resources.",
-          "enOrder": 6,
-          "enLiteral": "this internalized capability also solves longstanding resource and responsibility mismatch.",
-          "cnLiteral": "且 这项 内化 能力 修复 长期 错配 在 责任 与 资源 之间。",
-          "enAlternates": [
-            "and bringing this capability in-house resolves a chronic mismatch of responsibility and resources.",
-            "and internalizing this skill fixes a deep misalignment between accountability and capacity."
-          ],
-          "cnAlternates": [
-            "这种内化的能力也修正了有责无权的错配。",
-            "内化这项能力正好解决了权责与资源的长期错位。"
-          ]
-        }
-      ]
-    },
-    {
-      "chunks": [
-        {
-          "cn": "前提是把笼统的 frontend 拆开来看，",
-          "en": "That starts with splitting \"frontend\" in two,",
-          "enOrder": 0,
-          "enLiteral": "premise is split broad frontend to look,",
-          "cnLiteral": "那 始于 拆分 “frontend” 为 两半，",
-          "enAlternates": [
-            "Doing this means breaking \"frontend\" apart,",
-            "We need to stop treating \"frontend\" as one bucket,"
-          ],
-          "cnAlternates": [
-            "首先要拆开笼统的“前端”概念，",
-            "这要求我们不再把 frontend 混为一谈，"
-          ]
-        },
-        {
-          "cn": "在团队里明确区分 frontend of the frontend 和 backend of the frontend。",
-          "en": "drawing a clear line on the team between the frontend of the frontend and the backend of the frontend.",
-          "enOrder": 1,
-          "enLiteral": "in team clearly distinguish frontend of the frontend and backend of the frontend.",
-          "cnLiteral": "划出 清晰 界限 在 团队 里 于 frontend of the frontend 与 backend of the frontend 之间。",
-          "enAlternates": [
-            "making a sharp distinction between the frontend of the frontend and the backend of the frontend.",
-            "clearly separating the frontend of the frontend from the backend of the frontend."
-          ],
-          "cnAlternates": [
-            "清晰划分出 frontend of the frontend 与 backend of the frontend。",
-            "让团队里的前后两层前端边界分明。"
-          ]
-        },
-        {
-          "cn": "这不是从 engineering 手里抢活。",
-          "en": "This is not taking work away from engineering.",
-          "enOrder": 2,
-          "enLiteral": "this is not from engineering hands grab work.",
-          "cnLiteral": "这 不是 拿走 工作 从 工程 那里。",
-          "enAlternates": [
-            "We are not taking territory away from engineering.",
-            "This isn't about pulling work away from engineers."
-          ],
-          "cnAlternates": [
-            "这并非在抢工程团队的工作。",
-            "并不是要从工程师手里争地盘。"
-          ]
-        },
-        {
-          "cn": "UI 层本来就不是大多数工程团队最关注或最优先的地方，",
-          "en": "The UI layer was never most engineering teams' top interest or priority,",
-          "enOrder": 3,
-          "enLiteral": "UI layer originally not most engineering teams top focus or priority,",
-          "cnLiteral": "UI 层 从未 是 大多数 工程团队 的 首要 兴趣 或 优先级，",
-          "enAlternates": [
-            "Presentation UI was never the main focus or top priority for most engineering orgs,",
-            "For most engineering teams, the UI layer has never been their main priority,"
-          ],
-          "cnAlternates": [
-            "界面表现层向来不是多数工程团队的首要重心，",
-            "UI 层原本就不是大多数工程团队最看重的部分，"
-          ]
-        },
-        {
-          "cn": "这没有任何问题。",
-          "en": "and there is nothing wrong with that.",
-          "enOrder": 4,
-          "enLiteral": "this has no problem.",
-          "cnLiteral": "而且 没有 任何 不妥 对此。",
-          "enAlternates": [
-            "and that is completely fine.",
-            "and there's nothing bad about that."
-          ],
-          "cnAlternates": ["这完全正常。", "这本身毫无问题。"]
-        },
-        {
-          "cn": "他们持续把 backend of the frontend 和复杂后端推向新高度，",
-          "en": "They keep pushing the backend of the frontend and complex backend systems to new heights,",
-          "enOrder": 5,
-          "enLiteral": "they keep pushing backend of the frontend and complex backend to new heights,",
-          "cnLiteral": "他们 持续 推动 backend of the frontend 与 复杂 后端 到 新 高度，",
-          "enAlternates": [
-            "They continue advancing the backend of the frontend and deep backend infrastructure,",
-            "They keep taking client architecture and complex backends further,"
-          ],
-          "cnAlternates": [
-            "他们不断把前端底层架构和复杂后端带向新高度，",
-            "他们一直在突破 backend of the frontend 与后端系统，"
-          ]
-        },
-        {
-          "cn": "这正是我们一直依赖和借力的底座。",
-          "en": "and we rely on that foundation.",
-          "enOrder": 6,
-          "enLiteral": "this is the foundation we always rely on and leverage.",
-          "cnLiteral": "而 我们 依赖 那个 底座。",
-          "enAlternates": [
-            "which we continue to build on and leverage.",
-            "and our work depends on that foundation."
-          ],
-          "cnAlternates": [
-            "这也是我们持续仰仗的基础设施。",
-            "我们的工作正建立在这套底座之上。"
-          ]
-        },
-        {
-          "cn": "反过来，工程团队里那些更看重视觉表达的工程师，",
-          "en": "Conversely, engineers who care deeply about visual craft",
-          "enOrder": 7,
-          "enLiteral": "conversely, in engineering those engineers caring more about visual expression,",
-          "cnLiteral": "反过来，深切 在乎 视觉 工艺 的 工程师",
-          "enAlternates": [
-            "Meanwhile, engineers drawn most to visual representation",
-            "On the flip side, engineers who care most about visual quality"
-          ],
-          "cnAlternates": [
-            "与此同时，那些真正热爱视觉质感的工程师，",
-            "反过来说，工程里更在乎界面表现的工程师，"
-          ]
-        },
-        {
-          "cn": "本来就该有通道转进 design 做 design engineer，",
-          "en": "should have a clear path into design as design engineers,",
-          "enOrder": 8,
-          "enLiteral": "should have channel move into design as design engineer,",
-          "cnLiteral": "应当 有 清晰 通道 进入 design 成为 design engineer，",
-          "enAlternates": [
-            "belong on a direct pipeline into design as design engineers,",
-            "should be pipelined into design as design engineers,"
-          ],
-          "cnAlternates": [
-            "理应有明确路径加入 design 成为 design engineer，",
-            "就应该顺畅地转入 design 担任 design engineer，"
-          ]
-        },
-        {
-          "cn": "在自己真正看重的事情上发挥最大价值。",
-          "en": "where they can focus on what they value most.",
+          "cn": "很像工业化之后的",
+          "en": "after industrialization,",
           "enOrder": 9,
-          "enLiteral": "on what they truly value deliver maximum value.",
-          "cnLiteral": "在那里 他们 能 专注于 自己 最 看重 的 事。",
-          "enAlternates": [
-            "doing their best work on what they care about most.",
-            "so they can thrive working on what matters most to them."
-          ],
-          "cnAlternates": [
-            "在最在乎的领域做出最好的成果。",
-            "专心把他们真正关心的事做到极致。"
-          ]
-        }
-      ]
-    },
-    {
-      "chunks": [
-        {
-          "cn": "按现在的配置，",
-          "en": "are not set up",
-          "enOrder": 1,
-          "enLiteral": "by current setup,",
-          "cnLiteral": "并未 配置 好",
-          "enAlternates": ["are nowhere near staffed", "aren't structured"],
-          "cnAlternates": ["以目前的人员配置，", "照现有的团队结构，"]
+          "enLiteral": "much like post-industrialization",
+          "cnLiteral": "在 工业化 之后，",
+          "enAlternates": ["post-industrialization,", "in the industrial era,"],
+          "cnAlternates": ["犹如工业化以后的", "像工业化时代后的"]
         },
         {
-          "cn": "绝大多数 design team ",
-          "en": "Most design teams today",
-          "enOrder": 0,
-          "enLiteral": "vast majority design team",
-          "cnLiteral": "大多数 设计团队 今天",
-          "enAlternates": [
-            "The vast majority of design teams today",
-            "Almost no design teams right now"
-          ],
-          "cnAlternates": ["如今大多数设计团队", "眼下绝大部分 design team "]
-        },
-        {
-          "cn": "接不住整个 UI layer。",
-          "en": "to own the whole UI layer.",
-          "enOrder": 2,
-          "enLiteral": "cannot hold whole UI layer.",
-          "cnLiteral": "去 拥有 整个 UI 层。",
-          "enAlternates": [
-            "to take on the entire UI layer.",
-            "to carry the full UI layer."
-          ],
-          "cnAlternates": [
-            "都吃不下整个 UI 层。",
-            "根本无法独立承接整个 UI layer。"
-          ]
-        },
-        {
-          "cn": "扩充工程能力不是因为活变多了，",
-          "en": "Expanding engineering capacity is not because there is more work to do,",
-          "enOrder": 3,
-          "enLiteral": "expanding engineering capability not because work grew,",
-          "cnLiteral": "扩展 工程 容量 不是 因为 有 更多 活 要 做，",
-          "enAlternates": [
-            "Growing engineering capacity isn't driven by a bigger workload,",
-            "We don't need more engineering capacity because total work increased,"
-          ],
-          "cnAlternates": [
-            "提升工程编制并不是因为总工作量增加了，",
-            "扩充能力并非源于事情变多，"
-          ]
-        },
-        {
-          "cn": "而是要承接的 context 比过去大得多。",
-          "en": "but because design takes on far more context than before.",
-          "enOrder": 4,
-          "enLiteral": "but context to carry much larger than before.",
-          "cnLiteral": "而是 因为 设计 承接 远 多于 以往 的 上下文。",
-          "enAlternates": [
-            "but because the context design holds is vastly larger.",
-            "it is because design now carries much broader context."
-          ],
-          "cnAlternates": [
-            "而是需要消化的上下文比以前庞大太多。",
-            "原因在于 design 要扛起的 context 远超从前。"
-          ]
-        },
-        {
-          "cn": "日常里，product designer 用 AI 负责常规的 UI 改动，",
-          "en": "Day to day, product designers can use AI for routine UI changes",
-          "enOrder": 5,
-          "enLiteral": "daily, product designer use AI handle routine UI changes,",
-          "cnLiteral": "日常 中，产品设计师 可以 用 AI 做 常规 UI 改动",
-          "enAlternates": [
-            "In daily work, product designers handle everyday UI edits with AI",
-            "Day to day, designers use AI to ship routine UI updates"
-          ],
-          "cnAlternates": [
-            "平时由 product designer 借助 AI 完成日常界面修改，",
-            "日常工作中，产品设计师用 AI 直接改常规 UI，"
-          ]
-        },
-        {
-          "cn": "design engineer 帮着 review、validate 和拉高上限；",
-          "en": "while design engineers review, validate, and raise the bar.",
-          "enOrder": 6,
-          "enLiteral": "design engineer help review, validate and raise ceiling;",
-          "cnLiteral": "而 design engineer 审查、验证 并 拉高 标准。",
-          "enAlternates": [
-            "as design engineers review code, validate quality, and push the bar higher.",
-            "while design engineers handle reviews, validation, and raising quality."
-          ],
-          "cnAlternates": [
-            "由 design engineer 负责把关、验证并拔高水准；",
-            "design engineer 则协助 review、验证和提升品质上限；"
-          ]
-        },
-        {
-          "cn": "更重要的是他们做这些事要得到正式的授权和认可。",
-          "en": "More importantly, they need to be authorized and recognized for doing this work:",
-          "enOrder": 7,
-          "enLiteral": "more importantly they doing this must get formal authorization and recognition.",
-          "cnLiteral": "更 重要的是，他们 需要 被 授权 并 认可 去 做 这项 工作：",
-          "enAlternates": [
-            "Above all, doing this work has to be formally authorized and rewarded:",
-            "Crucially, they must have real authority and credit for this work:"
-          ],
-          "cnAlternates": [
-            "更核心的是，做这些事必须有正式的权限和绩效认可。",
-            "关键在于赋予他们名正言顺的授权与认可。"
-          ]
-        },
-        {
-          "cn": "在 explore、implement/validate 到 ship 的循环里，",
-          "en": "across the explore, implement/validate, and ship loop,",
+          "cn": "法国奢侈手工品牌，",
+          "en": "much like French luxury brands",
           "enOrder": 8,
-          "enLiteral": "in explore, implement/validate to ship loop,",
-          "cnLiteral": "贯穿 explore、implement/validate 与 ship 循环，",
+          "enLiteral": "French luxury craft houses,",
+          "cnLiteral": "很 像 法国 奢侈 品牌",
           "enAlternates": [
-            "throughout the cycle of exploring, building/validating, and shipping,",
-            "in the loop from explore through implement/validate to ship,"
+            "like French luxury houses",
+            "akin to French couture houses"
           ],
-          "cnAlternates": [
-            "在探索、实现验证到上线的整个闭环中，",
-            "围绕 explore、implement/validate、ship 这个循环，"
-          ]
+          "cnAlternates": ["法国高定手工工坊，", "法国手工奢侈品牌，"]
         },
         {
-          "cn": "应该重点鼓励头尾的探索与交付，",
-          "en": "reward bold exploration at the start and real shipping at the end,",
-          "enOrder": 9,
-          "enLiteral": "should focus encourage head and tail exploration and delivery,",
-          "cnLiteral": "奖励 大胆 探索 在 开头 与 真实 交付 在 结尾，",
-          "enAlternates": [
-            "encourage both ends, exploration up front and shipping at the finish,",
-            "recognize exploration at one end and shipping at the other,"
-          ],
-          "cnAlternates": [
-            "多激励前端的探索和末端的真正上线，",
-            "大力鼓励一头一尾的探索与 shipping，"
-          ]
-        },
-        {
-          "cn": "把中间的阻力打通。",
-          "en": "and clear friction out of the middle.",
+          "cn": "做的东西更高级、更精致、高度定制化（比如品牌体验、细腻动效、3D 和新交互）。",
+          "en": "doing refined, highly custom work such as brand experiences, subtle motion, 3D, and new interactions.",
           "enOrder": 10,
-          "enLiteral": "open up middle friction.",
-          "cnLiteral": "并 清除 阻力 从 中间 环节。",
+          "enLiteral": "making work higher-end, finer, highly bespoke (brand, fine motion, 3D, new interactions).",
+          "cnLiteral": "做 精致、高度 定制 的 活，如 品牌 体验、细腻 动效、3D 与 新 交互。",
           "enAlternates": [
-            "while removing friction in between.",
-            "and smooth out the path in the middle."
+            "crafting bespoke, polished work like brand moments, fine motion, 3D, and novel interactions.",
+            "producing refined custom work like brand experiences, subtle motion, 3D, and new interactions."
           ],
-          "cnAlternates": ["尽量消除中间环节的阻碍。", "减少中间过程的摩擦。"]
+          "cnAlternates": [
+            "产出更讲究、更细腻、高度定制的作品（如品牌体验、微动效、3D 与新交互）。",
+            "做更精致且高度定制的东西（例如品牌页、细腻动效、3D 和新交互）。"
+          ]
+        },
+        {
+          "cn": "代码虽然可以零成本复制，产品和商业模式却不能。",
+          "en": "Code can be copied at no cost, but products and business models cannot.",
+          "enOrder": 11,
+          "enLiteral": "code though can zero-cost copy, products and business models cannot.",
+          "cnLiteral": "代码 可 零成本 复制，但 产品 与 商业 模式 不能。",
+          "enAlternates": [
+            "Code copies for free, yet products and business models do not.",
+            "Software can be copied at zero cost, but business models cannot."
+          ],
+          "cnAlternates": [
+            "代码固然能零成本复制，可产品与商业模式不行。",
+            "虽说代码复制不花钱，产品和商业模式却复制不了。"
+          ]
+        },
+        {
+          "cn": "这种定制打磨投入重，又高度依赖具体场景，大多数日常软件并不靠它赢，",
+          "en": "That kind of custom polish takes heavy investment and depends closely on a specific context, and most everyday software does not win on it.",
+          "enOrder": 12,
+          "enLiteral": "such custom polish costs heavily and relies on specific context; most daily software wins elsewhere,",
+          "cnLiteral": "这种 定制 打磨 投入 重 且 依赖 具体 场景，多数 日常 软件 不 靠 它 赢，",
+          "enAlternates": [
+            "Bespoke polish is costly and tied to specific contexts, and most everyday software does not win on it.",
+            "That custom craft takes heavy investment and hinges on context; everyday software rarely wins on it."
+          ],
+          "cnAlternates": [
+            "这类定制打磨成本高、强依赖特定场景，绝大多数日常软件不是靠它取胜，",
+            "这种精雕细琢投入大且吃具体场景，大多数常规软件并不靠这个赢，"
+          ]
+        },
+        {
+          "cn": "所以门槛高、圈子窄，总量远远达不到大众消费市场。",
+          "en": "As a result, the bar stays high, the circle stays small, and total volume is nowhere near the mass market.",
+          "enOrder": 13,
+          "enLiteral": "so high bar, narrow circle, total volume far from mass market.",
+          "cnLiteral": "因此 门槛 高、圈子 小，总量 远 不及 大众 市场。",
+          "enAlternates": [
+            "So the bar stays high, the circle stays tight, and volume never nears the mass market.",
+            "Thus the bar stays high, the circle small, and overall scale far below the mass market."
+          ],
+          "cnAlternates": [
+            "因此门槛高、圈子小，规模远构不成大众市场。",
+            "所以准入高、圈子窄，体量离大众市场差得很远。"
+          ]
         }
       ]
     },
     {
       "chunks": [
         {
-          "cn": "不管是哪种组织方式，",
-          "en": "In either setup,",
+          "cn": "这次带来变化的是 AI，",
+          "en": "What changes things this time is AI,",
           "enOrder": 0,
-          "enLiteral": "regardless which org structure,",
-          "cnLiteral": "在 任一 架构 下，",
+          "enLiteral": "this time bringing change is AI,",
+          "cnLiteral": "这次 改变 局面 的 是 AI，",
           "enAlternates": [
-            "Under either org model,",
-            "Whichever structure a company uses,"
+            "AI is what changes things now,",
+            "What shifts the picture now is AI,"
           ],
-          "cnAlternates": ["无论采取哪种组织架构，", "在这两种形态下，"]
+          "cnAlternates": ["这次改写局面的是 AI，", "这回带来转折的是 AI，"]
         },
         {
-          "cn": "这都建立在和产品、工程紧密合作、把 context 建起来的基础上，",
-          "en": "this builds on working closely alongside product and engineering to establish shared context,",
+          "cn": "冲击最直接的，正是中间占绝大多数的传统 UX 和 product designer。",
+          "en": "and the group hit most directly is that huge middle of traditional UX and product designers.",
           "enOrder": 1,
-          "enLiteral": "this all builds on with product, engineering closely partner, build up context,",
-          "cnLiteral": "这 建立 在 紧密 协作 与 产品 和 工程 以 确立 共同 上下文 之上，",
+          "enLiteral": "hit most directly is that huge middle of traditional UX and product designers.",
+          "cnLiteral": "受到 最直接 冲击 的 是 中间 那一大群 传统 UX 和 product designer。",
           "enAlternates": [
-            "it starts with close partnership alongside PMs and engineers to build context,",
-            "this rests on working side by side with product and engineering to build shared context,"
+            "and it hits the big middle of traditional UX and product designers hardest.",
+            "and the traditional UX and product designers in the middle take the main hit."
           ],
           "cnAlternates": [
-            "前提都是同 PM 和工程师紧密配合、把上下文立住，",
-            "都需要与产品、工程并肩把共同 context 建立起来，"
+            "最先被冲击到的，就是中间占大头的传统 UX 和 product designer。",
+            "首当其冲的，正是中间绝大多数传统 UX 和 product designer。"
           ]
         },
         {
-          "cn": "目标始终一致：最大化地 own 整个 UI layer。",
-          "en": "toward the same goal: owning the entire UI layer as fully as possible.",
+          "cn": "标准组件早就铺好了，",
+          "en": "Because standard components are already in place,",
           "enOrder": 2,
-          "enLiteral": "goal always consistent: maximally own whole UI layer.",
-          "cnLiteral": "朝向 同一 目标：拥有 整个 UI 层 尽可能 完整地。",
+          "enLiteral": "standard components already laid out,",
+          "cnLiteral": "因为 标准 组件 已经 就位，",
           "enAlternates": [
-            "with the same end goal: owning as much of the UI layer as possible.",
-            "aiming for the same outcome: taking full ownership of the UI layer."
+            "Since standard components already exist,",
+            "With standard components already in place,"
           ],
-          "cnAlternates": [
-            "奔着同一个目标：尽可能完整地接管整个 UI 层。",
-            "方向是一致的：最大程度把整个 UI layer 握在手里。"
-          ]
+          "cnAlternates": ["标准组件早已齐备了，", "基础组件早就铺好，"]
         },
         {
-          "cn": "表现最好的设计团队一直都是这么运作的，",
-          "en": "The best design teams already operate this way.",
+          "cn": "现在 PM 和 eng 用 AI ",
+          "en": "PMs and engineers can use AI",
           "enOrder": 3,
-          "enLiteral": "best performing design teams always operate this way,",
-          "cnLiteral": "最好的 设计团队 已经 这样 运作。",
+          "enLiteral": "now PM and eng using AI",
+          "cnLiteral": "PM 和 工程师 能 用 AI",
           "enAlternates": [
-            "Top-performing design teams have worked like this all along.",
-            "Our strongest design teams already function this way."
+            "PMs and eng can use AI",
+            "PMs and engineers with AI can"
           ],
-          "cnAlternates": [
-            "最顶尖的设计团队早已是这种工作方式，",
-            "战斗力最强的 design team 向来如此运转，"
-          ]
+          "cnAlternates": ["如今 PM 与工程用 AI ", "现在 PM 和 eng 靠 AI "]
         },
         {
-          "cn": "跑得比任何团队都快，结果也更好，",
-          "en": "They move faster than anyone else and ship better work,",
-          "enOrder": 4,
-          "enLiteral": "run faster than any team, results also better,",
-          "cnLiteral": "他们 推进 比 任何 人 都 快 并 交付 更好 成果，",
-          "enAlternates": [
-            "They outpace other teams and produce stronger results,",
-            "They ship faster than other teams with higher quality,"
-          ],
-          "cnAlternates": [
-            "不仅速度远超其他团队，产出水准也更高，",
-            "推进得最快、交付质量也最好，"
-          ]
-        },
-        {
-          "cn": "我们要做的就是复制这种成功。",
-          "en": "and we should replicate that success.",
+          "cn": "自己",
+          "en": "on their own.",
           "enOrder": 5,
-          "enLiteral": "what we do is replicate this success.",
-          "cnLiteral": "而 我们 应当 复制 那种 成功。",
+          "enLiteral": "themselves",
+          "cnLiteral": "靠 他们 自己。",
+          "enAlternates": ["solo.", "themselves."],
+          "cnAlternates": ["独立", "自行"]
+        },
+        {
+          "cn": "就能很快拼出功能合格的页面，",
+          "en": "to quickly put together a functionally adequate screen",
+          "enOrder": 4,
+          "enLiteral": "can fast assemble working pages,",
+          "cnLiteral": "去 快速 拼出 功能 合格 的 页面",
           "enAlternates": [
-            "and the goal is to scale that success.",
-            "and we should replicate what already works."
+            "to spin up a working screen fast",
+            "to quickly assemble a passable screen"
           ],
           "cnAlternates": [
-            "我们要做的只是把这套已验证的模式推广开。",
-            "接下来就是把这种成功经验规模化。"
+            "就能迅速搭出能用的页面，",
+            "很快就能拼出达标的界面，"
           ]
         },
         {
-          "cn": "那些和 designer、design engineer 紧密配合的",
-          "en": "that work closely with designers and design engineers",
-          "enOrder": 7,
-          "enLiteral": "those with designer, design engineer closely partnering",
-          "cnLiteral": "紧密 合作 与 设计师 和 design engineer 的",
-          "enAlternates": [
-            "partnering most actively with designers and design engineers",
-            "working day to day alongside designers and design engineers"
-          ],
-          "cnAlternates": [
-            "与设计师和 design engineer 高频协作的",
-            "常年跟 designer、design engineer 并肩做事的"
-          ]
-        },
-        {
-          "cn": "工程团队",
-          "en": "Engineering teams",
+          "cn": "光画静态稿再去 handoff 的价值越来越小，",
+          "en": "Drawing static mockups just for handoff brings less and less value,",
           "enOrder": 6,
-          "enLiteral": "engineering teams",
-          "cnLiteral": "工程 团队",
-          "enAlternates": ["The engineering squads", "Engineering partners"],
-          "cnAlternates": ["工程伙伴", "研发团队"]
-        },
-        {
-          "cn": "也已经看到了变化，",
-          "en": "are seeing it too:",
-          "enOrder": 8,
-          "enLiteral": "also already saw change,",
-          "cnLiteral": "也 正在 看到 这一点：",
+          "enLiteral": "just drawing static mocks for handoff loses value,",
+          "cnLiteral": "只 画 静态稿 去 交接 带来 越来越 少 价值，",
           "enAlternates": [
-            "are starting to realize this too:",
-            "have noticed the shift as well:"
-          ],
-          "cnAlternates": ["同样感受到了这一点，", "也开始意识到这种改变，"]
-        },
-        {
-          "cn": "越来越多顺畅的合作，",
-          "en": "collaboration is getting better",
-          "enOrder": 9,
-          "enLiteral": "more and more smooth collaboration,",
-          "cnLiteral": "协作 正在 变得 更好",
-          "enAlternates": [
-            "working together has gotten much smoother",
-            "improved collaboration is happening"
-          ],
-          "cnAlternates": ["协作体验之所以明显改善，", "配合越来越顺畅，"]
-        },
-        {
-          "cn": "正是因为大家开始理解并信任这种新模式。",
-          "en": "precisely because they recognize this model and trust us with it.",
-          "enOrder": 10,
-          "enLiteral": "precisely because everyone starts understanding and trusting this new model.",
-          "cnLiteral": "恰恰 因为 他们 认清 这种 模式 并 信任 我们 承担 它。",
-          "enAlternates": [
-            "exactly because they see this new model working and trust us.",
-            "because they understand this division of ownership and trust it."
+            "Static mockups made purely for handoff add less value,",
+            "Making static mocks just to hand off is worth less and less,"
           ],
           "cnAlternates": [
-            "恰恰源于他们看懂并信任了这套新分工。",
-            "正是建立在对这一新模式的认同与信任之上。"
+            "只画静态图再交付的价值越来越低，",
+            "单纯画稿做 handoff 的意义正不断缩水，"
+          ]
+        },
+        {
+          "cn": "eng 内部也越来越不把纯 UI 当重心。",
+          "en": "and engineering teams are treating pure UI work as less of a priority too.",
+          "enOrder": 7,
+          "enLiteral": "inside eng also less treats pure UI as focus.",
+          "cnLiteral": "工程 团队 也 越发 不 把 纯 UI 当 重点。",
+          "enAlternates": [
+            "and engineering treats pure UI work as a lower priority too.",
+            "and eng orgs place less weight on pure UI work as well."
+          ],
+          "cnAlternates": [
+            "工程内部也越发不把纯 UI 当核心。",
+            "eng 那边也越来越不把纯界面活当重点。"
+          ]
+        },
+        {
+          "cn": "同时 AI 又把写代码的门槛降下来一大截，",
+          "en": "At the same time, AI lowers the barrier to writing code by a lot,",
+          "enOrder": 8,
+          "enLiteral": "meanwhile AI drops coding barrier a big step,",
+          "cnLiteral": "同时 AI 大幅 降低 写 代码 的 门槛，",
+          "enAlternates": [
+            "Meanwhile, AI sharply lowers the barrier to coding,",
+            "At the same time, AI makes writing code far easier,"
+          ],
+          "cnAlternates": [
+            "同时 AI 把编码门槛拉低了一大截，",
+            "另一边 AI 又大幅降低了编码门槛，"
+          ]
+        },
+        {
+          "cn": "第一次让设计有机会",
+          "en": "giving design its first real chance",
+          "enOrder": 9,
+          "enLiteral": "first time gives design a chance",
+          "cnLiteral": "给 设计 第一次 真正 机会",
+          "enAlternates": [
+            "giving design a first real shot",
+            "giving design a real shot at last"
+          ],
+          "cnAlternates": ["头一回让设计有机会", "首次让设计真正有机会"]
+        },
+        {
+          "cn": "把中间日常产品开发这一大块",
+          "en": "that large middle chunk of everyday product development itself.",
+          "enOrder": 11,
+          "enLiteral": "this big middle chunk of daily product dev",
+          "cnLiteral": "日常 产品 开发 中间 那 一大块。",
+          "enAlternates": [
+            "that broad middle of everyday product work itself.",
+            "the big middle slice of daily product building itself."
+          ],
+          "cnAlternates": [
+            "把日常功能开发中间这一大片",
+            "将中间大块的日常产品开发"
+          ]
+        },
+        {
+          "cn": "自己做起来。",
+          "en": "to take on",
+          "enOrder": 10,
+          "enLiteral": "self build up.",
+          "cnLiteral": "去 承接",
+          "enAlternates": ["to own", "to pick up"],
+          "cnAlternates": ["亲手做起来。", "自己扛起来。"]
+        },
+        {
+          "cn": "以后中间这部分，大多数应该会被",
+          "en": "Going forward, most of that middle should be",
+          "enOrder": 12,
+          "enLiteral": "later this middle part, most should be",
+          "cnLiteral": "往后 看，中间 大多数 应该 会 被",
+          "enAlternates": [
+            "Looking ahead, most of that middle will be",
+            "In the future, most of that middle should be"
+          ],
+          "cnAlternates": [
+            "往后中间这一块，大部分都会被",
+            "今后中间这部分，多数位置会被"
+          ]
+        },
+        {
+          "cn": "有工程能力的 design engineer ",
+          "en": "design engineers with real engineering capability,",
+          "enOrder": 14,
+          "enLiteral": "engineering-capable design engineers",
+          "cnLiteral": "有 真正 工程 能力 的 design engineer，",
+          "enAlternates": [
+            "design engineers who can truly engineer,",
+            "design engineers with solid engineering skills,"
+          ],
+          "cnAlternates": [
+            "懂工程的 design engineer ",
+            "具备工程能力的 design engineer "
+          ]
+        },
+        {
+          "cn": "替代，",
+          "en": "replaced by",
+          "enOrder": 13,
+          "enLiteral": "replaced,",
+          "cnLiteral": "替代 由",
+          "enAlternates": ["taken over by", "filled by"],
+          "cnAlternates": ["取代，", "接替，"]
+        },
+        {
+          "cn": "传统 UX 和 product designer 的需求会被压缩到很小。",
+          "en": "and demand for traditional UX and product designers will shrink to a very small slice.",
+          "enOrder": 15,
+          "enLiteral": "demand for traditional UX and product designers compressed very small.",
+          "cnLiteral": "传统 UX 和 product designer 的 需求 会 萎缩 到 很小 一块。",
+          "enAlternates": [
+            "and demand for traditional UX and product designers will get much smaller.",
+            "leaving only a small slice of demand for traditional UX and product designers."
+          ],
+          "cnAlternates": [
+            "纯传统 UX 和 product designer 的岗位需求会被压得很窄。",
+            "传统 UX 与 product designer 的空间会缩到很小。"
+          ]
+        },
+        {
+          "cn": "大多数人不管主动还是被动，",
+          "en": "Willingly or not, most of them",
+          "enOrder": 16,
+          "enLiteral": "most people whether proactive or forced,",
+          "cnLiteral": "不管 愿不愿意，大多数 人",
+          "enAlternates": [
+            "By choice or by necessity, most of them",
+            "Whether voluntarily or under pressure, most of them"
+          ],
+          "cnAlternates": [
+            "大部分人或主动或被动，",
+            "绝大多数人无论主动还是被动，"
+          ]
+        },
+        {
+          "cn": "都会向这三个方向转型：",
+          "en": "will shift toward one of these three paths:",
+          "enOrder": 17,
+          "enLiteral": "all will transition toward these three directions:",
+          "cnLiteral": "会 转向 这 三 条 路径 之一：",
+          "enAlternates": [
+            "will move toward one of these three directions:",
+            "will transition into one of these three roles:"
+          ],
+          "cnAlternates": ["都会往这三条路转：", "都得朝这三个方向转："]
+        },
+        {
+          "cn": "在 product team 里做 design engineer、",
+          "en": "working as design engineers on product teams,",
+          "enOrder": 18,
+          "enLiteral": "in product teams working as design engineers,",
+          "cnLiteral": "在 产品 团队 里 做 design engineer，",
+          "enAlternates": [
+            "becoming design engineers on product teams,",
+            "joining product teams as design engineers,"
+          ],
+          "cnAlternates": [
+            "进 product team 做 design engineer、",
+            "在业务团队里当 design engineer、"
+          ]
+        },
+        {
+          "cn": "转向 design system，或者走向纯 craft。",
+          "en": "building design systems, or focusing on pure craft.",
+          "enOrder": 19,
+          "enLiteral": "moving to design systems, or heading toward pure craft.",
+          "cnLiteral": "做 design system，或者 专注 纯 craft。",
+          "enAlternates": [
+            "working on design systems, or pursuing pure craft.",
+            "moving into design systems, or going deep on pure craft."
+          ],
+          "cnAlternates": [
+            "去做 design system，或者走纯 craft 路线。",
+            "转到 design system，或专攻纯 craft。"
+          ]
+        },
+        {
+          "cn": "想要拿到 product ownership 和 impact，",
+          "en": "To get product ownership and impact,",
+          "enOrder": 20,
+          "enLiteral": "to win product ownership and impact,",
+          "cnLiteral": "为了 拿到 产品 主导权 与 影响力，",
+          "enAlternates": [
+            "To earn product ownership and impact,",
+            "To win real ownership and impact,"
+          ],
+          "cnAlternates": [
+            "要想真正拿到主导权与影响力，",
+            "想赢得 product ownership 和 impact，"
+          ]
+        },
+        {
+          "cn": "设计师就得大幅扩充工程能力，去 build 更多东西。",
+          "en": "designers need to greatly expand their engineering capability and build more things.",
+          "enOrder": 21,
+          "enLiteral": "designers must broaden engineering skills, go build more things.",
+          "cnLiteral": "设计师 需要 大幅 扩展 工程 能力 并 造 更多 东西。",
+          "enAlternates": [
+            "designers must grow their engineering skills and build far more.",
+            "designers have to expand engineering range and ship more things."
+          ],
+          "cnAlternates": [
+            "设计师必须大步补强工程能力，亲手做更多东西。",
+            "设计师就得显著拓展工程实力，去 build 更多产品。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "要做到这一点，",
+          "en": "Getting there means",
+          "enOrder": 0,
+          "enLiteral": "to reach this point,",
+          "cnLiteral": "走到 那一步 意味着",
+          "enAlternates": ["Reaching that means", "Doing that means"],
+          "cnAlternates": ["想走到这一步，", "要实现这件事，"]
+        },
+        {
+          "cn": "既得让更多设计师跨过工程门槛，",
+          "en": "both helping more designers clear the engineering bar",
+          "enOrder": 1,
+          "enLiteral": "both help more designers cross engineering bar,",
+          "cnLiteral": "既 帮 更多 设计师 跨过 工程 门槛",
+          "enAlternates": [
+            "both getting more designers over the coding bar",
+            "helping more designers cross into engineering"
+          ],
+          "cnAlternates": [
+            "既要帮更多设计师迈过工程关，",
+            "既要让更多设计师越过代码门槛，"
+          ]
+        },
+        {
+          "cn": "也得把看重视觉和交互的",
+          "en": "who care about visuals and interaction.",
+          "enOrder": 3,
+          "enLiteral": "also those valuing visuals and interaction",
+          "cnLiteral": "在乎 视觉 与 交互 的。",
+          "enAlternates": [
+            "who care about craft and interaction.",
+            "who value visual and interaction craft."
+          ],
+          "cnAlternates": ["也要把在乎视觉与交互的", "还得把讲究视觉和交互的"]
+        },
+        {
+          "cn": "工程师吸纳进来。",
+          "en": "and bringing in engineers",
+          "enOrder": 2,
+          "enLiteral": "engineers bring in.",
+          "cnLiteral": "并 吸纳 工程师",
+          "enAlternates": [
+            "and recruiting engineers",
+            "and welcoming engineers"
+          ],
+          "cnAlternates": ["工程师招进来。", "工程师吸引过来。"]
+        },
+        {
+          "cn": "现在",
+          "en": "today",
+          "enOrder": 5,
+          "enLiteral": "now",
+          "cnLiteral": "如今",
+          "enAlternates": ["now", "so far"],
+          "cnAlternates": ["目前", "眼下"]
+        },
+        {
+          "cn": "大多数 design engineer ",
+          "en": "Most design engineers",
+          "enOrder": 4,
+          "enLiteral": "most design engineers",
+          "cnLiteral": "大多数 设计 工程师",
+          "enAlternates": ["Many design engineers", "Most UI-focused devs"],
+          "cnAlternates": ["绝大多数设计工程师", "多数 design engineer "]
+        },
+        {
+          "cn": "本来就是从 eng 转过来的，",
+          "en": "started out in engineering,",
+          "enOrder": 6,
+          "enLiteral": "originally switched over from eng,",
+          "cnLiteral": "出身 于 工程，",
+          "enAlternates": ["came from engineering,", "began on the eng side,"],
+          "cnAlternates": ["原本就是工程出身，", "起初都是从工程转来的，"]
+        },
+        {
+          "cn": "这是目前最大的 pipeline。",
+          "en": "which is still the biggest pipeline.",
+          "enOrder": 7,
+          "enLiteral": "this is currently biggest pipeline.",
+          "cnLiteral": "这 仍是 最大 的 来源。",
+          "enAlternates": [
+            "still our main pipeline.",
+            "still the largest talent pipeline."
+          ],
+          "cnAlternates": [
+            "这依然是眼下最主要的来源。",
+            "也是目前最大的人才通道。"
+          ]
+        },
+        {
+          "cn": "等足够多这样的人深度 embed 在 product team 里，",
+          "en": "Once enough people like that are deeply embedded in product teams,",
+          "enOrder": 8,
+          "enLiteral": "once enough such people deeply embed in product teams,",
+          "cnLiteral": "一旦 足够多 这样 的 人 深度 嵌入 产品 团队，",
+          "enAlternates": [
+            "When enough of them sit deep inside product teams,",
+            "Once enough builders like this embed in product teams,"
+          ],
+          "cnAlternates": [
+            "当足够多这样的人深入扎进产品团队，",
+            "等这类人才成规模地嵌入 product team，"
+          ]
+        },
+        {
+          "cn": "就能和 eng 一起",
+          "en": "they can work alongside engineers",
+          "enOrder": 9,
+          "enLiteral": "can together with eng",
+          "cnLiteral": "他们 就 能 与 工程师 并肩",
+          "enAlternates": [
+            "they can partner with engineers",
+            "they can pair with engineering"
+          ],
+          "cnAlternates": ["便能与工程师并肩", "就能同工程一起"]
+        },
+        {
+          "cn": "把功能从代码 prototype、验证一路做到上线和维护。",
+          "en": "to take features all the way from coded prototypes and validation through launch and maintenance.",
+          "enOrder": 10,
+          "enLiteral": "carry features from code prototype and check through launch and upkeep.",
+          "cnLiteral": "把 功能 从 代码 原型 与 验证 一路 推到 上线 和 维护。",
+          "enAlternates": [
+            "to carry features from coded prototypes and testing right through launch and upkeep.",
+            "to drive features from live prototypes and validation all the way to launch."
+          ],
+          "cnAlternates": [
+            "把功能从代码原型、验证一直推进到发布与维护。",
+            "将产品从原型验证一路跟到上线和长期维护。"
           ]
         }
       ]
@@ -900,134 +844,119 @@
           "enOrder": 0,
           "enLiteral": "this also untangles",
           "cnLiteral": "这 也 化解",
-          "enAlternates": ["This also clears up", "This fixes"],
-          "cnAlternates": ["这也化解了", "这同样能解决"]
+          "enAlternates": ["That also eases", "This also eases"],
+          "cnAlternates": ["这也能化解", "这也会理顺"]
         },
         {
-          "cn": "设计团队在 engineering-led 公司里的",
-          "en": "design teams face in engineering-led companies.",
+          "cn": "设计在 engineering-led 公司里的",
+          "en": "design faces in engineering-led companies.",
           "enOrder": 2,
-          "enLiteral": "design teams in engineering-led companies",
-          "cnLiteral": "设计团队 面对 在 工程主导 公司 里。",
+          "enLiteral": "design inside engineering-led companies",
+          "cnLiteral": "设计 在 工程 主导 公司 里 遇到 的。",
           "enAlternates": [
-            "design orgs run into at engineering-driven companies.",
-            "that plagues design teams in engineering-led orgs."
+            "design runs into at eng-led companies.",
+            "design meets in engineering-driven orgs."
           ],
           "cnAlternates": [
-            "身处工程主导型公司的设计团队所面对的",
-            "在 engineering-led 组织中设计团队常遇到的"
+            "设计在工程主导公司中的",
+            "设计团队在 eng 主导环境下的"
           ]
         },
         {
-          "cn": "很多摩擦。",
+          "cn": "摩擦。",
           "en": "much of the friction",
           "enOrder": 1,
-          "enLiteral": "many frictions.",
+          "enLiteral": "friction.",
           "cnLiteral": "许多 摩擦",
-          "enAlternates": ["a lot of the tension", "many of the roadblocks"],
-          "cnAlternates": ["大量阻力。", "不少内耗。"]
+          "enAlternates": ["a lot of the tension", "much of the pushback"],
+          "cnAlternates": ["阻力。", "矛盾。"]
         },
         {
-          "cn": "身处这样的环境，我们不可能、也不应该指望靠嘴说一夜改变文化，",
-          "en": "We cannot and should not try to change that culture overnight with words.",
+          "cn": "身处这样的环境，",
+          "en": "In that kind of environment,",
           "enOrder": 3,
-          "enLiteral": "in such environment, we cannot and should not expect by words overnight change culture,",
-          "cnLiteral": "我们 不能 也 不该 试图 改变 那种 文化 一夜之间 靠 言辞。",
+          "enLiteral": "living in such environment,",
+          "cnLiteral": "在 那种 环境 里，",
           "enAlternates": [
-            "Designers can't and shouldn't try talking an engineering culture into changing overnight.",
-            "Trying to reshape that culture overnight through arguments won't work, and shouldn't."
+            "Inside that culture,",
+            "In an environment like that,"
           ],
-          "cnAlternates": [
-            "我们既没法也不该试图靠口头说服在一夜间扭转文化，",
-            "靠讲道理不可能也不应该指望一夜改变工程文化，"
-          ]
+          "cnAlternates": ["在这样的土壤里，", "处在那种文化下，"]
         },
         {
-          "cn": "而是要顺着它、借它的力，",
-          "en": "We should work with it and use it as leverage",
-          "enOrder": 4,
-          "enLiteral": "instead work with it, leverage its strength,",
-          "cnLiteral": "我们 应当 顺应 它 并 利用 它 作为 杠杆",
-          "enAlternates": [
-            "Instead, we should lean into it and leverage it",
-            "The right move is working with that grain and leveraging it"
-          ],
-          "cnAlternates": ["而应该顺势借力，", "不如顺应这种文化并借它的力量，"]
-        },
-        {
-          "cn": "做出对产品和公司最好的结果。",
-          "en": "to do the best work for the product and the company.",
+          "cn": "靠嘴说",
+          "en": "with words.",
           "enOrder": 5,
-          "enLiteral": "produce best outcome for product and company.",
-          "cnLiteral": "去 做出 最好的 成果 为 产品 和 公司。",
-          "enAlternates": [
-            "so we deliver the strongest work for the product and business.",
-            "in service of the product and the collective good."
-          ],
-          "cnAlternates": [
-            "交付最有利于产品与公司整体的作品。",
-            "做出最服务整体利益的成果。"
-          ]
+          "enLiteral": "by talking",
+          "cnLiteral": "靠 言辞。",
+          "enAlternates": ["by talking.", "with talk."],
+          "cnAlternates": ["靠嘴讲", "凭口头"]
         },
         {
-          "cn": "当 design 有能力作为主力去执行和推进整个 UI 层，",
-          "en": "When design can act as a main builder that executes and pushes its own ideas forward,",
+          "cn": "不可能一夜改变文化；",
+          "en": "you cannot change the culture overnight",
+          "enOrder": 4,
+          "enLiteral": "cannot overnight change culture;",
+          "cnLiteral": "你 不能 一夜 改变 文化",
+          "enAlternates": [
+            "culture will not shift overnight",
+            "you cannot flip the culture overnight"
+          ],
+          "cnAlternates": ["没法一夜扭转文化；", "文化不可能凭空转向；"]
+        },
+        {
+          "cn": "顺着它把东西做出来、",
+          "en": "When we work with it to build things,",
           "enOrder": 6,
-          "enLiteral": "when design has capability as main player execute and push whole UI layer,",
-          "cnLiteral": "当 设计 能 作为 主力 构建者 去 执行 并 推进 自己的 想法，",
+          "enLiteral": "working along it to build things,",
+          "cnLiteral": "当 我们 顺应 它 去 造 东西、",
           "enAlternates": [
-            "Once design is a primary player capable of building and driving its proposals,",
-            "When design can directly build and push forward the UI layer,"
+            "When we lean into it and build,",
+            "Once we work with that grain to build,"
           ],
-          "cnAlternates": [
-            "一旦 design 能亲自下场作为主力把想法做出来推着走，",
-            "当设计团队具备主导构建和推进 UI 层的实力，"
-          ]
+          "cnAlternates": ["顺应它亲手做出来、", "顺势把产品造出来、"]
         },
         {
-          "cn": "我们的 vision 才能自下而上真正影响战略和决策。",
-          "en": "our visions can bubble up and carry real weight in leadership decisions and strategy.",
+          "cn": "上线验证并为结果负责，",
+          "en": "ship and validate them, and own the results,",
           "enOrder": 7,
-          "enLiteral": "our vision can bottom-up truly influence strategy and decisions.",
-          "cnLiteral": "我们的 愿景 才能 自下而上 浮现 并 拥有 真正 分量 在 领导层 决策 与 战略 中。",
+          "enLiteral": "ship, validate, and own outcomes,",
+          "cnLiteral": "上线 验证 并 为 结果 负责，",
           "enAlternates": [
-            "we can bubble visions up and shape leadership strategy with real weight.",
-            "our product visions gain real leverage in executive strategy and decisions."
+            "ship, test them, and stand behind outcomes,",
+            "launch, validate them, and own outcomes,"
           ],
-          "cnAlternates": [
-            "自下而上的愿景才能在管理层的战略决策里占有一席之地。",
-            "我们提出的构想才能真正向上传导并左右战略走向。"
-          ]
+          "cnAlternates": ["发出去验证并扛起结果，", "上线验证且对结果负责，"]
         },
         {
-          "cn": "只有 own 了整个 UI layer，",
-          "en": "Only when we own the UI layer",
+          "cn": "我们的 vision 才能",
+          "en": "our vision",
           "enOrder": 8,
-          "enLiteral": "only own whole UI layer,",
-          "cnLiteral": "只有 当 我们 拥有 UI 层",
-          "enAlternates": [
-            "Only by owning the entire UI layer",
-            "Not until design owns the UI layer"
-          ],
-          "cnAlternates": [
-            "唯有真正掌控整个 UI 层，",
-            "只有把整个 UI layer 握在手里，"
-          ]
+          "enLiteral": "our vision only then",
+          "cnLiteral": "我们的 愿景",
+          "enAlternates": ["our ideas", "our view"],
+          "cnAlternates": ["我们的想法才能", "设计的愿景才会"]
         },
         {
-          "cn": "我们才算真正 own 了用户体验。",
-          "en": "do we truly own the user experience.",
-          "enOrder": 9,
-          "enLiteral": "we then truly own user experience.",
-          "cnLiteral": "我们 才 真正 拥有 用户体验。",
+          "cn": "在决策和战略里",
+          "en": "in decisions and strategy.",
+          "enOrder": 10,
+          "enLiteral": "inside decisions and strategy",
+          "cnLiteral": "在 决策 与 战略 中。",
           "enAlternates": [
-            "can we actually own the user experience.",
-            "do we have real ownership over the user experience."
+            "in leadership and strategy.",
+            "at the strategy table."
           ],
-          "cnAlternates": [
-            "才谈得上真正对用户体验负责。",
-            "我们才真正拥有了用户体验。"
-          ]
+          "cnAlternates": ["在决策与战略中", "在战略与决策上"]
+        },
+        {
+          "cn": "拿到分量。",
+          "en": "earns real weight",
+          "enOrder": 9,
+          "enLiteral": "carry real weight.",
+          "cnLiteral": "赢得 真正 分量",
+          "enAlternates": ["holds real weight", "gains real say"],
+          "cnAlternates": ["真正有分量。", "赢得话语权。"]
         }
       ]
     }
