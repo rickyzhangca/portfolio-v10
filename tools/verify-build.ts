@@ -128,6 +128,8 @@ for (const file of [
   "toronto-og.jpg",
   "ricky.jpg",
   "apple-touch-icon.png",
+  "favicon.ico",
+  "favicon-48x48.png",
 ]) {
   assert.ok(existsSync(path.join(output, file)), `Missing ${file}`);
 }

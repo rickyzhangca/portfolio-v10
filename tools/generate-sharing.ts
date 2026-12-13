@@ -11,6 +11,7 @@ import { Resvg } from "@resvg/resvg-js";
 import { SITE_NAME, SITE_URL } from "../src/lib/site.ts";
 import type { ArticleMetadata } from "../src/types/article.ts";
 import { PROJECT_ROOT } from "./articles.ts";
+import { encodeIco } from "./favicon.ts";
 import { writeChanged } from "./files.ts";
 
 // Static instances: resvg ignores variable-font axes and would draw the
@@ -159,6 +160,22 @@ export function generateSharing(articles: ArticleMetadata[]) {
     if (previous[image.key] !== hashes[image.key] || !existsSync(file)) {
       writeChanged(file, renderPng(image.svg, image.width));
     }
+  }
+  const favicon = readFileSync(path.join(publicDirectory, "fav.svg"), "utf8");
+  hashes["site:favicon"] = createHash("sha256").update(favicon).digest("hex");
+  if (
+    previous["site:favicon"] !== hashes["site:favicon"] ||
+    !existsSync(path.join(publicDirectory, "favicon.ico"))
+  ) {
+    const png48 = renderPng(favicon, 48);
+    writeChanged(path.join(publicDirectory, "favicon-48x48.png"), png48);
+    writeChanged(
+      path.join(publicDirectory, "favicon.ico"),
+      encodeIco([
+        { png: renderPng(favicon, 32), size: 32 },
+        { png: png48, size: 48 },
+      ])
+    );
   }
   for (const entry of readdirSync(directory)) {
     if (

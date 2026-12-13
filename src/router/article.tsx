@@ -107,6 +107,7 @@ export const meta: MetaFunction = ({ params }) => {
       { content: `${SITE_URL}/`, property: "article:author" },
       { content: "summary_large_image", name: "twitter:card" },
       { content: X_HANDLE, name: "twitter:creator" },
+      { content: X_HANDLE, name: "twitter:site" },
       { content: translation.title, name: "twitter:title" },
       { content: translation.description, name: "twitter:description" },
       { content: image, name: "twitter:image" },

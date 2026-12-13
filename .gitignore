@@ -14,6 +14,8 @@ src/content/generated
 public/writing/og
 public/sitemap.xml
 public/apple-touch-icon.png
+public/favicon.ico
+public/favicon-48x48.png
 *.local
 
 .vscode/*

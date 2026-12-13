@@ -38,7 +38,14 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta content="width=device-width, initial-scale=1" name="viewport" />
+        <link href="/favicon.ico" rel="icon" sizes="any" />
         <link href="/fav.svg" rel="icon" type="image/svg+xml" />
+        <link
+          href="/favicon-48x48.png"
+          rel="icon"
+          sizes="48x48"
+          type="image/png"
+        />
         <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
         {/* Cascade layers rank in the order they are first named. Liquid
             Glass's stylesheet names `components` and React hoists it above

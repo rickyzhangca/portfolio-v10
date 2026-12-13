@@ -31,6 +31,7 @@ export const meta: MetaFunction = () => {
     { content: SITE_IMAGE.alt, property: "og:image:alt" },
     { content: "summary_large_image", name: "twitter:card" },
     { content: X_HANDLE, name: "twitter:creator" },
+    { content: X_HANDLE, name: "twitter:site" },
     { content: SITE_TITLE, name: "twitter:title" },
     { content: SITE_DESCRIPTION, name: "twitter:description" },
     { content: image, name: "twitter:image" },
