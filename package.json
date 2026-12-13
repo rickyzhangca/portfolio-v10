@@ -1,5 +1,5 @@
 {
-  "name": "portfolio-v9",
+  "name": "portfolio-v10",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -21,8 +21,8 @@
     "test:perf:lamp": "node perf/lamp-gpu-bench.ts",
     "verify": "node scripts/verify.mjs",
     "visual:check": "pnpm build && PW_VISUAL=1 playwright test --project=visual-*",
-    "visual:update": "pnpm build && PW_VISUAL=1 playwright test --project=visual-* --update-snapshots=changed",
-    "visual:report": "playwright show-report"
+    "visual:report": "playwright show-report",
+    "visual:update": "pnpm build && PW_VISUAL=1 playwright test --project=visual-* --update-snapshots=changed"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

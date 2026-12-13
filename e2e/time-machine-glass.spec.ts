@@ -1,9 +1,9 @@
 import { expect } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 import {
+  centerOffset,
   openTimeMachine,
   versionWindow,
-  centerOffset,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -25,8 +25,8 @@ test("clear room glass reflects moving windows in real time", async ({
   // reads real WebGL glass pixels without depending on screenshot artwork.
   await Promise.all(
     [
-      ["v8", "#ff3200"],
-      ["2022-12", "#0080ff"],
+      ["v9", "#ff3200"],
+      ["v8", "#0080ff"],
     ].map(([id, color]) =>
       versionWindow(page, id)
         .locator("img")
@@ -77,9 +77,9 @@ test("clear room glass reflects moving windows in real time", async ({
   const older = page.getByRole("button", { name: "Older version" });
   const back = page.getByRole("button", { name: "Back to all versions" });
 
-  // On the timeline, v8 lights the rim red, stepping right updates promptly to
+  // On the timeline, v9 lights the rim red, stepping right updates promptly to
   // blue, and stepping back to Now still reflects the bright desk.
-  await expect(versionWindow(page, "v8").locator("button")).toBeFocused();
+  await expect(versionWindow(page, "v9").locator("button")).toBeFocused();
   await expect
     .poll(async () => (await sampleTopRim(older)).redMinusBlue)
     .toBeGreaterThan(8);
@@ -97,11 +97,11 @@ test("clear room glass reflects moving windows in real time", async ({
     .poll(async () => (await sampleTopRim(older)).luma, { timeout: 900 })
     .toBeGreaterThan(40);
 
-  // Opening v8 updates the emerging Back button promptly, and stepping while
+  // Opening v9 updates the emerging Back button promptly, and stepping while
   // open switches its rim to blue without waiting for spring rest or cooldown.
   await page.keyboard.press("ArrowRight");
   await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v8")))
+    .poll(() => centerOffset(page, versionWindow(page, "v9")))
     .toBeLessThan(2);
   await page.keyboard.press("Enter");
   await expect(back).toBeFocused();
@@ -120,7 +120,7 @@ test("clear room glass reflects moving windows in real time", async ({
     .toBeLessThan(-8);
   await expect(back).toHaveCSS("backdrop-filter", "none");
   await page.keyboard.press("Space");
-  await expect(versionWindow(page, "2022-12").locator("button")).toBeFocused();
+  await expect(versionWindow(page, "v8").locator("button")).toBeFocused();
 });
 
 test("the step buttons go away while the wheel leaves the row between windows", async ({
@@ -146,9 +146,9 @@ test("the step buttons go away while the wheel leaves the row between windows", 
   await expect(older).toHaveCSS("opacity", "0");
   await expect(older.locator("..")).toHaveAttribute("inert", "");
   // A click on the window the screen's edge cuts glides to it: they return.
-  const nextEra = await versionWindow(page, "2022-12").boundingBox();
+  const nextEra = await versionWindow(page, "v8").boundingBox();
   if (!nextEra) {
-    throw new Error("Dec 2022's window is missing");
+    throw new Error("Jan 2025's window is missing");
   }
   await page.mouse.click(
     Math.min(

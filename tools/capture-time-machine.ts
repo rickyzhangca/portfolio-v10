@@ -25,6 +25,7 @@ const VERSIONS: Record<string, string> = {
   "2022-05": `${ARCHIVE_ORIGIN}/2022-05/`,
   "2022-12": `${ARCHIVE_ORIGIN}/2022-12/`,
   v8: "https://v8.rickyzhang.me",
+  v9: process.env.TIME_MACHINE_V9 ?? "https://v9.rickyzhang.me",
 };
 /**
  * Shoots the archive from another origin, such as a local server over a

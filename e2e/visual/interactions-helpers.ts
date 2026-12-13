@@ -3,7 +3,11 @@ import { waitForCanvasEntrance } from "../fixtures";
 import { waitForVisualFonts, waitForVisualStability } from "./helpers";
 
 // The archived portfolios' hosts (src/components/time-machine/versions.ts).
-const ARCHIVE_HOSTS = new Set(["archive.rickyzhang.me", "v8.rickyzhang.me"]);
+const ARCHIVE_HOSTS = new Set([
+  "archive.rickyzhang.me",
+  "v8.rickyzhang.me",
+  "v9.rickyzhang.me",
+]);
 
 export const openDesk = async (page: Page) => {
   await page.goto("/");

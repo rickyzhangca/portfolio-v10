@@ -1,8 +1,16 @@
 # AGENTS.md
 
-Agent reference for `portfolio-v9`.
+Agent reference for `portfolio-v10`.
 This is a Vite + React + TypeScript app with Tailwind, Jotai, and Vitest.
 Use `pnpm` only (`packageManager` is pinned in `package.json`).
+
+## Version migration
+
+This repository continues portfolio-v9's `next` branch as v10.
+The migration baseline is tagged `v10-start`; the former v9 main is
+preserved as `v9-before-v10`. Historical v9 (`1e7269e`, March 18, 2026)
+lives in `rickyzhangca/portfolio-v9` and at `https://v9.rickyzhang.me`.
+Use the local pnpm 12.11.2 and its shared store, not a separate pnpm version.
 
 ## Runtime and tooling snapshot
 - Node-based frontend app, ESM (`"type": "module"`).
@@ -18,6 +26,7 @@ Use `pnpm` only (`packageManager` is pinned in `package.json`).
 - Build (content generation, Router typegen, TS project refs, static prerender and artifact verification): `pnpm build`
 - Preview static build output in `dist/client`: `pnpm preview`
 - Validate/generate article catalogue, loaders, sitemap, share images: `pnpm content:generate`
+- Capture historical v9 for the time machine: `node tools/capture-time-machine.ts v9` (`TIME_MACHINE_V9` overrides its URL for a local or preview build).
 - Format check: `pnpm format`
 - Format write: `pnpm format:write`
 - Lint check: `pnpm lint`

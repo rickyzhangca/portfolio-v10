@@ -1,10 +1,10 @@
 import { expect } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 import {
-  openTimeMachine,
-  currentWindow,
-  versionWindow,
   centerOffset,
+  currentWindow,
+  openTimeMachine,
+  versionWindow,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -61,8 +61,8 @@ test("a click on a window cut by the screen's edge slides it to the middle first
   );
   await openTimeMachine(page);
   const viewportWidth = page.viewportSize()?.width ?? 0;
-  const nextEra = versionWindow(page, "2022-12");
-  // Once the zoom has settled, Dec 2022 peeks in from the right edge.
+  const nextEra = versionWindow(page, "v8");
+  // Once the zoom has settled, Jan 2025 peeks in from the right edge.
   const present = page.locator("[data-time-machine-current]");
   let lastWidth = 0;
   await expect
@@ -81,7 +81,7 @@ test("a click on a window cut by the screen's edge slides it to the middle first
     .toBeGreaterThan(viewportWidth);
   const peek = await nextEra.boundingBox();
   if (!peek) {
-    throw new Error("Dec 2022 has no box");
+    throw new Error("Jan 2025 has no box");
   }
   await page.mouse.click(
     (peek.x + viewportWidth) / 2,
@@ -98,7 +98,7 @@ test("a click on a window cut by the screen's edge slides it to the middle first
   // Wholly in view now, the same window opens.
   const centred = await nextEra.boundingBox();
   if (!centred) {
-    throw new Error("Dec 2022 has no box");
+    throw new Error("Jan 2025 has no box");
   }
   await page.mouse.click(
     centred.x + centred.width / 2,
@@ -118,7 +118,7 @@ test("the step buttons slide the timeline and close only shows when open", async
   const newer = page.getByRole("button", { name: "Newer version" });
   const older = page.getByRole("button", { name: "Older version" });
   const close = page.getByRole("button", { name: "Back to all versions" });
-  // From Jan 2025, Newer slides to the present without closing it.
+  // From Mar 2026, Newer slides to the present without closing it.
   await expect(newer).toBeEnabled();
   await expect(older).toBeEnabled();
   await newer.click();
@@ -142,7 +142,7 @@ test("the step buttons slide the timeline and close only shows when open", async
 
   await older.click();
   await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v8")))
+    .poll(() => centerOffset(page, versionWindow(page, "v9")))
     .toBeLessThan(1.5);
   await expect(newer).toBeEnabled();
   // Still the timeline: the step only scrolled.

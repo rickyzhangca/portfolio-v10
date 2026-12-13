@@ -1,10 +1,10 @@
 import { expect } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 import {
-  openTimeMachine,
   canvasScale,
-  versionWindow,
   centerOffset,
+  openTimeMachine,
+  versionWindow,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -21,7 +21,7 @@ test("returning from the time machine never slides resume or about away from the
   );
   await openTimeMachine(page, { dispatch: true });
   await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v8")))
+    .poll(() => centerOffset(page, versionWindow(page, "v9")))
     .toBeLessThan(1.5);
 
   const recording = page.evaluate(
@@ -107,11 +107,11 @@ test("the opening zoom and sideways glide follow the same spring", async ({
   expect(earlyCenter).toBeGreaterThan(0);
   expect(earlyCenter).toBeLessThan(width / 2 - 10);
   await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v8")))
+    .poll(() => centerOffset(page, versionWindow(page, "v9")))
     .toBeLessThan(1.5);
 });
 
-for (const origin of ["v8", "2018"]) {
+for (const origin of ["v9", "2018"]) {
   test(`the car starts returning before the desk lands from ${origin}`, async ({
     page,
   }, testInfo) => {

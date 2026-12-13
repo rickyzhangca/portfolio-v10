@@ -203,4 +203,4 @@ export const isWindowInView = (
 export const clampScroll = (scroll: number, max: number) =>
   Math.min(max, Math.max(0, scroll));
 
-export { formatVersionDate, getSquirclePath } from "./time-machine-format";
+export { formatVersionDate, getSquirclePath } from "./time-machine-format.ts";

@@ -1,9 +1,9 @@
 import { expect } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 import {
+  centerOffset,
   openTimeMachine,
   versionWindow,
-  centerOffset,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -20,26 +20,26 @@ test("a window one click opens lights up under the pointer", async ({
   );
   await openTimeMachine(page);
   const focusedVeil = page.locator(
-    '[data-time-machine-window="v8"] [data-time-machine-veil]'
+    '[data-time-machine-window="v9"] [data-time-machine-veil]'
   );
-  const pastVeil = versionWindow(page, "2022-12").locator(
+  const pastVeil = versionWindow(page, "v8").locator(
     "[data-time-machine-veil]"
   );
   const veilOf = (veil: typeof focusedVeil) =>
     veil.evaluate((element) => Number((element as HTMLElement).style.opacity));
   await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v8")))
+    .poll(() => centerOffset(page, versionWindow(page, "v9")))
     .toBeLessThan(1.5);
   // Safari can show keyboard focus after a programmatic focus from a click.
   // Read only the pointer lift here.
-  await versionWindow(page, "v8").locator("button").blur();
+  await versionWindow(page, "v9").locator("button").blur();
   await page.mouse.move(10, 10);
   await expect.poll(() => veilOf(focusedVeil)).toBeGreaterThan(0.01);
 
-  // Jan 2025 lies wholly on screen: it rises and its veil clears.
-  const focused = await versionWindow(page, "v8").boundingBox();
+  // Mar 2026 lies wholly on screen: it rises and its veil clears.
+  const focused = await versionWindow(page, "v9").boundingBox();
   if (!focused) {
-    throw new Error("Jan 2025's window is missing");
+    throw new Error("Mar 2026's window is missing");
   }
   await page.mouse.move(
     focused.x + focused.width / 2,
@@ -48,20 +48,20 @@ test("a window one click opens lights up under the pointer", async ({
   await expect.poll(() => veilOf(focusedVeil)).toBeLessThan(0.001);
 
   // The screen's edge cuts the next window: a click only slides it, so it
-  // stays down, and Jan 2025 settles back.
+  // stays down, and Mar 2026 settles back.
   const viewportWidth = page.viewportSize()?.width ?? 0;
   await page.mouse.move(viewportWidth - 10, focused.y + focused.height / 2);
   await expect.poll(() => veilOf(focusedVeil)).toBeGreaterThan(0.01);
   await expect.poll(() => veilOf(pastVeil)).toBeGreaterThan(0.01);
 
   // Hovering and clicking the date label behaves like hovering and clicking
-  // its window: it lifts Jan 2025 and opens it on click.
+  // its window: it lifts Mar 2026 and opens it on click.
   const label = page
     .getByRole("dialog", { name: "Time machine" })
-    .getByText("Jan 2025", { exact: true });
+    .getByText("Mar 2026", { exact: true });
   const labelBox = await label.boundingBox();
   if (!labelBox) {
-    throw new Error("Jan 2025's date label is missing");
+    throw new Error("Mar 2026's date label is missing");
   }
   await page.mouse.move(
     labelBox.x + labelBox.width / 2,
@@ -131,17 +131,17 @@ test("the timeline's sides go soft and clear when a version opens", async ({
     )
   );
   // The scroller covers the windows: open the middle one by position.
-  const v8 = page.locator('[data-time-machine-window="v8"]');
+  const v9 = page.locator('[data-time-machine-window="v9"]');
   const viewportWidth = page.viewportSize()?.width ?? 0;
   await expect
     .poll(async () => {
-      const box = await v8.boundingBox();
+      const box = await v9.boundingBox();
       return box ? Math.abs(box.x + box.width / 2 - viewportWidth / 2) : 1e9;
     })
     .toBeLessThan(1.5);
-  const box = await v8.boundingBox();
+  const box = await v9.boundingBox();
   if (!box) {
-    throw new Error("v8's window is missing");
+    throw new Error("v9's window is missing");
   }
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(
@@ -172,7 +172,7 @@ test("quick presses of a step button add up", async ({ page }) => {
   await expect
     .poll(async () => {
       const box = await page
-        .locator('[data-time-machine-window="2019"]')
+        .locator('[data-time-machine-window="2022-05"]')
         .boundingBox();
       return box
         ? Math.abs(box.x + box.width / 2 - viewportWidth / 2)

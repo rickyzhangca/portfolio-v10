@@ -172,7 +172,7 @@ test.describe("inside opened items", () => {
     // Back to the row, one version further back.
     await page.keyboard.press("Escape");
     await expect(
-      page.locator('[data-time-machine-window="v8"] button')
+      page.locator('[data-time-machine-window="v9"] button')
     ).toBeFocused();
     await older.click();
     await page.mouse.move(0, 0);

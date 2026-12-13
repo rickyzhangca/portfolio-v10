@@ -4,13 +4,20 @@ Read this before changing `src/components/time-machine/`, `src/lib/time-machine.
 
 ## Current state
 
+The present is v10. The newest past window is v9 (Mar 2026), restored from
+`1e7269e` in `rickyzhangca/portfolio-v9` and served at `https://v9.rickyzhang.me`.
+Entry lands there; one step older reaches v8 (Jan 2025). Both repositories use
+pnpm 12.11.2. Capture v9 with `node tools/capture-time-machine.ts v9`;
+`TIME_MACHINE_V9=http://localhost:4199` can point it at a local or preview build.
+The other versions and the lazy iframe rules are unchanged.
+
 Current time-machine loading supersedes the hover/focus preloading described below: only `openVersion` mounts an archived iframe. Timeline hover, keyboard focus, arrow glides and neighbouring-version button hover never load one. Opened frames remain mounted to preserve browsing state, and their screenshots still cover loading.
 
 The present's button uses a fixed world-size box scaled by the camera, and date labels translate by their centres; the frame writer never changes their width/height during zooms. Keep the no-iframe-on-timeline regression in `e2e/time-machine.spec.ts`.
 
 ## Camera and windows
 
-The time machine (opened by the toy time machine on the desk, desktop only) is Mission Control for earlier portfolios, modelled as one camera over a row of same-size windows (`src/lib/time-machine.ts`): each window is the screen inset by `getWindowPadding` at its sides and top and by `bottomPadding` (that plus `CONTROLS_SPACE_PX`) below, where an open window's controls sit, laid out from the present into the past in world px, and the camera names the world point at the screen's centre plus a zoom. Closed is scale 1 on the present. Entry springs directly to Jan 2025 (`INITIAL_INDEX`, 1 when any past version exists), with the desk rounding into `Now` and sliding left into the blur and Dec 2022 peeking in at the right. Reduced motion jumps straight there. Opening a version is scale 1 on its window. Moving between them only moves the camera, so neighbours slide along the row instead of fading over each other: on close the past slides off to the right.
+The time machine (opened by the toy time machine on the desk, desktop only) is Mission Control for earlier portfolios, modelled as one camera over a row of same-size windows (`src/lib/time-machine.ts`): each window is the screen inset by `getWindowPadding` at its sides and top and by `bottomPadding` (that plus `CONTROLS_SPACE_PX`) below, where an open window's controls sit, laid out from the present into the past in world px, and the camera names the world point at the screen's centre plus a zoom. Closed is scale 1 on the present. Entry springs directly to Mar 2026 (`INITIAL_INDEX`, 1 when any past version exists), with the desk rounding into `Now` and sliding left into the blur and Jan 2025 peeking in at the right. Reduced motion jumps straight there. Opening a version is scale 1 on its window. Moving between them only moves the camera, so neighbours slide along the row instead of fading over each other: on close the past slides off to the right.
 
 Two more animated values: `crop` turns the present from the whole screen into a window (its inset and corner radius grow with it, so corners round in continuously), and `push` shoves the windows beside the one nearest the camera further out while it is close, as the canvas's repulsion does.
 
@@ -24,7 +31,7 @@ Hand-rolled wheel handling was tried and dropped: choosing a spring or a 1:1 jum
 
 Sideways swipes are added to the scroller (`preventDefault`, which also blocks the history gesture); step buttons, arrow keys, keyboard focus and clicks on a cut-off window centre a window with `glideTo`, which springs `camera.x` on `CAMERA_SPRING` and writes the scroller's `scrollTop` each frame (`writtenTopRef` tells those writes from the user's scroll; the wheel stops a glide where it is). The browser's smooth `scrollTo` restarted from rest on every call, so quick presses felt sluggish; the spring keeps the camera's speed, so they add up, aimed from the glide's target (`getTimelineTarget`). On entry and on return from an open version, set `scrollRef` in world px and `scrollTop` in screen px to the same destination and mark the native write, so a rounded scroll event cannot cut the camera's flight short. Focus follows that destination with `preventScroll` and does not start a second glide.
 
-Because the scroller covers the windows, it takes their pointer: clicks and hover hit-test with `getWindowAt` plus each window's date label, so hovering or clicking a date behaves identically to hovering or clicking its window. A click on a window the screen's edge cuts (`isWindowInView`) only scrolls it to the middle, while one wholly in view opens; the window buttons stay underneath for keyboard and assistive tech, so browser specs click by position. This includes `Now`: one click on its clipped preview or `Now` label (or Newer from Jan 2025) centres it; a second click closes the stage. Escape closes it directly; empty dark space in the room is non-interactive. WebKit scrolls by whole pixels, so centring is only exact to about a pixel.
+Because the scroller covers the windows, it takes their pointer: clicks and hover hit-test with `getWindowAt` plus each window's date label, so hovering or clicking a date behaves identically to hovering or clicking its window. A click on a window the screen's edge cuts (`isWindowInView`) only scrolls it to the middle, while one wholly in view opens; the window buttons stay underneath for keyboard and assistive tech, so browser specs click by position. This includes `Now`: one click on its clipped preview or `Now` label (or Newer from Mar 2026) centres it; a second click closes the stage. Escape closes it directly; empty dark room space is non-interactive. WebKit scrolls by whole pixels, so centring is only exact to about a pixel.
 
 ## Labels and room
 
@@ -40,7 +47,7 @@ The stage transforms the wrapper itself (imperative styles, restored on unmount)
 
 ## Earlier versions and their frames
 
-Earlier versions are their own deployed sites (`versions.ts`): v8 at v8.rickyzhang.me, and portfolios that are no longer online as static copies in the separate `portfolio-archive` repository, served at `https://archive.rickyzhang.me/<id>/` (2018 Jekyll, 2019 Adobe Portfolio, May 2022 and Dec 2022 React builds; rebuilt from their old sources or scraped, with analytics removed, vendor scripts and fonts self-hosted, images as WebP and each SPA route given its own copy of `index.html`, since Pages rejects a `_redirects` rewrite to `index.html` as a loop).
+Earlier versions are their own deployed sites (`versions.ts`): v9 at v9.rickyzhang.me, v8 at v8.rickyzhang.me, and portfolios that are no longer online as static copies in the separate `portfolio-archive` repository, served at `https://archive.rickyzhang.me/<id>/` (2018 Jekyll, 2019 Adobe Portfolio, May 2022 and Dec 2022 React builds; rebuilt from their old sources or scraped, with analytics removed, vendor scripts and fonts self-hosted, images as WebP and each SPA route given its own copy of `index.html`, since Pages rejects a `_redirects` rewrite to `index.html` as a loop).
 
 Each is shown as a screenshot (`node tools/capture-time-machine.ts <id>`, shot at an open window's size on 1440x900 at 2x; `TIME_MACHINE_ARCHIVE=http://localhost:<port>` shoots the archive from a local server before it is deployed) until a sandboxed iframe (mounted on hover/focus to preload, or on open) (superseded — see Current state) has loaded and its window has been opened and landed (`FRAME_REVEAL_AFTER_OPEN_MS`), when the page fades in over it: a load event can come before an old site paints, so a frame revealed on the timeline could show a white window.
 

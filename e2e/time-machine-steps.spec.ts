@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 import {
-  openTimeMachine,
   canvasWindow,
-  currentWindow,
-  versionWindow,
   centerOffset,
+  currentWindow,
+  openTimeMachine,
+  versionWindow,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -23,7 +23,7 @@ test("an open version steps to its neighbours", async ({ page }) => {
     page.getByRole("dialog", { name: "Time machine" })
   ).toBeAttached();
   await expect(
-    page.locator('[data-time-machine-window="v8"] button')
+    page.locator('[data-time-machine-window="v9"] button')
   ).toBeFocused();
   await page.keyboard.press("Enter");
 
@@ -54,14 +54,14 @@ test("an open version steps to its neighbours", async ({ page }) => {
         element.getAttribute("data-time-machine-window")
       )
     );
-  expect(first).toBe("v8");
+  expect(first).toBe("v9");
   await older.click();
   await expect.poll(() => offsetFromOpen(String(second))).toBeLessThan(1);
   await expect(newer).toBeEnabled();
 
   // The arrow keys step too.
   await page.keyboard.press("ArrowLeft");
-  await expect.poll(() => offsetFromOpen("v8")).toBeLessThan(1);
+  await expect.poll(() => offsetFromOpen("v9")).toBeLessThan(1);
   await expect(newer).toBeDisabled();
 
   // A step from the keyboard keeps focus on the arrow pressed. (Safari does
@@ -83,7 +83,7 @@ test("clicking the clipped current window centres it before a second click close
   const present = currentWindow(page);
   const viewportWidth = page.viewportSize()?.width ?? 0;
   await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v8")))
+    .poll(() => centerOffset(page, versionWindow(page, "v9")))
     .toBeLessThan(1.5);
   const clipped = await present.boundingBox();
   if (!clipped) {
@@ -115,9 +115,9 @@ test("reduced motion lands on the first past era without moving the car", async 
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   const car = await openTimeMachine(page, { dispatch: true });
-  const v8 = versionWindow(page, "v8");
-  await expect(v8.locator("button")).toBeFocused();
-  expect(await centerOffset(page, v8)).toBeLessThan(1.5);
+  const v9 = versionWindow(page, "v9");
+  await expect(v9.locator("button")).toBeFocused();
+  expect(await centerOffset(page, v9)).toBeLessThan(1.5);
   const step = await page
     .locator("[data-time-machine-scroller]")
     .evaluate((element) => {
@@ -125,7 +125,7 @@ test("reduced motion lands on the first past era without moving the car", async 
         .querySelector("[data-time-machine-current]")
         ?.getBoundingClientRect();
       const newest = document
-        .querySelector('[data-time-machine-window="v8"]')
+        .querySelector('[data-time-machine-window="v9"]')
         ?.getBoundingClientRect();
       if (!(current && newest)) {
         throw new Error("The timeline windows are missing");

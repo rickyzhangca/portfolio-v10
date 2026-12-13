@@ -3,6 +3,7 @@ import screenshot2019 from "@/assets/time-machine/2019.webp";
 import screenshot2022May from "@/assets/time-machine/2022-05.webp";
 import screenshot2022Dec from "@/assets/time-machine/2022-12.webp";
 import v8Screenshot from "@/assets/time-machine/v8.webp";
+import v9Screenshot from "@/assets/time-machine/v9.webp";
 
 export interface PortfolioVersion {
   /** When it went live, "YYYY-MM"; shown as "Jan 2025" under its window. */
@@ -60,6 +61,13 @@ export const EARLIER_VERSIONS: readonly PortfolioVersion[] = [
     screenshot: v8Screenshot,
     title: "Ricky’s portfolio, version 8",
     url: "https://v8.rickyzhang.me",
+  },
+  {
+    date: "2026-03",
+    id: "v9",
+    screenshot: v9Screenshot,
+    title: "Ricky’s portfolio, version 9",
+    url: "https://v9.rickyzhang.me",
   },
 ];
 

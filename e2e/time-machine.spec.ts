@@ -1,14 +1,14 @@
 import { expect } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 import {
-  TRANSFORM_STYLE,
+  canvasScale,
+  canvasWindow,
+  centerOffset,
+  currentWindow,
   DATE_LABEL,
   openTimeMachine,
-  canvasWindow,
-  canvasScale,
-  currentWindow,
+  TRANSFORM_STYLE,
   versionWindow,
-  centerOffset,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -89,10 +89,10 @@ test("the time machine shrinks the canvas, opens an earlier version and restores
   const controls = page.locator(".canvas-entrance-chrome");
   await expect(controls).toHaveCSS("visibility", "hidden");
 
-  // January 2025 opens centred and focused; the desk peeks in from the left.
-  const v8 = versionWindow(page, "v8");
-  await expect.poll(() => centerOffset(page, v8)).toBeLessThan(1.5);
-  await expect(v8.locator("button")).toBeFocused();
+  // March 2026 opens centred and focused; the desk peeks in from the left.
+  const v9 = versionWindow(page, "v9");
+  await expect.poll(() => centerOffset(page, v9)).toBeLessThan(1.5);
+  await expect(v9.locator("button")).toBeFocused();
   await expect(
     dialog.getByRole("button", { name: "Newer version" })
   ).toBeEnabled();
@@ -104,7 +104,7 @@ test("the time machine shrinks the canvas, opens an earlier version and restores
         .locator("[data-time-machine-current]")
         .boundingBox();
       const pastBox = await page
-        .locator('[data-time-machine-window="v8"]')
+        .locator('[data-time-machine-window="v9"]')
         .boundingBox();
       return Math.abs((presentBox?.width ?? 0) - (pastBox?.width ?? 1));
     })
@@ -117,7 +117,7 @@ test("the time machine shrinks the canvas, opens an earlier version and restores
   await page.keyboard.press("Enter");
   await expect
     .poll(async () => {
-      const box = await v8.boundingBox();
+      const box = await v9.boundingBox();
       const viewport = page.viewportSize();
       if (!(box && viewport)) {
         return Number.POSITIVE_INFINITY;
@@ -126,17 +126,31 @@ test("the time machine shrinks the canvas, opens an earlier version and restores
       return Math.max(...gaps) - Math.min(...gaps);
     })
     .toBeLessThan(1);
-  const openBox = await v8.boundingBox();
+  const openBox = await v9.boundingBox();
   const viewportHeight = page.viewportSize()?.height ?? 0;
   expect(
     viewportHeight - (openBox?.y ?? 0) - (openBox?.height ?? 0)
   ).toBeGreaterThan((openBox?.y ?? 0) + 40);
-  await expect(page.locator('iframe[title*="version 8"]')).toBeAttached();
+  await expect(page.locator('iframe[title*="version 9"]')).toBeAttached();
+  await expect(page.locator('iframe[title*="version 9"]')).toHaveAttribute(
+    "src",
+    "https://v9.rickyzhang.me"
+  );
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator('iframe[title*="version 8"]')).toHaveAttribute(
+    "src",
+    "https://v8.rickyzhang.me"
+  );
+  await expect
+    .poll(() => centerOffset(page, versionWindow(page, "v8")))
+    .toBeLessThan(1.5);
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(() => centerOffset(page, v9)).toBeLessThan(1.5);
 
   // Escape steps back: first to the overview, then to the canvas.
   await page.keyboard.press("Escape");
   await expect(
-    page.locator('[data-time-machine-window="v8"] button')
+    page.locator('[data-time-machine-window="v9"] button')
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
