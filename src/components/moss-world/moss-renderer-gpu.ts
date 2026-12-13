@@ -10,7 +10,6 @@ import { createMossLayouts } from "./moss-renderer-layouts";
 import {
   createMossBlurPipelines,
   createMossPipelines,
-  createMossVolumePipelines,
 } from "./moss-renderer-pipelines";
 import { CLOUD_DETAIL_SIZE, CLOUD_VOL_SIZE } from "./moss-shaders";
 
@@ -77,6 +76,7 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
           asciiDrawPipeline,
           ipadProPipeline,
           compositePipeline,
+          lightPipeline,
         ],
         generateMips,
         { ipadChassisTex, ipadTexReady },
@@ -87,7 +87,7 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
         submitNoise(device, layouts, assets, pipelines.noise),
       ]);
       let blur: ReturnType<typeof createMossBlurPipelines> | undefined;
-      let volume: ReturnType<typeof createMossVolumePipelines> | undefined;
+      let volume: ReturnType<typeof pipelines.volume> | undefined;
       device.lost.then(() => {
         sharedMossGpuPromise = null;
       });
@@ -113,7 +113,7 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
           return blur;
         },
         getVolumePipelines: () => {
-          volume ??= createMossVolumePipelines(device, layouts);
+          volume ??= pipelines.volume();
           return volume;
         },
         ipadChassisTex,
@@ -121,6 +121,7 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
         ipadProPipeline,
         ipadTexReady,
         linSampler: assets.linSampler,
+        lightPipeline,
         nearSampler: assets.nearSampler,
         oneTexFrameLayout: layouts.oneTexFrameLayout,
         repeatSampler: assets.repeatSampler,

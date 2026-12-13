@@ -1,10 +1,11 @@
+import { MOSS_LIGHT_GRID_CEILING } from "../../lib/moss-cloud-quality";
 import {
   MOSS_CLOUD_SEAL,
   MOSS_FLIGHT_EYE_BASE_Z,
   MOSS_FLIGHT_EYE_DISTANCE,
   MOSS_IPAD_ALTITUDE,
   MOSS_WORLD_SPAN_RATE,
-} from "@/lib/moss-flight";
+} from "../../lib/moss-flight";
 
 /**
  * WGSL shaders for Moss World's Real-Time WebGPU 3D Volumetric Rolling Cloud Sea
@@ -18,7 +19,7 @@ import {
  *   swirling/parting upper cloud vapor on pointer glide & tap ripples.
  * Pass 1 (`CLOUD_RAYMARCH_WGSL` -> MRT `cloudColTex` + `cloudFlowTex`):
  *   True 90-deg top-down close-up volumetric raymarching with vertical wind
- *   shear, 3D internal cumulus boiling, 5-step sun self-shadowing, Beer-Lambert
+ *   shear, 3D internal cumulus boiling, 6-step sun self-shadowing, Beer-Lambert
  *   + Nubis powder multi-scattering, Henyey-Greenstein silver lining, and real
  *   3D height-aware iPad Pro shadow cast across rolling cloud billows.
  * Pass 2A (Default — `ASCII_REDUCE_WGSL` + `ASCII_DRAW_WGSL` -> `sceneTex`):
@@ -46,7 +47,7 @@ struct Frame {
   scaleTime: vec4f,        // scale, time, dpr, reducedMotion
   worldSun: vec4f,         // world.xy, sunDir.xy
   windDt: vec4f,           // windDir.xy, dt, exposure
-  pointerNorm: vec4f,      // ptrNorm.xy, ptrActive, renderMode (0 = ascii, 1 = volumetric)
+  cloudFlags: vec4f,       // light grid active, unused, ptrActive, renderMode
   pointerWorld: vec4f,     // ptrWorld.xy, ptrVelWorld.xy
   ripple: vec4f,           // rippleX, rippleY, rippleAge, rippleStrength
   ipadTransform: vec4f,    // ipadCenter.xy, ipadCos, ipadSin
@@ -71,6 +72,7 @@ struct Frame {
 /** Float offsets into the 16-byte-aligned `Frame` uniform buffer. */
 export const FRAME = {
   asciiGrid: 68,
+  cloudFlags: 16,
   glow: 52,
   ipadBody: 36,
   ipadHalf: 32,
@@ -81,7 +83,6 @@ export const FRAME = {
   lens0Style: 76,
   lens1Rect: 80,
   lens1Style: 84,
-  pointerNorm: 16,
   pointerWorld: 20,
   ripple: 24,
   scaleTime: 4,
@@ -404,7 +405,7 @@ fn cs_main(@builtin(global_invocation_id) gid: vec3u) {
   let coupling = 48.0;
   var acc = -stiffness * disp - damping * vel + coupling * laplacian;
 
-  if (frame.pointerNorm.z > 0.5) {
+  if (frame.cloudFlags.z > 0.5) {
     let toCell = worldPos - frame.pointerWorld.xy;
     let dist = length(toCell);
     let radius = 135.0;
@@ -466,6 +467,8 @@ ${COMMON_MATH}
 @group(0) @binding(2) var<storage, read> wakeField: array<vec4f>;
 @group(0) @binding(3) var repeatSamp: sampler;
 @group(0) @binding(4) var cloudDetail: texture_3d<f32>;
+@group(0) @binding(5) var sunlight: texture_3d<f32>;
+@group(0) @binding(6) var sunlightOut: texture_storage_3d<rgba8unorm, write>;
 
 struct VOut {
   @builtin(position) pos: vec4f,
@@ -632,6 +635,42 @@ fn multiScatterSun(tau: f32, cosTheta: f32) -> f32 {
   return acc * 5.2;
 }
 
+fn cloudVisibility(p: vec3f, sun: vec3f, t: f32, wake: vec2f, rush: f32, z: f32) -> vec2f {
+  let distances = array<f32, 6>(12.0, 28.0, 58.0, 104.0, 172.0, 272.0);
+  let weights = array<f32, 6>(0.44, 0.54, 0.72, 0.92, 1.12, 1.32);
+  var depth = 0.0;
+  for (var j = 0; j < 6; j++) {
+    let sp = p + sun * distances[j];
+    if (sp.z > CLOUD_Z_MAX) { break; }
+    depth += sampleCloudDensity(sp, t, wake, j == 0, rush, z) * weights[j];
+  }
+  let sky = sampleCloudDensity(p + vec3f(0.0, 0.0, 46.0), t, wake, false, rush, z);
+  return vec2f(depth, sky);
+}
+
+// At rest, allow for the oblique rays beyond the viewport. In the lower
+// cone, bound the grid by the highest eye that uses it, not the moving eye.
+fn lightSpan() -> vec3f {
+  let viewport = frame.viewportCam.xy / frame.scaleTime.x;
+  if (frame.transition.x == 1.0) {
+    return vec3f(viewport * 1.18, CLOUD_Z_MAX);
+  }
+  let span = exp(-${MOSS_WORLD_SPAN_RATE} * (1.0 - ${MOSS_LIGHT_GRID_CEILING}));
+  let height = FLIGHT_EYE_BASE_Z + FLIGHT_EYE_DIST * span;
+  return vec3f(viewport * span, height * 1.02);
+}
+
+@compute @workgroup_size(4, 4, 4)
+fn cs_main(@builtin(global_invocation_id) id: vec3u) {
+  let size = vec3f(textureDimensions(sunlightOut));
+  let uv = (vec3f(id) + 0.5) / size;
+  let p = vec3f(frame.viewportCam.zw, 0.0) + (uv - vec3f(0.5, 0.5, 0.0)) * lightSpan();
+  let t = frame.scaleTime.y;
+  microDetail = select(1.0, 0.0, frame.transition.x == 1.0);
+  let light = cloudVisibility(p, sunDir3(t), t, sampleWake(p.xy), 0.0, 0.0);
+  textureStore(sunlightOut, id, vec4f(light.x / 6.0, light.y, 0.0, 0.0));
+}
+
 fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   let frag = in.pos.xy;
   let cam = frame.viewportCam.zw;
@@ -716,9 +755,6 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   var weightSum = 0.0;
 
   // Coarse-to-fine empty-space skipping: fast steps in clear sky, crisp dense steps inside clouds.
-  let sDists = array<f32, 6>(12.0, 28.0, 58.0, 104.0, 172.0, 272.0);
-  let sWeights = array<f32, 6>(0.44, 0.54, 0.72, 0.92, 1.12, 1.32);
-
   // Looking down from the cloud base sees only its lowest slice. As the
   // camera climbs, both the column below it and the drop concentration grow.
   let column = smoothstep(0.0, ${MOSS_CLOUD_SEAL}, alt);
@@ -765,20 +801,18 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
       zeroRun = 0;
       let h = clamp((p.z - CLOUD_Z_MIN) / (CLOUD_Z_MAX - CLOUD_Z_MIN), 0.0, 1.0);
 
-      // 6-step directional sun self-shadow march; nearest step samples fine cauliflower detail for crisp micro-shadows.
-      var shadowOptical = 0.0;
-      for (var j = 0; j < 6; j++) {
-        let sp = p + sun3 * sDists[j];
-        if (sp.z > CLOUD_Z_MAX) {
-          break;
-        }
-        shadowOptical += sampleCloudDensity(sp, t, wake, j == 0, edgeRush, ascentZ) * sWeights[j];
+      var visibility: vec2f;
+      if (frame.cloudFlags.x > 0.5) {
+        let uv = (p - vec3f(cam, 0.0)) / lightSpan() + vec3f(0.5, 0.5, 0.0);
+        let edge = 0.5 / vec3f(textureDimensions(sunlight));
+        visibility = textureSampleLevel(sunlight, repeatSamp, clamp(uv, edge, 1.0 - edge), 0.0).rg * vec2f(6.0, 1.0);
+      } else {
+        visibility = cloudVisibility(p, sun3, t, wake, edgeRush, ascentZ);
       }
-
-      shadowOptical *= water;
+      let shadowOptical = visibility.x * water;
       let msSun = multiScatterSun(shadowOptical * 2.65, cosTheta);
       // Upward sky hemisphere occlusion: high exposed crowns catch bright sky, deep troughs turn cool cobalt.
-      let skyOccl = sampleCloudDensity(p + vec3f(0.0, 0.0, 46.0), t, wake, false, edgeRush, ascentZ);
+      let skyOccl = visibility.y;
       let skyVis = exp(-skyOccl * water * 2.6) * (0.34 + 0.66 * exp(-shadowOptical * 0.75));
 
       let ipadShad = mix(1.0, ipadCloudShadow(p, sun3), ipadShadowActive);

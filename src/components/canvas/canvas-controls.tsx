@@ -16,8 +16,10 @@ import {
   GlassPopoverTrigger,
 } from "@/components/liquid-glass/glass-popover";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
+import { useCanvasSession } from "@/context/canvas-session";
 import { resolveLightingMode } from "@/hooks/use-color-scheme";
 import { isLocalDevHost } from "@/lib/dev-host";
+import { tw } from "@/lib/utils";
 import { ColorSchemeControl } from "./canvas-controls-scheme";
 import { ICON_BUTTON, TOOLBAR } from "./canvas-controls-styles";
 import { setGlassNight } from "./playground-glass";
@@ -59,6 +61,7 @@ const canDebugLamp = () =>
   "gpu" in navigator;
 
 export const CanvasControls = () => {
+  const { mossWorldOpen } = useCanvasSession();
   const lightingMode = useAtomValue(lightingModeAtom);
   const isLit = lightingMode !== "off";
   const isNight = lightingMode === "nocturne";
@@ -131,10 +134,17 @@ export const CanvasControls = () => {
     [preloadPanel]
   );
 
+  // The kit has no engine pause: it stops drawing non-intersecting hosts.
+  // Drop the toolbar's box after the individual 300ms fades, and keep it
+  // out through descent. @starting-style fades the same controls back in.
   return (
     <div
       aria-label="Canvas controls"
-      className={TOOLBAR}
+      className={tw(
+        TOOLBAR,
+        mossWorldOpen &&
+          "transition-[display] transition-discrete duration-300 supports-[transition-behavior:allow-discrete]:hidden!"
+      )}
       data-no-collapse
       ref={toolbarRef}
       role="toolbar"

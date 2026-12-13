@@ -51,8 +51,11 @@ export const createMossCloudTimer = (device: GPUDevice) => {
       count = 0;
       const started = generation;
       return {
-        writes: {
+        beginWrites: {
           beginningOfPassWriteIndex: 0,
+          querySet,
+        },
+        endWrites: {
           endOfPassWriteIndex: 1,
           querySet,
         },

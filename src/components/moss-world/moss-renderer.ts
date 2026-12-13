@@ -60,6 +60,7 @@ export const createMossRenderer = async (
       cloudRaymarchLayout,
       cloudVolView,
       device,
+      lightPipeline: shared.lightPipeline,
       own,
       repeatSampler,
       wakeComputeLayout,

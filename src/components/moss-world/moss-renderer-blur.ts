@@ -1,3 +1,4 @@
+import { createMossFrostScissors } from "@/lib/moss-frost";
 import type { SharedMossGpu } from "./moss-renderer-gpu-types";
 import { bindMossTextures, MOSS_TARGET_USAGE } from "./moss-renderer-targets";
 
@@ -51,5 +52,6 @@ export const createMossBlurTargets = (
     halfView,
     quarterViewA,
     quarterViewB,
+    scissors: createMossFrostScissors(scene, half, quarterA),
   };
 };

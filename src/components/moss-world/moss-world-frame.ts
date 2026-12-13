@@ -121,8 +121,6 @@ export const getMossFrameState = (
     pointerVelWorldY: brushLive ? brush.velY : 0,
     pointerWorldX: brush.worldX,
     pointerWorldY: brush.worldY,
-    pointerX: refs.pointerCurrentRef.current.x,
-    pointerY: refs.pointerCurrentRef.current.y,
     renderMode: refs.renderModeRef.current,
     ripple,
     slideDir: refs.slideDirRef.current,

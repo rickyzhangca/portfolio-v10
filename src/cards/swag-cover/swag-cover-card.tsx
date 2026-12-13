@@ -1,9 +1,18 @@
 import { useAtomValue } from "jotai";
-import { memo, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { SwagCoverCardContent } from "@/cards/registry";
 import { holdFolderReadiness } from "@/components/lighting/folder-readiness";
 import { LAMP_LIFT } from "@/components/lighting/lamp-shadows";
 import { deskLampAtom } from "@/context/atoms";
+import { useCanvasSession } from "@/context/canvas-session";
 import {
   BAG_HEIGHT,
   BAG_RADIUS,
@@ -36,7 +45,9 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
   const controllerRef = useRef<SwagBagController | null>(null);
   const [status, setStatus] = useState<"lost" | "pending" | "ready">("pending");
   const [atlasFailed, setAtlasFailed] = useState(false);
-  const start = useBagStartup(rootRef, isExpanded || isPeeking);
+  const { mossWorldOpen = false } = useCanvasSession();
+  const paused = useRef(mossWorldOpen);
+  const start = useBagStartup(rootRef, isExpanded || isPeeking, mossWorldOpen);
   const tiles = useMemo(() => getBagTiles(swags), [swags]);
   const isExpandedRef = useRef(isExpanded);
   isExpandedRef.current = isExpanded;
@@ -46,6 +57,11 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
   isLampOnRef.current = isLampOn;
   const backCanvasRef = useRef(backCanvas);
   backCanvasRef.current = backCanvas;
+
+  useLayoutEffect(() => {
+    paused.current = mossWorldOpen;
+    controllerRef.current?.setPaused(mossWorldOpen);
+  }, [mossWorldOpen]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -70,6 +86,7 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
         startSwagBag({
           canvas,
           isOpen: () => isExpandedRef.current,
+          isPaused: () => paused.current,
           onLost: () => {
             if (active) {
               setStatus("lost");

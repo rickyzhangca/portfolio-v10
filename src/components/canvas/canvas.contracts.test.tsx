@@ -74,6 +74,7 @@ describe("Canvas interaction contracts", () => {
     expect(chrome?.hasAttribute("data-controls-hidden")).toBe(true);
     expect(chrome?.classList.contains("invisible")).toBe(false);
     expect(chrome?.hasAttribute("inert")).toBe(true);
+    expect(document.documentElement.style.overscrollBehavior).toBe("none");
     rerender(scene(false));
     expect(chrome?.hasAttribute("data-controls-hidden")).toBe(false);
   });

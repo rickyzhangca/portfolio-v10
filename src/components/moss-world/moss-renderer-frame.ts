@@ -101,10 +101,8 @@ export const writeMossFrame = ({
     Math.max(0.002, state.dtSeconds ?? 1 / 60)
   );
   f[FRAME.windDt + 3] = EXPOSURE;
-  f[FRAME.pointerNorm] = reduced ? 0 : state.pointerX;
-  f[FRAME.pointerNorm + 1] = reduced ? 0 : state.pointerY;
-  f[FRAME.pointerNorm + 2] = !reduced && state.pointerActive ? 1 : 0;
-  f[FRAME.pointerNorm + 3] = isVolumetricMode ? 1 : 0;
+  f[FRAME.cloudFlags + 2] = !reduced && state.pointerActive ? 1 : 0;
+  f[FRAME.cloudFlags + 3] = isVolumetricMode ? 1 : 0;
   f[FRAME.pointerWorld] = state.pointerWorldX ?? -10_000;
   f[FRAME.pointerWorld + 1] = state.pointerWorldY ?? -10_000;
   f[FRAME.pointerWorld + 2] = state.pointerVelWorldX ?? 0;

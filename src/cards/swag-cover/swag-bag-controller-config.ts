@@ -43,6 +43,7 @@ export const ZOOM_SETTLE_MS = 160;
 export interface SwagBagOptions {
   canvas: HTMLCanvasElement;
   isOpen: () => boolean;
+  isPaused: () => boolean;
   /** The GPU dropped the context: show the DOM bag instead. */
   onLost: () => void;
   onReady: () => void;
@@ -59,6 +60,7 @@ export interface SwagBagController {
   setBackCanvas: (canvas: HTMLCanvasElement | null) => void;
   setLamp: (isOn: boolean) => void;
   setOpen: (isOpen: boolean) => void;
+  setPaused: (paused: boolean) => void;
   setPeek: (isPeeking: boolean) => void;
 }
 

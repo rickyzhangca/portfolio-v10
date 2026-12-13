@@ -41,6 +41,7 @@ export interface SharedMossGpu {
   ipadProLayout: GPUBindGroupLayout;
   ipadProPipeline: GPURenderPipeline;
   ipadTexReady: number;
+  lightPipeline: GPUComputePipeline;
   linSampler: GPUSampler;
   nearSampler: GPUSampler;
   oneTexFrameLayout: GPUBindGroupLayout;

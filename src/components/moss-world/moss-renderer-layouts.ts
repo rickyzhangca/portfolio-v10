@@ -54,6 +54,11 @@ export const createMossLayouts = (device: GPUDevice) => {
         texture: { viewDimension: "3d" },
         visibility: STAGE_FRAGMENT,
       },
+      {
+        binding: 5,
+        texture: { viewDimension: "3d" },
+        visibility: STAGE_FRAGMENT,
+      },
     ],
   });
   const oneTexFrameLayout = device.createBindGroupLayout({

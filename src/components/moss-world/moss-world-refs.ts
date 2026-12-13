@@ -112,8 +112,6 @@ const createRefs = (
       worldX: -10_000,
       worldY: -10_000,
     }),
-    pointerCurrentRef: ref({ x: 0, y: 0 }),
-    pointerTargetRef: ref({ x: 0, y: 0 }),
     presentedSlideRef: ref<{
       slide: MossProjectSlide;
       source: MossSlideSource;

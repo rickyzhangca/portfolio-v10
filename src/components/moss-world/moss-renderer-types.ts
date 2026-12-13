@@ -72,9 +72,6 @@ export interface MossRenderFrameState {
   /** Current pointer world coordinates in world px. */
   pointerWorldX?: number;
   pointerWorldY?: number;
-  /** Normalized pointer [-1, 1]; drives 3D iPad mouse-tilt, parallax & AR glass reflection. */
-  pointerX: number;
-  pointerY: number;
   /** "ascii" (default crisp 5x7 rolling ASCII clouds) or "flow" (pure 3D volumetric clouds). */
   renderMode?: MossRenderMode;
   /** Optional active sky tap ripple. */

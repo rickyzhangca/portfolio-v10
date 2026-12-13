@@ -1,7 +1,14 @@
+import {
+  MOSS_FLIGHT_SCALE,
+  MOSS_LIGHT_GRID_CEILING,
+} from "@/lib/moss-cloud-quality";
+import { createCloudCadence } from "./moss-cloud-cadence";
 import { createMossCloudTimer } from "./moss-cloud-timer";
+import { MOSS_FLIGHT_EYE } from "./moss-flight-mode";
 import { writeMossFrame } from "./moss-renderer-frame";
 import type { SharedMossGpu } from "./moss-renderer-gpu-types";
 import { renderCloudPass, renderScenePasses } from "./moss-renderer-passes";
+import { requestOnDemand } from "./moss-renderer-pipelines";
 import type { createMossScreen } from "./moss-renderer-screen";
 import type {
   MossRendererOptions,
@@ -20,27 +27,6 @@ interface DrawOptions {
   wake: ReturnType<typeof createWakeResources>;
 }
 
-const requestOnDemand = <T>(
-  load: () => Promise<T>,
-  warn: string,
-  ready: () => void
-) => {
-  let value: T | null = null;
-  let requested = false;
-  return (needed: boolean) => {
-    if (needed && !requested) {
-      requested = true;
-      load()
-        .then((result) => {
-          value = result;
-          ready();
-        })
-        .catch((error: unknown) => console.warn(warn, error));
-    }
-    return needed ? value : null;
-  };
-};
-
 export const createMossDraw = ({
   canvas,
   context,
@@ -57,9 +43,16 @@ export const createMossDraw = ({
     wakeComputeBindGroups,
   } = wake;
   const reduced = Boolean(options.reducedMotion);
+  const optimize =
+    !reduced &&
+    new URLSearchParams(window.location.search).get("moss-quality") !== "full";
+  const cadence = createCloudCadence();
+  let invalidated = true;
+  let clear = true;
   const timer = reduced ? null : createMossCloudTimer(device);
   let destroyed = false;
   const viewport = createMossViewport(canvas, shared, frameBuffer, () => {
+    invalidated = true;
     timer?.resetSamples();
     screen.markDirty();
   });
@@ -85,10 +78,26 @@ export const createMossDraw = ({
     if (destroyed) {
       return;
     }
+    if (state.transition?.skyProgress === 0 && !capture) {
+      if (!clear) {
+        viewport.clear(context);
+        clear = true;
+      }
+      return;
+    }
+    clear = false;
     const volume = getVolume(state.renderMode === "flow");
     const isVolumetricMode = Boolean(volume);
     const flying = Boolean(state.flying);
-    const rt = viewport.ensureCloud(flying ? 1 : (timer?.scale ?? 1));
+    const rt = viewport.ensureCloud(
+      flying && optimize ? MOSS_FLIGHT_SCALE : (timer?.scale ?? 1)
+    );
+    const dt = cadence(
+      state,
+      invalidated || isVolumetricMode !== previousVolume
+    );
+    const refreshCloud = dt !== null;
+    invalidated = false;
     if (flying || isVolumetricMode !== previousVolume) {
       timer?.resetSamples();
     }
@@ -124,35 +133,46 @@ export const createMossDraw = ({
       prevSlot: screen.prevSlot,
       reduced,
       shared,
-      state,
+      state: dt === null ? state : { ...state, dtSeconds: dt },
       targets: rt,
     });
 
-    device.queue.writeBuffer(frameBuffer, 0, f);
-    const parity = wakeParity;
-    wakeParity = parity === 0 ? 1 : 0;
-    renderCloudPass({
-      cloudBindGroup: cloudRaymarchBindGroups[parity],
-      presentation,
-      sample: flying || capture ? undefined : timer?.begin(),
-      shared,
-      targets: rt,
-      wakeBindGroup: wakeComputeBindGroups[parity],
-    });
+    if (refreshCloud) {
+      const altitude = state.transition?.skyProgress ?? 1;
+      const bake =
+        optimize &&
+        (!flying || (MOSS_FLIGHT_EYE && altitude <= MOSS_LIGHT_GRID_CEILING));
+      f[FRAME.cloudFlags] = bake ? 1 : 0;
+      device.queue.writeBuffer(frameBuffer, 0, f);
+      const parity = wakeParity;
+      wakeParity = parity === 0 ? 1 : 0;
+      renderCloudPass({
+        bakeLight: bake ? cloudRaymarchBindGroups[parity].bakeLight : undefined,
+        cloudBindGroup: cloudRaymarchBindGroups[parity].group,
+        presentation,
+        sample: flying || capture ? undefined : timer?.begin(),
+        shared,
+        targets: rt,
+        wakeBindGroup: wakeComputeBindGroups[parity],
+      });
+    }
 
     // The scene and glyph grid keep their original resolution at every cloud tier.
     f[FRAME.viewportCam] = canvas.width;
     f[FRAME.viewportCam + 1] = canvas.height;
     f[FRAME.scaleTime] = frame.sceneBackingScale;
-    device.queue.writeBuffer(frameBuffer, 0, f, 0, 8);
+    device.queue.writeBuffer(frameBuffer, 0, f, 0, refreshCloud ? 8 : f.length);
     renderScenePasses({
       context,
+      dpr: viewport.dpr,
       frost,
       ipadBindGroup,
       ipadOpacity: frame.ipadOpacity,
       presentation,
+      refreshCloud,
       scene,
       shared,
+      state,
       targets: rt,
       tiltX: frame.tiltX,
       tiltY: frame.tiltY,

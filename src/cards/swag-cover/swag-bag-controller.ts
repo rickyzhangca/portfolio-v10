@@ -1,16 +1,15 @@
 import { subscribeLamp } from "@/components/lighting/desk-lamp";
-import { BAG_WIDTH, getVisibleBagStickers } from "@/lib/swag-bag";
+import { getVisibleBagStickers } from "@/lib/swag-bag";
 import {
-  choosePixelScale,
   isOnScreen,
   prefersReducedMotion,
   type SwagBagController,
   type SwagBagOptions,
-  ZOOM_SETTLE_MS,
 } from "./swag-bag-controller-config";
 import { computeLight } from "./swag-bag-controller-light";
 import { createBagPointer } from "./swag-bag-controller-pointer";
 import { prepareBag } from "./swag-bag-controller-prepare";
+import { createBagViewport } from "./swag-bag-viewport";
 
 export type {
   SwagBagController,
@@ -25,6 +24,7 @@ export type {
 export const startSwagBag = async ({
   canvas,
   isOpen,
+  isPaused,
   onLost,
   onReady,
   print,
@@ -40,29 +40,24 @@ export const startSwagBag = async ({
   const reducedMotion = prefersReducedMotion();
 
   let destroyed = false;
+  let paused = isPaused();
   let frame = 0;
   let lastTime = 0;
-  let pixelScale = 0;
   let isStale = true;
   let isReady = false;
   let isLampOn = false;
   let unsubscribeLamp: (() => void) | null = null;
 
   let back: HTMLCanvasElement | null = null;
-  const measure = () => {
-    const rect = root.getBoundingClientRect();
-    return { rect, scale: rect.width > 0 ? rect.width / BAG_WIDTH : 1 };
-  };
-
-  const pickPixelScale = (scale: number) => {
-    pixelScale = choosePixelScale(pixelScale, scale);
-    sharpen(pixelScale, wake);
-    return pixelScale;
-  };
+  const { measure, pickPixelScale, watch } = createBagViewport(
+    root,
+    sharpen,
+    wake
+  );
 
   let hasReportedLoss = false;
   const draw = () => {
-    if (destroyed) {
+    if (destroyed || paused) {
       return;
     }
     if (renderer.isLost()) {
@@ -97,7 +92,7 @@ export const startSwagBag = async ({
 
   const tick = (time: number) => {
     frame = 0;
-    if (destroyed) {
+    if (destroyed || paused) {
       return;
     }
     const dt = lastTime ? (time - lastTime) / 1000 : 1 / 60;
@@ -113,7 +108,7 @@ export const startSwagBag = async ({
   };
 
   function wake() {
-    if (!(frame || destroyed)) {
+    if (!(frame || destroyed || paused)) {
       frame = requestAnimationFrame(tick);
     }
   }
@@ -126,28 +121,12 @@ export const startSwagBag = async ({
     wake,
   });
 
-  // A zoom changes how many device px the bag covers: redraw once it settles.
-  let zoomTimer = 0;
-  const handleWheel = () => {
-    window.clearTimeout(zoomTimer);
-    zoomTimer = window.setTimeout(() => {
-      const before = pixelScale;
-      if (pickPixelScale(measure().scale) !== before) {
-        wake();
-      }
-    }, ZOOM_SETTLE_MS);
+  const onVisible = () => {
+    if (isStale) {
+      wake();
+    }
   };
-
-  const visibility =
-    typeof IntersectionObserver === "undefined"
-      ? null
-      : new IntersectionObserver((entries) => {
-          if (entries.some((entry) => entry.isIntersecting) && isStale) {
-            wake();
-          }
-        });
-  visibility?.observe(root);
-  window.addEventListener("wheel", handleWheel, { passive: true });
+  let unwatch = paused ? null : watch(onVisible);
 
   draw();
 
@@ -155,11 +134,9 @@ export const startSwagBag = async ({
     destroy: () => {
       destroyed = true;
       cancelAnimationFrame(frame);
-      window.clearTimeout(zoomTimer);
       unsubscribeLamp?.();
-      visibility?.disconnect();
+      unwatch?.();
       pointer.destroy();
-      window.removeEventListener("wheel", handleWheel);
       renderer.destroy();
     },
     setBackCanvas: (next) => {
@@ -191,6 +168,24 @@ export const startSwagBag = async ({
     setOpen: (next) => {
       simulation.setOpen(next, { immediate: reducedMotion });
       wake();
+    },
+    setPaused: (next) => {
+      if (paused === next || destroyed) {
+        return;
+      }
+      // The flight scales the last image, not the desk camera. Never resize
+      // or re-light the canvas against those temporary screen coordinates.
+      paused = next;
+      if (paused) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        lastTime = 0;
+        unwatch?.();
+        unwatch = null;
+      } else {
+        unwatch = watch(onVisible);
+        wake();
+      }
     },
     setPeek: (next) => {
       simulation.setPeek(next);

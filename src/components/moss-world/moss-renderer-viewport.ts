@@ -87,6 +87,21 @@ export const createMossViewport = (
     }
   };
   return {
+    clear(context: GPUCanvasContext) {
+      const encoder = shared.device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({
+        colorAttachments: [
+          {
+            clearValue: { a: 0, b: 0, g: 0, r: 0 },
+            loadOp: "clear",
+            storeOp: "store",
+            view: context.getCurrentTexture().createView(),
+          },
+        ],
+      });
+      pass.end();
+      shared.device.queue.submit([encoder.finish()]);
+    },
     blur(active: boolean) {
       if (active) {
         const { sceneTex, sceneView } = ensureScene();

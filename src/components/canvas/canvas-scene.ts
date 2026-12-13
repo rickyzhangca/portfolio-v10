@@ -157,11 +157,11 @@ export const useCanvasScene = (initialItems: CanvasItem[]) => {
   );
   const readerOpen = activeDocument !== null || session.articleOpen;
   useCanvasWindowEffects({
-    canvasVisible: session.canvasVisible,
     containerRef: viewport.containerRef,
     isCoarsePointer,
     isLampOn,
     readerOpen,
+    session,
   });
   return {
     actions,

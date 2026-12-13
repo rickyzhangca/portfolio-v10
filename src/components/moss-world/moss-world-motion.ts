@@ -5,7 +5,6 @@ import type { MossWorldRefs } from "./moss-world-refs";
 const CAMERA_LERP_RATE = 18;
 const SETTLE_EPSILON = 0.0005;
 const CENTER_SETTLE_EPSILON = 0.05;
-const POINTER_LERP_RATE = 8.5;
 /**
  * Paging between slides follows a critically damped spring, as iOS Photos
  * does: ~90% of the way in 260ms, landed (within a pixel) by 650ms. A
@@ -28,8 +27,6 @@ export const advanceMossMotion = (
     backPressCurRef,
     backPressTargetRef,
     currentCameraRef,
-    pointerCurrentRef,
-    pointerTargetRef,
     slideAnimStartRef,
     slideDirRef,
     slideMixRef,
@@ -37,8 +34,6 @@ export const advanceMossMotion = (
   } = refs;
   if (reduced) {
     currentCameraRef.current = clampMossCamera(targetCameraRef.current, vw, vh);
-    pointerCurrentRef.current.x = 0;
-    pointerCurrentRef.current.y = 0;
     if (!refs.swipeRef.current.active) {
       slideMixRef.current = 1;
       slideDirRef.current = 0;
@@ -68,16 +63,6 @@ export const advanceMossMotion = (
       vw,
       vh
     );
-  }
-  const pLerp = 1 - Math.exp(-POINTER_LERP_RATE * dt);
-  const dx = pointerTargetRef.current.x - pointerCurrentRef.current.x;
-  const dy = pointerTargetRef.current.y - pointerCurrentRef.current.y;
-  if (Math.abs(dx) < SETTLE_EPSILON && Math.abs(dy) < SETTLE_EPSILON) {
-    pointerCurrentRef.current.x = pointerTargetRef.current.x;
-    pointerCurrentRef.current.y = pointerTargetRef.current.y;
-  } else {
-    pointerCurrentRef.current.x += dx * pLerp;
-    pointerCurrentRef.current.y += dy * pLerp;
   }
   const btnLerp = 1 - Math.exp(-20 * dt);
   backHoverCurRef.current +=
@@ -118,14 +103,8 @@ export const isMossSettled = (
     Math.abs(tgt.centerY - cur.centerY) < CENTER_SETTLE_EPSILON &&
     (reduced ||
       (Math.abs(
-        refs.pointerTargetRef.current.x - refs.pointerCurrentRef.current.x
-      ) < SETTLE_EPSILON &&
-        Math.abs(
-          refs.pointerTargetRef.current.y - refs.pointerCurrentRef.current.y
-        ) < SETTLE_EPSILON &&
-        Math.abs(
-          refs.backHoverTargetRef.current - refs.backHoverCurRef.current
-        ) < 0.002 &&
+        refs.backHoverTargetRef.current - refs.backHoverCurRef.current
+      ) < 0.002 &&
         Math.abs(
           refs.backPressTargetRef.current - refs.backPressCurRef.current
         ) < 0.002)) &&

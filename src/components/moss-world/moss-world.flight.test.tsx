@@ -64,6 +64,30 @@ describe("MossWorld", () => {
     expect(draw).toHaveBeenCalledTimes(8);
   });
 
+  it("keeps ambient pacing over the iPad and responds immediately over clouds", async () => {
+    const frame = mockFrameClock();
+    const { draw, renderer } = mockAnimatedRenderer(createMossRendererMock);
+    const { container } = render(
+      <MossWorld initialIndex={0} onRequestClose={vi.fn()} />
+    );
+    await waitFor(() => expect(renderer.resize).toHaveBeenCalled());
+    const stage = container.querySelector("[data-moss-stage]");
+    if (!stage) {
+      throw new Error("Missing Moss stage");
+    }
+    vi.mocked(renderer.hitTestScreen).mockReturnValue({ u: 0.5, v: 0.5 });
+    fireEvent.keyDown(window, { key: "m" });
+    frame(0);
+    fireEvent.pointerMove(stage, { clientX: 620, clientY: 320 });
+    frame(16);
+    expect(draw).toHaveBeenCalledOnce();
+    vi.mocked(renderer.hitTestScreen).mockReturnValue(null);
+    fireEvent.pointerMove(stage, { clientX: 50, clientY: 300 });
+    frame(24);
+    expect(draw).toHaveBeenCalledTimes(2);
+    expect(draw.mock.lastCall?.[0].pointerActive).toBe(true);
+  });
+
   it("moves through clear air, then retraces the current altitude if takeoff is interrupted inside cloud", async () => {
     const frame = mockFrameClock();
     const { draw, renderer } = mockAnimatedRenderer(createMossRendererMock);

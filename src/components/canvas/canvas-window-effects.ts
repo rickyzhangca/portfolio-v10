@@ -3,6 +3,7 @@
 import { type RefObject, useEffect, useLayoutEffect } from "react";
 import { pauseLamp, wakeLamp } from "@/components/lighting/desk-lamp";
 import { watchLampScene } from "@/components/lighting/lamp-scene";
+import type { CanvasSession } from "@/context/canvas-session";
 
 /** A long press would open the browser's image and text menu over the canvas. */
 const suppressTouchContextMenu = (event: Event) => {
@@ -12,20 +13,20 @@ const suppressTouchContextMenu = (event: Event) => {
 };
 
 interface CanvasWindowEffectsOptions {
-  canvasVisible: boolean;
   containerRef: RefObject<HTMLDivElement | null>;
   isCoarsePointer: boolean;
   isLampOn: boolean;
   readerOpen: boolean;
+  session: Pick<CanvasSession, "canvasVisible" | "mossWorldOpen">;
 }
 
 /** Lamp watching and pausing, touch menus and overscroll for the canvas. */
 export const useCanvasWindowEffects = ({
-  canvasVisible,
   containerRef,
   isCoarsePointer,
   isLampOn,
   readerOpen,
+  session: { canvasVisible, mossWorldOpen },
 }: CanvasWindowEffectsOptions) => {
   useEffect(() => {
     const root = containerRef.current;
@@ -65,8 +66,11 @@ export const useCanvasWindowEffects = ({
       container.removeEventListener("contextmenu", suppressTouchContextMenu);
   }, [containerRef, isCoarsePointer]);
 
+  // Moss is also full-screen. Toggling <html style> at either end of a
+  // flight makes the glass engine take fresh pictures as on a theme change.
+  const lockOverscroll = canvasVisible || mossWorldOpen;
   useEffect(() => {
-    if (!canvasVisible) {
+    if (!lockOverscroll) {
       return;
     }
     // Pulling the page down must not refresh or bounce while the canvas pans.
@@ -76,5 +80,5 @@ export const useCanvasWindowEffects = ({
     return () => {
       root.style.overscrollBehavior = previous;
     };
-  }, [canvasVisible]);
+  }, [lockOverscroll]);
 };

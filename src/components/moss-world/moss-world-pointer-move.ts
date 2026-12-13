@@ -1,5 +1,5 @@
 import { viewportToWorld } from "@/lib/moss-floor";
-import { clamp, getViewportSize } from "./moss-world-environment";
+import { getViewportSize } from "./moss-world-environment";
 import {
   DRAG_THRESHOLD_PX,
   type MossInputOptions,
@@ -18,11 +18,6 @@ export const handleMossPointerMove = (
   event: globalThis.PointerEvent
 ) => {
   const { height: vh, width: vw } = getViewportSize();
-  refs.pointerTargetRef.current = {
-    x: clamp((event.clientX / vw) * 2 - 1, -1, 1),
-    y: clamp((event.clientY / vh) * 2 - 1, -1, 1),
-  };
-  wakeLoop();
   const pointers = refs.activePointersRef.current;
   const prev = pointers.get(event.pointerId);
   if (prev && pointers.size >= 2) {
@@ -98,5 +93,6 @@ export const handleMossPointerMove = (
     brush.worldY = worldPt.y;
     brush.lastMoveAtMs = nowMs;
     brush.active = true;
+    wakeLoop();
   }
 };

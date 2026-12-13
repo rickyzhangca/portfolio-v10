@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { AMBIENT_FRAME_MS } from "./moss-cloud-cadence";
 import { resetDeskWindowStyle as resetDeskStyle } from "./moss-flight-style";
 import type { MossRenderFrameState } from "./moss-renderer-types";
 import { resizeMossScreenLayer, syncMossScreenLayer } from "./moss-screen-sync";
@@ -27,8 +28,6 @@ interface LoopOptions {
   setHudShown: Dispatch<SetStateAction<boolean>>;
   syncVideoPlayback: () => boolean;
 }
-
-const AMBIENT_ASCII_FRAME_MS = 1000 / 30;
 
 export const useMossLoop = ({
   deskHidden,
@@ -150,15 +149,10 @@ export const useMossLoop = ({
       refs.lastFrameMsRef.current = null;
       return;
     }
-    if (
-      isSettled &&
-      frame?.renderMode === "ascii" &&
-      !frame.pointerActive &&
-      !frame.ripple
-    ) {
-      const next = (deadline ?? now) + AMBIENT_ASCII_FRAME_MS;
+    if (isSettled && frame && !frame.pointerActive && !frame.ripple) {
+      const next = (deadline ?? now) + AMBIENT_FRAME_MS;
       refs.ambientDeadlineRef.current =
-        next > now ? next : now + AMBIENT_ASCII_FRAME_MS;
+        next > now ? next : now + AMBIENT_FRAME_MS;
     } else {
       refs.ambientDeadlineRef.current = null;
     }
