@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AnalyticsEvents, track } from "./analytics";
+import { AnalyticsEvents, track, trackProjectLink } from "./analytics";
 
 describe("track", () => {
   let umamiTrackMock: ReturnType<typeof vi.fn>;
@@ -70,18 +70,12 @@ describe("track", () => {
     expect(umamiTrackMock).not.toHaveBeenCalled();
   });
 
-  it("passes complex properties to umami.track", () => {
-    const properties = {
-      company: "Test Corp",
-      project_name: "Test Project",
-      link_type: "github",
-    };
-
-    track(AnalyticsEvents.PROJECT_LINK_CLICK, properties);
+  it("tracks a project link with its project and source", () => {
+    trackProjectLink("moss", "screen");
 
     expect(umamiTrackMock).toHaveBeenCalledWith(
       AnalyticsEvents.PROJECT_LINK_CLICK,
-      properties
+      { method: "screen", project: "moss" }
     );
   });
 

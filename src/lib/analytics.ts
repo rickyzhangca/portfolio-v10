@@ -3,6 +3,8 @@ export const AnalyticsEvents = {
   EMAIL_COPY: "email_copy",
   EMAIL_OPEN: "email_open",
   PROJECT_LINK_CLICK: "project_link_click",
+  RESUME_DOWNLOAD: "resume_download",
+  MOSS_WORLD_OPEN: "moss_world_open",
   SOCIAL_LINK_CLICK: "social_link_click",
   RESUME_VIEW: "resume_view",
   ABOUT_VIEW: "about_view",
@@ -25,11 +27,9 @@ type AnalyticsEventName =
 interface AnalyticsEventProperties {
   email_copy: { success: boolean };
   email_open: { method: "mailto" };
-  project_link_click: {
-    company: string;
-    project_name: string;
-    link_type?: string;
-  };
+  project_link_click: { project: string; method: "title" | "screen" };
+  resume_download: Record<string, never>;
+  moss_world_open: Record<string, never>;
   social_link_click: { platform: "github" | "linkedin" | "twitter" };
   resume_view: Record<string, never>;
   about_view: Record<string, never>;
@@ -42,8 +42,6 @@ interface AnalyticsEventProperties {
     stack_type: string | null;
     close_method: "close_button" | "keyboard" | "outside_click";
   };
-  canvas_view_reset: { zoom_level: number };
-  canvas_position_reset: Record<string, never>;
   canvas_rearrangement: { items_moved: number };
   macbook_zoom: { direction: "in" | "out" };
   streetmap_toggle: { direction: "open" | "close" };
@@ -71,3 +69,7 @@ export const track = <E extends AnalyticsEventName>(
     umami.track(eventName, properties);
   }
 };
+
+/** A project's outbound link, from Moss World's title or a tap on its screen. */
+export const trackProjectLink = (project: string, method: "title" | "screen") =>
+  track(AnalyticsEvents.PROJECT_LINK_CLICK, { method, project });

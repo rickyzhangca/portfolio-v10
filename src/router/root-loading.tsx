@@ -77,6 +77,11 @@ export function PortfolioLoading({ leaving }: { leaving: boolean }) {
               LinkedIn
             </a>
           </li>
+          <li>
+            <a className="underline underline-offset-4" href={PROFILE_LINKS.x}>
+              X
+            </a>
+          </li>
         </ul>
       </nav>
     </main>

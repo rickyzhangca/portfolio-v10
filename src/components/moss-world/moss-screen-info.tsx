@@ -1,5 +1,7 @@
 import NumberFlow, { type Format } from "@number-flow/react";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import type { MouseEvent } from "react";
+import { trackProjectLink } from "@/lib/analytics";
 import type { MossProject } from "@/lib/moss-project";
 import { MOSS_INFO_HEIGHT_PX, MOSS_INFO_STRIP } from "@/lib/moss-screen-layout";
 import { restPx } from "./moss-rest-px";
@@ -18,6 +20,9 @@ const BODY = {
 const YEAR_FORMAT: Format = { useGrouping: false };
 /** What the line leaves of the strip, split evenly (`getMossInfoPadding`). */
 const PADDING = `calc((${MOSS_INFO_STRIP.toFixed(3)}px - ${restPx(MOSS_INFO_HEIGHT_PX)}) / 2)`;
+
+const trackTitleClick = (event: MouseEvent<HTMLAnchorElement>) =>
+  trackProjectLink(event.currentTarget.dataset.project ?? "", "title");
 
 /**
  * The strip under the screenshot: the year and the linked title as wide as
@@ -53,6 +58,8 @@ export const MossScreenInfo = ({
           <a
             className="pointer-events-auto inline-flex items-center gap-1 rounded-xs hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             href={project.url}
+            data-project={project.id}
+            onClick={trackTitleClick}
             rel="noopener noreferrer"
             target="_blank"
           >

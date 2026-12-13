@@ -5,6 +5,7 @@ import {
   getLoadedMossWorld,
   loadMossWorld,
 } from "@/components/moss-world/load-moss-world";
+import { AnalyticsEvents, track } from "@/lib/analytics";
 
 export type MossWorldComponent = Awaited<
   ReturnType<typeof loadMossWorld>
@@ -21,6 +22,7 @@ export function useRootMossWorld() {
   const openMossWorld = useCallback((trigger: HTMLElement) => {
     const loaded = getLoadedMossWorld();
     if (loaded) {
+      track(AnalyticsEvents.MOSS_WORLD_OPEN);
       mossTriggerRef.current = trigger;
       setMossWorld(() => loaded.MossWorld);
       setMossWorldState({
@@ -32,6 +34,7 @@ export function useRootMossWorld() {
       return;
     }
     mossOpeningRef.current = true;
+    track(AnalyticsEvents.MOSS_WORLD_OPEN);
     loadMossWorld()
       .then((worldModule) => {
         mossOpeningRef.current = false;

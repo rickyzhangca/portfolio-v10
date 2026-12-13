@@ -58,11 +58,14 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
         <ScrollRestoration />
         <Scripts />
+        {/* Umami Cloud through our own origin (`edge/worker.ts`), so ad
+            blockers keep it and events reach the proxy, not the gateway. */}
         <script
           data-domains="rickyzhang.me"
+          data-host-url="https://rickyzhang.me/_v"
           data-website-id="25b8f93a-5e0e-4742-bf49-acd6f31a9dcc"
           defer
-          src="https://portfolio-umami.haoyuzhangca2973.workers.dev/script.js"
+          src="https://rickyzhang.me/_v/s.js"
         />
       </body>
     </html>

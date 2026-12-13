@@ -13,6 +13,8 @@ import { SPRING_PRESETS } from "@/lib/animation";
 import { getDocumentContentLayoutId } from "@/lib/document-motion";
 import { ResumeSheet } from "./resume-sheet";
 
+const trackResumeDownload = () => track(AnalyticsEvents.RESUME_DOWNLOAD);
+
 interface ResumeModalProps {
   data?: ResumeData;
   isOpen: boolean;
@@ -44,7 +46,11 @@ export function ResumeModal({
           className={READER_ACTION_BUTTON_CLASS}
           material={READER_GLASS_MATERIAL}
         >
-          <a download="RickyZhang_Resume.pdf" href="/RickyZhang_Resume.pdf">
+          <a
+            download="RickyZhang_Resume.pdf"
+            href="/RickyZhang_Resume.pdf"
+            onClick={trackResumeDownload}
+          >
             <FileIcon weight="bold" />
             Download PDF
           </a>

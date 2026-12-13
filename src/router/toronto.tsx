@@ -7,7 +7,7 @@ const TORONTO_ITEM_ID = "streetmap-item";
 
 const TITLE = `Tiny Toronto - ${SITE_NAME}`;
 const DESCRIPTION = "Isometric Toronto.";
-const IMAGE = { height: 630, path: "/toronto-og.webp", width: 1200 } as const;
+const IMAGE = { height: 630, path: "/toronto-og.jpg", width: 1200 } as const;
 
 export const meta: MetaFunction = () => {
   const url = `${SITE_URL}/toronto`;
@@ -23,7 +23,7 @@ export const meta: MetaFunction = () => {
     { content: DESCRIPTION, property: "og:description" },
     { content: url, property: "og:url" },
     { content: image, property: "og:image" },
-    { content: "image/webp", property: "og:image:type" },
+    { content: "image/jpeg", property: "og:image:type" },
     { content: String(IMAGE.width), property: "og:image:width" },
     { content: String(IMAGE.height), property: "og:image:height" },
     { content: TITLE, property: "og:image:alt" },

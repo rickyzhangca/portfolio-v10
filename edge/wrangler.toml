@@ -1,0 +1,16 @@
+# Zone routes in front of the Pages site (portfolio-v10 serves rickyzhang.me).
+# Deploy by hand: `npx wrangler deploy --config edge/wrangler.toml`.
+name = "rickyzhang-edge"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+routes = [
+  # www has no site of its own: send it to the apex.
+  { pattern = "www.rickyzhang.me/*", zone_name = "rickyzhang.me" },
+  # First-party Umami Cloud: tracker script and collection endpoint.
+  { pattern = "rickyzhang.me/_v/*", zone_name = "rickyzhang.me" },
+]
+
+[observability]
+enabled = true

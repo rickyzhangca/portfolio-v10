@@ -28,13 +28,13 @@ export const meta: MetaFunction = () => {
     { content: SITE_IMAGE.type, property: "og:image:type" },
     { content: String(SITE_IMAGE.width), property: "og:image:width" },
     { content: String(SITE_IMAGE.height), property: "og:image:height" },
-    { content: SITE_TITLE, property: "og:image:alt" },
+    { content: SITE_IMAGE.alt, property: "og:image:alt" },
     { content: "summary_large_image", name: "twitter:card" },
     { content: X_HANDLE, name: "twitter:creator" },
     { content: SITE_TITLE, name: "twitter:title" },
     { content: SITE_DESCRIPTION, name: "twitter:description" },
     { content: image, name: "twitter:image" },
-    { content: SITE_TITLE, name: "twitter:image:alt" },
+    { content: SITE_IMAGE.alt, name: "twitter:image:alt" },
     {
       "script:ld+json": {
         "@context": "https://schema.org",

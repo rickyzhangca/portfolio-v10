@@ -116,7 +116,7 @@ describe("writing route and canvas session", () => {
       tagName: "link",
     });
     expect(metadata).toContainEqual({
-      content: "https://rickyzhang.me/og.webp",
+      content: "https://rickyzhang.me/og.jpg",
       property: "og:image",
     });
     expect(notFoundMeta(metaArgs("/missing"))).toContainEqual({
