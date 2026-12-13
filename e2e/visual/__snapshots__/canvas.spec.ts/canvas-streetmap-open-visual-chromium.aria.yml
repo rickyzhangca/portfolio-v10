@@ -111,8 +111,8 @@
         - strong: Own the problem
         - text: ": I like being the DRI on a problem area and seeing it through end to end."
       - listitem:
-        - strong: Build tools for others
-        - text: ": Some of my favorite work is building systems and tools that make other people faster."
+        - strong: Be trusted
+        - text: ": Not by being perfect, but by owning my work. If something's wrong, I'll fix it. If something's bad, I'll unship it."
       - listitem:
         - strong: Remote-first, non-corporate teams
         - text: ": Life is short. Energy spent commuting is better spent building things we're proud of with ambitious people."
@@ -139,7 +139,9 @@
   - img /I have run 7 marathons since \d+/
   - img "Two turtles are sunbathing next to me"
 - button "Open streetmap":
-  - application "Tiny Toronto street map. Drag to explore; pinch, Command-scroll or double-click to zoom."
+  - application "Tiny Toronto street map. Drag to explore; pinch, Command-scroll or double-click to zoom.":
+    - link "toronto.rickyzhang.me":
+      - /url: https://toronto.rickyzhang.me
 - button "Time travel to earlier portfolios"
 - button "Toggle fun projects"
 - button "Toggle swag collection": My swag collection
