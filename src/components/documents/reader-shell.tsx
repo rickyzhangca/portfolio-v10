@@ -5,7 +5,7 @@ import {
   useIsPresent,
   useReducedMotion,
 } from "framer-motion";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { tw } from "@/lib/utils";
 import {
   useReaderBackdropSpread,
@@ -48,7 +48,7 @@ function ReaderDialog({
 }: Omit<ReaderShellProps, "isOpen" | "onExitComplete">) {
   const isPresent = useIsPresent();
   const reducedMotion = useReducedMotion();
-  const backdropRef = useRef<HTMLDivElement>(null);
+  const [backdrop, setBackdrop] = useState<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const documentRef = useRef<HTMLDivElement>(null);
@@ -58,7 +58,7 @@ function ReaderDialog({
   // full viewport on open, and pull it back in from all four screen edges
   // into the shrinking paper on close so the whole screen reads as one sheet.
   useReaderBackdropSpread({
-    backdropRef,
+    backdrop,
     contentLayoutId,
     isPresent,
     reducedMotion,
@@ -150,7 +150,7 @@ function ReaderDialog({
           <Dialog.Title className="sr-only">{title}</Dialog.Title>
           {contentLayoutId ? (
             <ReaderBackdrop
-              backdropRef={backdropRef}
+              backdropRef={setBackdrop}
               reducedMotion={reducedMotion}
             />
           ) : null}

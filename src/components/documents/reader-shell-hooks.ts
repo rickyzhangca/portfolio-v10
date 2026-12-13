@@ -1,7 +1,12 @@
 import { animate, cancelFrame, frame } from "framer-motion";
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { SPRING_PRESETS } from "@/lib/animation";
-import { RETURN_FADE, RETURN_FADE_MIN_SCROLL } from "./reader-shell-types";
+import {
+  BACKDROP_SPREAD_CLOSE,
+  BACKDROP_SPREAD_OPEN,
+  RETURN_FADE,
+  RETURN_FADE_MIN_SCROLL,
+} from "./reader-shell-types";
 
 export function useReaderPresence(
   isPresent: boolean,
@@ -19,13 +24,13 @@ export function useReaderPresence(
 }
 
 export function useReaderBackdropSpread({
-  backdropRef,
+  backdrop,
   contentLayoutId,
   isPresent,
   reducedMotion,
   viewportRef,
 }: {
-  backdropRef: RefObject<HTMLDivElement | null>;
+  backdrop: HTMLDivElement | null;
   contentLayoutId: string | undefined;
   isPresent: boolean;
   reducedMotion: boolean | null;
@@ -35,9 +40,11 @@ export function useReaderBackdropSpread({
   // Expand the white sheet smoothly out from the flying paper card to the
   // full viewport on open, and pull it back in from all four screen edges
   // into the shrinking paper on close so the whole screen reads as one sheet.
+  // The backdrop arrives as state: Base UI's portal mounts it after the
+  // dialog's first layout effect, so a ref read there found nothing and the
+  // sheet faded in full screen instead of spreading from the paper.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs passed in are stable objects, read only inside the callback
   useLayoutEffect(() => {
-    const backdrop = backdropRef.current;
     if (!(backdrop && contentLayoutId)) {
       return;
     }
@@ -66,6 +73,8 @@ export function useReaderBackdropSpread({
       const right = Math.max(0, (vw - rect.right) * stay);
       const bottom = Math.max(0, (vh - rect.bottom) * stay);
       const left = Math.max(0, rect.left * stay);
+      // Keep the paper's own corners so the sheet never shows as a
+      // differently shaped layer around it.
       const radius = 3 * stay;
       backdrop.style.clipPath = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px round ${radius.toFixed(1)}px)`;
     };
@@ -78,7 +87,7 @@ export function useReaderBackdropSpread({
       isPresent ? 1 : 0,
       isPresent
         ? {
-            ...SPRING_PRESETS.smooth,
+            ...BACKDROP_SPREAD_OPEN,
             onComplete: () => {
               spreadRef.current = 1;
               cancelFrame(syncFrame);
@@ -89,8 +98,7 @@ export function useReaderBackdropSpread({
             },
           }
         : {
-            duration: 0.2,
-            ease: [0.32, 0, 0.2, 1],
+            ...BACKDROP_SPREAD_CLOSE,
             onComplete: () => {
               spreadRef.current = 0;
             },
@@ -103,7 +111,7 @@ export function useReaderBackdropSpread({
       controls.stop();
       cancelFrame(syncFrame);
     };
-  }, [contentLayoutId, isPresent, reducedMotion]);
+  }, [backdrop, contentLayoutId, isPresent, reducedMotion]);
 }
 
 export function useReaderReturnSlide(

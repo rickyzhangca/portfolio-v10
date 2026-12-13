@@ -44,7 +44,10 @@ test.describe("hover and press", () => {
   });
 
   test("captures the paper plane under the pointer", async ({ page }) => {
-    await hoverCentre(page, button(page, "Toggle fun projects"));
+    await hoverCentre(
+      page,
+      button(page, "Toggle fun projects").locator("[data-paper-plane]")
+    );
     await expectVisualSnapshot(page, "hover-paper-plane.png");
   });
 

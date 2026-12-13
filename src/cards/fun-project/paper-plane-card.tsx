@@ -10,6 +10,7 @@ import {
 import { usePaperPlaneCore } from "./paper-plane-core";
 import { getDomBodyAnimate, getDomShadowAnimate } from "./paper-plane-dom-pose";
 import { usePaperPlaneFlight } from "./paper-plane-flight";
+import { getPlaneHitClipPath, PLANE_HIT_OVERHANG_PX } from "./paper-plane-hit";
 import { usePaperPlaneLaunch } from "./paper-plane-launch";
 import { PlaneFlightOverlay } from "./paper-plane-lazy";
 import { usePaperPlanePointer } from "./paper-plane-pointer";
@@ -122,7 +123,7 @@ export const PaperPlaneCard = ({
         }}
       >
         <div
-          className="relative origin-center"
+          className="pointer-events-none relative origin-center"
           data-paper-plane=""
           onPointerDown={handlePointerDown}
           onPointerEnter={handlePointerEnter}
@@ -135,14 +136,17 @@ export const PaperPlaneCard = ({
             width: PLANE_WIDTH,
           }}
         >
-          {/* Expanded hover cushion while levitating so chasing the rising nose
-            with the cursor never accidentally triggers pointerleave jitter. */}
-          {hovered && !away ? (
-            <div
-              aria-hidden="true"
-              className="absolute -inset-x-5 -top-10 -bottom-3"
-            />
-          ) : null}
+          {/* The only element taking pointer input: shaped like this variant's
+            paper, grown to cover the levitated pose while hovered. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-auto absolute"
+            data-paper-plane-hit=""
+            style={{
+              clipPath: getPlaneHitClipPath(variant, hovered && !away, isLit),
+              inset: -PLANE_HIT_OVERHANG_PX,
+            }}
+          />
 
           <PaperPlaneShadow
             animate={domShadowAnimate}

@@ -2,12 +2,22 @@ import { Dialog } from "@base-ui/react/dialog";
 import { ScrollArea } from "@base-ui/react/scroll-area";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
-import type { MouseEvent, PointerEvent, ReactNode, RefObject } from "react";
+import type {
+  MouseEvent,
+  PointerEvent,
+  ReactNode,
+  Ref,
+  RefObject,
+} from "react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { SPRING_PRESETS } from "@/lib/animation";
 import { tw } from "@/lib/utils";
 import { ReaderPaper } from "./reader-shell-paper";
-import type { ReaderShellProps } from "./reader-shell-types";
+import {
+  BACKDROP_FADE_IN,
+  BACKDROP_FADE_OUT,
+  type ReaderShellProps,
+} from "./reader-shell-types";
 import {
   READER_BACK_BUTTON_CLASS,
   READER_GLASS_MATERIAL,
@@ -18,7 +28,7 @@ export function ReaderBackdrop({
   backdropRef,
   reducedMotion,
 }: {
-  backdropRef: RefObject<HTMLDivElement | null>;
+  backdropRef: Ref<HTMLDivElement>;
   reducedMotion: boolean | null;
 }) {
   return (
@@ -29,15 +39,11 @@ export function ReaderBackdrop({
       data-reader-backdrop
       exit={{
         opacity: 0,
-        transition: reducedMotion
-          ? { duration: 0 }
-          : { duration: 0.22, ease: "easeOut" },
+        transition: reducedMotion ? { duration: 0 } : BACKDROP_FADE_OUT,
       }}
       initial={{ opacity: reducedMotion ? 1 : 0 }}
       ref={backdropRef}
-      transition={
-        reducedMotion ? { duration: 0 } : { duration: 0.14, ease: "easeOut" }
-      }
+      transition={reducedMotion ? { duration: 0 } : BACKDROP_FADE_IN}
     />
   );
 }

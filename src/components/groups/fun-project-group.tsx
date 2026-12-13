@@ -113,7 +113,9 @@ export const FunProjectGroup = ({
           ref={cardButtonRef}
           role="button"
           style={{
-            pointerEvents: "auto",
+            // The plane's own shaped hit area takes the pointer; the button's
+            // rectangle would otherwise catch the empty corners around it.
+            pointerEvents: "none",
             zIndex: 0,
           }}
           tabIndex={0}
