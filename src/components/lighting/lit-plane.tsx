@@ -109,7 +109,6 @@ export const LitPaperPlane = ({
         { height, intensity, light, pixelScale, rig, shadows, width }
       ) => {
         const { away } = interactionRef.current;
-        (window as any).__dbg?.('desk', {away, light, intensity, w:width, h:height, shadows: shadows.length, shadowOpacity: motion.pose.shadowOpacity, opacity: motion.pose.opacity, lift: motion.pose.lift, fold: motion.foldProgress});
         const spanW = width + PLANE_SHADOW_MARGIN * 2;
         const spanH = height + PLANE_SHADOW_MARGIN * 2;
         const cx = width * 0.5;

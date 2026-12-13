@@ -103,6 +103,7 @@ export const PlaneFlightOverlay = ({
       if (surface && !gpuFailed) {
         renderGpuFrame(surface, {
           anchor,
+          element: originRef.current,
           mode,
           pose,
           rawT,

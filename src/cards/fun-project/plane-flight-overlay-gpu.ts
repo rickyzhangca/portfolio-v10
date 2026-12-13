@@ -18,10 +18,10 @@ import {
   type FlightFramePose,
   type ScreenPoint,
 } from "@/lib/plane-flight";
+import { queryFlightReceiverShadows } from "./plane-flight-overlay-shadows";
 import {
   IDENTITY_LINEAR,
   MAX_FLIGHT_DPR,
-  NO_SHADOWS,
   REST_COS,
   REST_SIN,
   smoothstep01,
@@ -30,6 +30,8 @@ import type { PlaneFlightMode } from "./plane-flight-overlay-types";
 
 interface GpuFrame {
   anchor: ScreenPoint;
+  /** The desk plane, whose stacking decides which cards shadow it. */
+  element: HTMLElement | null;
   mode: PlaneFlightMode;
   pose: FlightFramePose;
   rawT: number;
@@ -41,7 +43,7 @@ interface GpuFrame {
 
 export const renderGpuFrame = (
   surface: PaperPlaneSurface,
-  { anchor, mode, pose, rawT, scale, variant, vh, vw }: GpuFrame
+  { anchor, element, mode, pose, rawT, scale, variant, vh, vw }: GpuFrame
 ) => {
   const dpr = Math.min(window.devicePixelRatio || 1, MAX_FLIGHT_DPR);
   const lamp = getLampPointer();
@@ -91,7 +93,15 @@ export const renderGpuFrame = (
     scale,
     shadowMargin: deskShadowMargin,
     shadowOpacity: pose.shadowOpacity,
-    shadows: NO_SHADOWS,
+    shadows: queryFlightReceiverShadows({
+      deskWeight: deskBlend,
+      element,
+      lamp: { x: litX, y: litY },
+      lampZ,
+      nocturne,
+      planeZ: pose.z,
+      scale,
+    }),
     variant,
     viewport: { height: vh, width: vw, x: 0, y: 0 },
   });
