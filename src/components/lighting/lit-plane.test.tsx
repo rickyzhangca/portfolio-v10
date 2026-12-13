@@ -2,7 +2,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { REST_LOCAL_POSE } from "@/lib/plane-flight";
 import { LitPaperPlane } from "./lit-plane";
-import { frame, PAUSE_MS } from "./lit-surface-test-helpers";
+import { frame, PAUSE_MS, settle } from "./lit-surface-test-helpers";
 
 const mocks = vi.hoisted(() => ({ attachPaperPlane: vi.fn() }));
 vi.mock("./plane-renderer", () => mocks);
@@ -51,12 +51,11 @@ it("keeps the active lit model until the requested bake is ready and ignores sta
     wakeSignal: 0,
   };
   const { rerender } = render(<LitPaperPlane {...props} variant="arrowhead" />);
-  await vi.waitFor(() =>
-    expect(mocks.attachPaperPlane).toHaveBeenCalledWith(
-      expect.any(HTMLCanvasElement),
-      "arrowhead",
-      expect.any(AbortSignal)
-    )
+  await settle();
+  expect(mocks.attachPaperPlane).toHaveBeenCalledWith(
+    expect.any(HTMLCanvasElement),
+    "arrowhead",
+    expect.any(AbortSignal)
   );
   await frame({ x: 50, y: 50 }, PAUSE_MS);
   expect(surface.prepareVariant).not.toHaveBeenCalled();

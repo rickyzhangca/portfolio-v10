@@ -5,6 +5,7 @@ import {
 } from "./folder-renderer-constants";
 import type { FolderLogoInput } from "./folder-renderer-types";
 import { TEXTURE_USAGE } from "./gpu";
+import { loadLampBitmap } from "./lamp-bitmap";
 
 export const loadStraightRgbaTexture = async (
   device: GPUDevice,
@@ -135,11 +136,7 @@ export const loadOptionalBitmap = async (
     return null;
   }
   try {
-    const response = await fetch(src);
-    if (!response.ok) {
-      return null;
-    }
-    return await createImageBitmap(await response.blob());
+    return await loadLampBitmap(src);
   } catch {
     return null;
   }

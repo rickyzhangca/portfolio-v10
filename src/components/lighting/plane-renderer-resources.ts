@@ -1,13 +1,10 @@
-import arrowheadMapsUrl from "@/assets/paper-plane/arrowhead-maps.webp?no-inline";
-import arrowheadPrtUrl from "@/assets/paper-plane/arrowhead-prt.webp?no-inline";
-import basicDartMapsUrl from "@/assets/paper-plane/basic-dart-maps.webp?no-inline";
-import basicDartPrtUrl from "@/assets/paper-plane/basic-dart-prt.webp?no-inline";
 import type { PaperPlaneVariant } from "@/lib/origami-plane";
 import {
   cachePerDevice,
   compileShader,
   createMipmappedTextureArray,
 } from "./gpu";
+import { VARIANT_BAKE_URLS } from "./plane-bake-urls";
 import shaderSource from "./plane-mesh-shader.wgsl?raw";
 import {
   loadBakedMapsTexture,
@@ -16,14 +13,6 @@ import {
 import { createPlanePipelines } from "./plane-renderer-pipelines";
 import { rasterizeSharedSheet } from "./plane-renderer-sheet";
 import { buildLitShaderCode } from "./receiver-shadows";
-
-const VARIANT_BAKE_URLS: Record<
-  PaperPlaneVariant,
-  { maps: string; prt: string }
-> = {
-  arrowhead: { maps: arrowheadMapsUrl, prt: arrowheadPrtUrl },
-  "basic-dart": { maps: basicDartMapsUrl, prt: basicDartPrtUrl },
-};
 
 export interface VariantBakeTextures {
   mapsTexture: GPUTexture;

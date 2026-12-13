@@ -3,19 +3,6 @@ import { TEXTURE_USAGE } from "./gpu";
 /** 6 directional ring lights + zenith + hemispherical ambient sky. */
 export const PRT_TILES = 8;
 
-// Premultiplied, so the maps' mip levels filter without dark fringes; the
-// shader divides by coverage again.
-export const loadBitmap = async (src: string) => {
-  const response = await fetch(src);
-  if (!response.ok) {
-    throw new Error(`Could not load ${src}`);
-  }
-  return createImageBitmap(await response.blob(), {
-    colorSpaceConversion: "none",
-    premultiplyAlpha: "premultiply",
-  });
-};
-
 // Surrounds the image with transparent texels. The car fills its photo to
 // the edge, so wide shadow taps read the clamped edge of coarse mip levels
 // and the shadow broke into stepped blocks.
@@ -33,16 +20,6 @@ export const padBitmap = (bitmap: ImageBitmap, pad: number) => {
   return createImageBitmap(canvas, {
     colorSpaceConversion: "none",
     premultiplyAlpha: "premultiply",
-  });
-};
-
-export const loadPrtBitmap = async (src: string) => {
-  const response = await fetch(src);
-  if (!response.ok) {
-    throw new Error(`Could not load ${src}`);
-  }
-  return createImageBitmap(await response.blob(), {
-    colorSpaceConversion: "none",
   });
 };
 

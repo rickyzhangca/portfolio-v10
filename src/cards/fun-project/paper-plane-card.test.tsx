@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FunProjectGroup } from "@/components/groups/fun-project-group";
 import * as litSurface from "@/components/lighting/lit-surface";
+import { LampDeskContext } from "@/components/lighting/use-lamp-desk";
 import { deskLampAtom } from "@/context/atoms";
 import { CanvasSessionContext } from "@/context/canvas-session";
 import { PLANE_LAUNCH_HANDOFF_MS } from "@/lib/plane-flight";
@@ -107,9 +108,12 @@ describe("PaperPlaneCard", () => {
       .mockReturnValue(() => undefined);
     const store = createStore();
     store.set(deskLampAtom, true);
+    const desk = await import("@/components/lighting/lamp-desk");
     const renderPlane = (launchTick: number) => (
       <Provider store={store}>
-        <PaperPlaneCard launchTick={launchTick} />
+        <LampDeskContext.Provider value={desk}>
+          <PaperPlaneCard launchTick={launchTick} />
+        </LampDeskContext.Provider>
       </Provider>
     );
     const { container, rerender } = render(renderPlane(0), {

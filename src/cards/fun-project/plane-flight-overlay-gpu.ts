@@ -11,7 +11,7 @@ import {
   PLANE_EYE_OFFSET_Y,
   PLANE_PERSPECTIVE,
   PLANE_SHADOW_MARGIN,
-} from "@/components/lighting/lit-plane";
+} from "@/components/lighting/lit-plane-support";
 import type { PaperPlaneSurface } from "@/components/lighting/plane-renderer";
 import type { PaperPlaneVariant } from "@/lib/origami-plane";
 import {

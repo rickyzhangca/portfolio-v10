@@ -1,8 +1,21 @@
 import { useAtom } from "jotai";
-import { lazy, memo, Suspense, useCallback, useRef } from "react";
+import {
+  lazy,
+  memo,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
+import lidNormalsUrl from "@/assets/macbook/lid-normals.webp";
 import macbookImage from "@/assets/macbook/macbook.webp";
 import type { MacbookCardContent } from "@/cards/registry";
-import { HoldFirstView } from "@/components/lighting/hold-first-view";
+import { isLampVisible } from "@/components/lighting/lamp-shadows";
+import {
+  LampDeskContext,
+  preloadLampTexture,
+} from "@/components/lighting/use-lamp-desk";
 import { deskLampAtom } from "@/context/atoms";
 import {
   APPLE_LOGO_CENTER,
@@ -15,13 +28,6 @@ import { useFocusParallax } from "./macbook-card-parallax";
 import { loadStickerLabel, useStickerTooltip } from "./macbook-card-tooltip";
 
 const StickerLabel = lazy(loadStickerLabel);
-
-// Loaded only when WebGPU lighting is active, outside the first view's JS.
-const LitMacbook = lazy(() =>
-  import("@/components/lighting/lamp-desk").then((module) => ({
-    default: module.LitMacbook,
-  }))
-);
 
 interface MacbookCardProps {
   content: MacbookCardContent;
@@ -57,6 +63,17 @@ const MacbookCardComponent = ({
     isFocused
   );
   const [isLampOn, setLampOn] = useAtom(deskLampAtom);
+  const desk = useContext(LampDeskContext);
+  useEffect(() => {
+    const element = containerRef.current;
+    if (
+      isLampOn &&
+      element &&
+      isLampVisible(element.getBoundingClientRect(), 0)
+    ) {
+      preloadLampTexture(lidNormalsUrl);
+    }
+  }, [isLampOn]);
   const handleLitFail = useCallback(() => setLampOn(false), [setLampOn]);
   useFocusParallax(containerRef, isFocused);
 
@@ -126,16 +143,14 @@ const MacbookCardComponent = ({
       {isLampOn ? (
         <div className={NIGHT_VEIL_CLASS} style={NIGHT_VEIL_STYLE} />
       ) : null}
-      {isLampOn ? (
-        <Suspense fallback={<HoldFirstView />}>
-          <LitMacbook
-            hoveredSticker={isFocused ? (tooltip?.stickerSrc ?? null) : null}
-            isFocused={isFocused}
-            lidSrc={macbookImage}
-            onFail={handleLitFail}
-            stickers={content.stickers}
-          />
-        </Suspense>
+      {desk ? (
+        <desk.LitMacbook
+          hoveredSticker={isFocused ? (tooltip?.stickerSrc ?? null) : null}
+          isFocused={isFocused}
+          lidSrc={macbookImage}
+          onFail={handleLitFail}
+          stickers={content.stickers}
+        />
       ) : null}
       {isFocused && tooltip ? (
         <Suspense fallback={null}>

@@ -10,13 +10,9 @@ import {
   PLANE_SHADOW_MARGIN,
 } from "./lit-plane-support";
 import { runLitSurface } from "./lit-surface";
+import { attachPaperPlane } from "./plane-renderer";
 
 export type { PlaneInteractionState } from "./lit-plane-support";
-export {
-  PLANE_EYE_OFFSET_Y,
-  PLANE_PERSPECTIVE,
-  PLANE_SHADOW_MARGIN,
-} from "./lit-plane-support";
 
 /**
  * Draws the resting/hovering 3D rigid-origami paper airplane on the desk in
@@ -77,7 +73,6 @@ export const LitPaperPlane = ({
     // while `receiverHeight` still receives shadows from higher-z items above.
     const stop = runLitSurface({
       attach: async (signal) => {
-        const { attachPaperPlane } = await import("./plane-renderer");
         const surface = await attachPaperPlane(
           canvas,
           motion.activeVariant,

@@ -3,7 +3,7 @@ import { type CarGlow, createCarGlow } from "./car-glow";
 import { attachCar, type CarMaps } from "./car-renderer";
 import { wakeLamp } from "./desk-lamp";
 import { registerDeskCaster } from "./desk-proxies";
-import { runLitSurface } from "./lit-surface";
+import { runNearDeskSurface } from "./near-desk-surface";
 
 /** Room around the car for its shadow, in local px (covers extended Nocturne reach). */
 const SHADOW_MARGIN = 96;
@@ -79,7 +79,7 @@ export const LitCar = ({
         : null
     );
 
-    const stop = runLitSurface({
+    const stop = runNearDeskSurface({
       attach: (signal) => attachCar(canvas, maps, signal),
       draw: (
         surface,
@@ -130,6 +130,7 @@ export const LitCar = ({
       },
       element,
       holdsEntrance: true,
+      includeShadow: true,
       label: "Time machine lighting",
       onFail: fail,
       onReady: () => callbacksRef.current.onReady(),

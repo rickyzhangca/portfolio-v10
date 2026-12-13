@@ -11,6 +11,7 @@ import {
   UNIFORM_USAGE,
 } from "./gpu";
 import { uploadMipmappedTextureLayer } from "./gpu-textures";
+import { loadLampBitmap } from "./lamp-bitmap";
 import { packStudioRig, STUDIO_RIG_FLOATS } from "./lighting-rig";
 import { buildLitShaderCode } from "./receiver-shadows";
 
@@ -37,11 +38,7 @@ const getPipeline = cachePerDevice(async (gpu) => ({
 
 // One photo, cropped to a centred square as object-cover crops the DOM image.
 const rasterizePhoto = async (src: string, signal: AbortSignal) => {
-  const response = await fetch(src, { signal });
-  if (!response.ok) {
-    throw new Error(`Could not load ${src}`);
-  }
-  const image = await createImageBitmap(await response.blob());
+  const image = await loadLampBitmap(src, undefined, signal);
   const side = Math.min(image.width, image.height);
   const canvas = new OffscreenCanvas(PHOTO_SIZE, PHOTO_SIZE);
   const context = canvas.getContext("2d");

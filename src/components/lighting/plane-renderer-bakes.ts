@@ -1,14 +1,11 @@
 import { createMipmappedTextureArray, TEXTURE_USAGE } from "./gpu";
+import { loadLampBitmap } from "./lamp-bitmap";
 
 export const loadPlaneBitmap = async (
   url: string
 ): Promise<ImageBitmap | null> => {
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      return null;
-    }
-    return await createImageBitmap(await response.blob(), {
+    return await loadLampBitmap(url, {
       colorSpaceConversion: "none",
     });
   } catch {

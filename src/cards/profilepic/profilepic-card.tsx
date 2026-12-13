@@ -1,26 +1,18 @@
 import { animate, motion, useMotionValue } from "framer-motion";
 import { useAtomValue } from "jotai";
 import {
-  lazy,
   memo,
-  Suspense,
   useCallback,
+  useContext,
   useEffect,
   useRef,
   useState,
 } from "react";
 import type { ProfilePicCardContent } from "@/cards/registry";
 import type { BadgeSurface } from "@/components/lighting/badge-renderer-types";
-import { HoldFirstView } from "@/components/lighting/hold-first-view";
+import { LampDeskContext } from "@/components/lighting/use-lamp-desk";
 import { deskLampAtom } from "@/context/atoms";
 import { tw } from "@/lib/utils";
-
-// Loaded only when the desk lamp is switched on, outside the first view's JS.
-const LitBadge = lazy(() =>
-  import("@/components/lighting/lamp-desk").then((module) => ({
-    default: module.LitBadge,
-  }))
-);
 
 interface ProfilePicCardProps {
   content: ProfilePicCardContent;
@@ -45,6 +37,7 @@ const ProfilePicCardComponent = ({ content }: ProfilePicCardProps) => {
   const isFlippingRef = useRef<boolean>(false);
   const rotation = useMotionValue(0);
   const isLampOn = useAtomValue(deskLampAtom);
+  const desk = useContext(LampDeskContext);
   const [isLitReady, setLitReady] = useState(false);
   // The DOM faces give way once WebGPU has drawn its first frame; they stay
   // for clicks and alt text.
@@ -146,17 +139,15 @@ const ProfilePicCardComponent = ({ content }: ProfilePicCardProps) => {
             />
           </div>
         </motion.div>
-        {isLampOn ? (
-          <Suspense fallback={<HoldFirstView />}>
-            <LitBadge
-              indexRef={indexRef}
-              onReady={handleLitReady}
-              photos={content.images}
-              preparePhotoRef={preparePhotoRef}
-              requestedPhotoRef={requestedPhotoRef}
-              rotation={rotation}
-            />
-          </Suspense>
+        {desk ? (
+          <desk.LitBadge
+            indexRef={indexRef}
+            onReady={handleLitReady}
+            photos={content.images}
+            preparePhotoRef={preparePhotoRef}
+            requestedPhotoRef={requestedPhotoRef}
+            rotation={rotation}
+          />
         ) : null}
       </motion.div>
     </div>

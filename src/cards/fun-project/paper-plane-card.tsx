@@ -1,7 +1,7 @@
 "use no memo";
 
-import { Suspense, useId } from "react";
-import { HoldFirstView } from "@/components/lighting/hold-first-view";
+import { Suspense, useContext, useId } from "react";
+import { LampDeskContext } from "@/components/lighting/use-lamp-desk";
 import {
   PLANE_HEIGHT,
   PLANE_REST_ROTATE_DEG,
@@ -11,7 +11,7 @@ import { usePaperPlaneCore } from "./paper-plane-core";
 import { getDomBodyAnimate, getDomShadowAnimate } from "./paper-plane-dom-pose";
 import { usePaperPlaneFlight } from "./paper-plane-flight";
 import { usePaperPlaneLaunch } from "./paper-plane-launch";
-import { LitPaperPlane, PlaneFlightOverlay } from "./paper-plane-lazy";
+import { PlaneFlightOverlay } from "./paper-plane-lazy";
 import { usePaperPlanePointer } from "./paper-plane-pointer";
 import {
   FALLBACK_SHAPES,
@@ -55,6 +55,7 @@ export const PaperPlaneCard = ({
     variant,
     wakeSignal,
   } = core;
+  const desk = useContext(LampDeskContext);
   usePaperPlaneLaunch(core, launchTick);
   const { handleFlightAttached, handleFlightComplete } =
     usePaperPlaneFlight(core);
@@ -158,16 +159,14 @@ export const PaperPlaneCard = ({
             shape={shape}
           />
 
-          {isLampOn ? (
-            <Suspense fallback={<HoldFirstView />}>
-              <LitPaperPlane
-                interactionRef={interactionRef}
-                onReady={handleLitReady}
-                onSettledOnDesk={handleLitSettledOnDesk}
-                variant={variant}
-                wakeSignal={wakeSignal}
-              />
-            </Suspense>
+          {desk ? (
+            <desk.LitPaperPlane
+              interactionRef={interactionRef}
+              onReady={handleLitReady}
+              onSettledOnDesk={handleLitSettledOnDesk}
+              variant={variant}
+              wakeSignal={wakeSignal}
+            />
           ) : null}
 
           {flight === null ? null : (

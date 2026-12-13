@@ -27,7 +27,7 @@ const tick = () => {
   }
 };
 
-const mount = (top: number) => {
+const mount = (top: number, shadow = 0) => {
   const element = document.createElement("div");
   const bounds = vi
     .spyOn(element, "getBoundingClientRect")
@@ -39,8 +39,10 @@ const mount = (top: number) => {
     draw: vi.fn(),
     element,
     holdsEntrance: true,
+    includeShadow: shadow > 0,
     label: "Test desk surface",
     onReady: vi.fn(),
+    overhang: shadow,
   });
   return {
     moveTo: (y: number) => {
@@ -98,5 +100,19 @@ describe("near-desk lighting", () => {
       remote.stop();
     }
     expect(stopSurface).toHaveBeenCalledOnce();
+  });
+
+  it("holds the first view for an offscreen car only if its shadow reaches the desk", () => {
+    const edge = mount(innerHeight + 90, 96);
+    const below = mount(innerHeight + 100, 96);
+    try {
+      tick();
+      expect(mocks.runLitSurface).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ holdsEntrance: true })
+      );
+    } finally {
+      edge.stop();
+      below.stop();
+    }
   });
 });

@@ -12,8 +12,8 @@ import {
   STICKER_HOVER_LIFT,
   STICKER_LIFT,
 } from "./lit-macbook-support";
-import { runLitSurface } from "./lit-surface";
 import { createMacbookRenderer, type LitImage } from "./macbook-renderer";
+import { runNearDeskSurface } from "./near-desk-surface";
 
 /**
  * Draws the MacBook and its stickers with WebGPU under a desk lamp. It sits
@@ -107,7 +107,7 @@ export const LitMacbook = ({
       };
     });
 
-    const stop = runLitSurface({
+    const stop = runNearDeskSurface({
       attach: async (signal) => {
         const created = await createMacbookRenderer(canvas, images, signal);
         created.lost.then((info) => {
@@ -122,6 +122,7 @@ export const LitMacbook = ({
         drawMacbook(renderer, view, stickers, lidLift, stickerLifts),
       element: container,
       holdsEntrance: true,
+      includeShadow: true,
       label: "MacBook lighting",
       onFail: fail,
       onReady: () => callbacksRef.current.onReady?.(),

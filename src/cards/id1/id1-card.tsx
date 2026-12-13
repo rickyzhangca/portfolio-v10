@@ -1,10 +1,10 @@
 "use no memo";
 
 import { useAtomValue } from "jotai";
-import { lazy, memo, Suspense, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useState } from "react";
 import chassisImage from "@/assets/id1/id1-chassis.webp";
 import type { Id1CardContent } from "@/cards/registry";
-import { HoldFirstView } from "@/components/lighting/hold-first-view";
+import { LampDeskContext } from "@/components/lighting/use-lamp-desk";
 import { deskLampAtom } from "@/context/atoms";
 import {
   ID1_BAKE_FRAME,
@@ -24,13 +24,6 @@ import { renderId1PaddleKey } from "./id1-card-paddle";
 import { BAKE_STYLE, ROOT_STYLE } from "./id1-card-styles";
 import { Id1Wordmark } from "./id1-glyphs";
 
-// Loaded only when the desk lamp is switched on, outside the first view's JS.
-const LitId1 = lazy(() =>
-  import("@/components/lighting/lamp-desk").then((module) => ({
-    default: module.LitId1,
-  }))
-);
-
 interface Id1CardProps {
   content: Id1CardContent;
   /** The card's laid-out size: smaller than ID-1 on phones, which scale it. */
@@ -40,6 +33,7 @@ interface Id1CardProps {
 const Id1CardComponent = ({ content, size }: Id1CardProps) => {
   const scale = (size?.width ?? ID1_SIZE.width) / ID1_SIZE.width;
   const isLampOn = useAtomValue(deskLampAtom);
+  const desk = useContext(LampDeskContext);
   const [isLitReady, setLitReady] = useState(false);
   // The DOM chassis gives way once WebGPU has drawn its first frame; the
   // readout, legends and hit targets stay on top.
@@ -93,14 +87,12 @@ const Id1CardComponent = ({ content, size }: Id1CardProps) => {
           width: ID1_SIZE.width,
         }}
       >
-        {isLampOn ? (
-          <Suspense fallback={<HoldFirstView />}>
-            <LitId1
-              active={active}
-              onReady={handleLitReady}
-              pressed={pressed}
-            />
-          </Suspense>
+        {desk ? (
+          <desk.LitId1
+            active={active}
+            onReady={handleLitReady}
+            pressed={pressed}
+          />
         ) : null}
 
         {/* The baked chassis in 90° plan view, flush to the card footprint. */}

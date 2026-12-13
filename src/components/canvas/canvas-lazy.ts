@@ -3,13 +3,6 @@ import type { DocumentModalsProps } from "@/components/documents/document-modals
 import { whenPageIdle } from "@/hooks/page-idle";
 import type { ActiveDocument } from "@/hooks/use-canvas-interactions";
 
-// The dimmed room and its shadow loop exist only under the lamp.
-export const DeskLampRoom = lazy(() =>
-  import("@/components/lighting/lamp-desk").then((module) => ({
-    default: module.DeskLampRoom,
-  }))
-);
-
 // Desktop chrome stays out of the static graph, but loads while the scene
 // prepares its first view rather than waiting for the window load event.
 export const CanvasControls = lazy(() =>

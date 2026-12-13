@@ -5,23 +5,13 @@ import {
   getAppleLogoRect,
 } from "@/lib/macbook-logo";
 import { createMipmappedTexture } from "./gpu";
+import { loadPremultipliedBitmap } from "./lamp-bitmap";
 import type { LitQuad } from "./macbook-renderer-types";
 
 /** Logo mask height in texels: sharp past 8 canvas px per local px. */
 const LOGO_MASK_HEIGHT = 1024;
 /** Clear texels around the logo so mip levels never clamp onto its edge. */
 const LOGO_MASK_PAD = 16;
-
-export const loadBitmap = async (src: string) => {
-  const response = await fetch(src);
-  if (!response.ok) {
-    throw new Error(`Could not load ${src}`);
-  }
-  return createImageBitmap(await response.blob(), {
-    colorSpaceConversion: "none",
-    premultiplyAlpha: "premultiply",
-  });
-};
 
 // Surrounds the image with transparent texels. Without them, the lid (which
 // fills its whole image) blurs against the texture edge: wide shadow taps
@@ -81,7 +71,7 @@ export const getLogoMaskRect = (lid: LitQuad) => {
 };
 
 export const createPaddedTexture = async (device: GPUDevice, src: string) => {
-  const image = await loadBitmap(src);
+  const image = await loadPremultipliedBitmap(src);
   const pad = Math.ceil(Math.max(image.width, image.height) * 0.12) + 8;
   const bitmap = await padBitmap(image, pad);
   image.close();
@@ -104,7 +94,7 @@ export const loadMacbookTextures = async (
 ) => {
   const [logoMask, lidNormals, ...textures] = await Promise.all([
     createLogoMask(device),
-    loadBitmap(lidNormalsUrl).then((bitmap) =>
+    loadPremultipliedBitmap(lidNormalsUrl).then((bitmap) =>
       createMipmappedTexture(device, bitmap)
     ),
     ...images.map((image) => createPaddedTexture(device, image.src)),

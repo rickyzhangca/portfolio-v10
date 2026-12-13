@@ -2,6 +2,10 @@ import { AnimatePresence, LayoutGroup } from "framer-motion";
 import { type HTMLAttributes, Suspense, useMemo } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import {
+  LampDeskContext,
+  useLampDesk,
+} from "@/components/lighting/use-lamp-desk";
+import {
   CanvasEntranceSettledContext,
   CanvasEnvironmentContext,
 } from "@/context/canvas-layout";
@@ -11,7 +15,7 @@ import { tw } from "@/lib/utils";
 import type { CanvasItem } from "@/types/canvas";
 import { renderCloseButton } from "./canvas-close-button";
 import { renderDofOverlays } from "./canvas-dof";
-import { CanvasControls, DeskLampRoom } from "./canvas-lazy";
+import { CanvasControls } from "./canvas-lazy";
 import { useCanvasScene } from "./canvas-scene";
 import { renderCanvasItems } from "./canvas-scene-view";
 
@@ -47,6 +51,7 @@ export const Canvas = ({
 
 const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
   const scene = useCanvasScene(initialItems);
+  const desk = useLampDesk(scene.isLampOn);
   const {
     activeItem,
     controlsHidden,
@@ -121,7 +126,9 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
                 <CanvasEntranceSettledContext.Provider
                   value={entrance === "done"}
                 >
-                  {renderCanvasItems(scene)}
+                  <LampDeskContext.Provider value={desk}>
+                    {renderCanvasItems(scene)}
+                  </LampDeskContext.Provider>
                 </CanvasEntranceSettledContext.Provider>
                 <AnimatePresence>
                   {renderDofOverlays({
@@ -135,13 +142,11 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
                   })}
                 </AnimatePresence>
               </TransformComponent>
-              {isLampOn ? (
-                <Suspense fallback={null}>
-                  <DeskLampRoom
-                    onShadowsCast={handleLampShadowsCast}
-                    shadowHostRef={shadowHostRef}
-                  />
-                </Suspense>
+              {desk ? (
+                <desk.DeskLampRoom
+                  onShadowsCast={handleLampShadowsCast}
+                  shadowHostRef={shadowHostRef}
+                />
               ) : null}
               {layout.compact ? null : (
                 <div

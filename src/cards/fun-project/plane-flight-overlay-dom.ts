@@ -1,4 +1,4 @@
-import { PLANE_PERSPECTIVE } from "@/components/lighting/lit-plane";
+import { PLANE_PERSPECTIVE } from "@/components/lighting/lit-plane-support";
 import { PLANE_HEIGHT, PLANE_WIDTH } from "@/lib/origami-plane";
 import type { FlightFramePose } from "@/lib/plane-flight";
 import { RAD_TO_DEG } from "./plane-flight-overlay-support";

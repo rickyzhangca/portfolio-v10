@@ -3,24 +3,20 @@ import keysUrl from "@/assets/id1/id1-keys.webp";
 import mapsUrl from "@/assets/id1/id1-maps.webp?no-inline";
 import prtUrl from "@/assets/id1/id1-prt.webp?no-inline";
 import { createMipmappedTextureArray, TEXTURE_USAGE } from "./gpu";
+import { loadLampBitmap } from "./lamp-bitmap";
 
 /** `id1-prt.webp`: 4 x 4 grey tiles, a row per texture layer. */
 export const PRT_GRID = 4;
 
-export const fetchBitmap = async (src: string) => {
-  const response = await fetch(src);
-  if (!response.ok) {
-    throw new Error(`Could not load ${src}`);
-  }
-  return createImageBitmap(await response.blob(), {
+const loadBitmap = (src: string) =>
+  loadLampBitmap(src, {
     colorSpaceConversion: "none",
     premultiplyAlpha: "none",
   });
-};
 
 /** The chassis's and the movers' maps, stacked in the file, as two layers. */
 export const loadMaps = async (device: GPUDevice) => {
-  const sheet = await fetchBitmap(mapsUrl);
+  const sheet = await loadBitmap(mapsUrl);
   const height = sheet.height / 2;
   const layers = await Promise.all(
     [0, height].map((y) =>
@@ -37,15 +33,15 @@ export const loadMaps = async (device: GPUDevice) => {
 /** Cycles studio renders of both layers for path-traced bevel & cavity bounce. */
 export const loadStudio = async (device: GPUDevice) => {
   const layers = await Promise.all([
-    fetchBitmap(chassisUrl),
-    fetchBitmap(keysUrl),
+    loadBitmap(chassisUrl),
+    loadBitmap(keysUrl),
   ]);
   return createMipmappedTextureArray(device, layers);
 };
 
 /** Each row of grey tiles becomes one RGBA layer. */
 export const loadPrt = async (device: GPUDevice) => {
-  const sheet = await fetchBitmap(prtUrl);
+  const sheet = await loadBitmap(prtUrl);
   const canvas = new OffscreenCanvas(sheet.width, sheet.height);
   const context = canvas.getContext("2d");
   if (!context) {

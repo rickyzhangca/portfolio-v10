@@ -43,11 +43,12 @@ const observe = (check: PendingSurface) => {
 
 /** Pan-aware, including the area clipped by the canvas's overflow. */
 export const runNearDeskSurface = <Surface extends { destroy: () => void }>(
-  options: LitSurfaceOptions<Surface>
+  options: LitSurfaceOptions<Surface> & { includeShadow?: boolean }
 ) => {
   const { element, holdsEntrance } = options;
+  const visibleMargin = options.includeShadow ? (options.overhang ?? 0) : 0;
   const checkBounds = (rect: DOMRect): (() => () => void) | undefined => {
-    const visible = isLampVisible(rect, 0);
+    const visible = isLampVisible(rect, visibleMargin);
     if (visible || (!isLampSceneHidden() && isLampVisible(rect, WARM_MARGIN))) {
       return () =>
         runLitSurface({

@@ -1,15 +1,12 @@
-import { lazy, type RefObject, Suspense, useMemo } from "react";
+import { type RefObject, useContext, useEffect, useMemo } from "react";
 import type { TimecarCardContent } from "@/cards/registry";
 import type { CarGlow } from "@/components/lighting/car-glow";
-import { HoldFirstView } from "@/components/lighting/hold-first-view";
+import { isLampVisible } from "@/components/lighting/lamp-shadows";
+import {
+  LampDeskContext,
+  preloadLampTexture,
+} from "@/components/lighting/use-lamp-desk";
 import { tw } from "@/lib/utils";
-
-// Loaded only when WebGPU lighting is active, outside the first view's JS.
-const LitCar = lazy(() =>
-  import("@/components/lighting/lamp-desk").then((module) => ({
-    default: module.LitCar,
-  }))
-);
 
 interface TimecarBodyProps {
   bodyRef: RefObject<HTMLDivElement | null>;
@@ -36,6 +33,7 @@ export const TimecarBody = ({
   parked,
   width,
 }: TimecarBodyProps) => {
+  const desk = useContext(LampDeskContext);
   const maps = useMemo(
     () => ({
       normal: content.normalMap,
@@ -45,6 +43,18 @@ export const TimecarBody = ({
     }),
     [content.image, content.normalMap, content.prtMap, content.surfaceMap]
   );
+  useEffect(() => {
+    const element = bodyRef.current;
+    if (
+      isLampOn &&
+      element &&
+      isLampVisible(element.getBoundingClientRect(), 0)
+    ) {
+      for (const url of Object.values(maps)) {
+        preloadLampTexture(url);
+      }
+    }
+  }, [bodyRef, isLampOn, maps]);
   return (
     <div className="relative h-full w-full" ref={bodyRef}>
       <img
@@ -61,16 +71,14 @@ export const TimecarBody = ({
         srcSet={`${content.image2x} ${width * 2}w, ${content.image} ${width * 3}w`}
         width={width}
       />
-      {isLampOn ? (
-        <Suspense fallback={<HoldFirstView />}>
-          <LitCar
-            glow={glow}
-            maps={maps}
-            onFail={onLitFail}
-            onReady={onLitReady}
-            parked={parked}
-          />
-        </Suspense>
+      {desk ? (
+        <desk.LitCar
+          glow={glow}
+          maps={maps}
+          onFail={onLitFail}
+          onReady={onLitReady}
+          parked={parked}
+        />
       ) : null}
     </div>
   );

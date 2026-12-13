@@ -3,6 +3,8 @@
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlaneInteractionState } from "@/components/lighting/lit-plane";
+import { VARIANT_BAKE_URLS } from "@/components/lighting/plane-bake-urls";
+import { preloadLampTexture } from "@/components/lighting/use-lamp-desk";
 import { deskLampAtom, paperPlaneVariantAtom } from "@/context/atoms";
 import { useCanvasSession } from "@/context/canvas-session";
 import {
@@ -30,6 +32,13 @@ export const usePaperPlaneCore = (
   const overlayRootRef = useRef<HTMLDivElement>(null);
   const isLampOn = useAtomValue(deskLampAtom);
   const variant = useAtomValue(paperPlaneVariantAtom);
+  useEffect(() => {
+    if (isLampOn) {
+      const { maps, prt } = VARIANT_BAKE_URLS[variant];
+      preloadLampTexture(maps);
+      preloadLampTexture(prt);
+    }
+  }, [isLampOn, variant]);
   const { mossWorldOpen, mossWorldPhase } = useCanvasSession();
   const [isLitReady, setLitReady] = useState(false);
   const isLit = isLampOn && isLitReady;

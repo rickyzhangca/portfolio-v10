@@ -1,9 +1,4 @@
-import {
-  createPrtTexture,
-  loadBitmap,
-  loadPrtBitmap,
-  padBitmap,
-} from "./car-renderer-textures";
+import { createPrtTexture, padBitmap } from "./car-renderer-textures";
 import type { CarMaps, CarSurface } from "./car-renderer-types";
 import shaderSource from "./car-shader.wgsl?raw";
 import { packReceiverProxies, RECEIVER_PROXIES_FLOATS } from "./desk-proxies";
@@ -16,6 +11,7 @@ import {
   drawQuad,
   UNIFORM_USAGE,
 } from "./gpu";
+import { loadLampBitmap, loadPremultipliedBitmap } from "./lamp-bitmap";
 import { packStudioRig, STUDIO_RIG_FLOATS } from "./lighting-rig";
 import { buildLitShaderCode } from "./receiver-shadows";
 
@@ -43,8 +39,10 @@ export const attachCar = async (
 ): Promise<CarSurface> => {
   const [{ gpu, value: pipeline }, images, prtStrip] = await Promise.all([
     getPipeline(),
-    Promise.all([maps.photo, maps.normal, maps.surface].map(loadBitmap)),
-    loadPrtBitmap(maps.prt),
+    Promise.all(
+      [maps.photo, maps.normal, maps.surface].map(loadPremultipliedBitmap)
+    ),
+    loadLampBitmap(maps.prt, { colorSpaceConversion: "none" }),
   ]);
   const [photo] = images;
   if (!photo) {
@@ -161,5 +159,5 @@ export const attachCar = async (
     },
   };
 };
-export type { CarMaps, CarFrame, CarSurface } from "./car-renderer-types";
 export { packPrtStrip } from "./car-renderer-textures";
+export type { CarFrame, CarMaps, CarSurface } from "./car-renderer-types";
