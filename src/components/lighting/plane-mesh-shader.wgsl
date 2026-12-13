@@ -9,6 +9,17 @@
 //     mesh with one shared crisp-white graph-paper sheet, Cycles UV camber/AO/PRT,
 //     Day desk lamp & Nocturne StudioRig HDR + AgX, and all 6 Render passes.
 
+// The room's dimming, for a canvas laid above the room layer (the flight
+// overlay). Zero strength on the desk, which the room layer dims itself.
+struct RoomTint {
+  // xy: lamp in viewport px, z: pool radius px, w: strength (0 = off).
+  lamp: vec4f,
+  // xy: viewport px per framebuffer pixel.
+  pixel: vec4f,
+  offsets: vec4f,
+  colors: array<vec4f, 4>,
+}
+
 struct PlaneUniforms {
   // xy: canvas origin in world px, zw: canvas span in world px.
   viewport: vec4f,
@@ -28,6 +39,7 @@ struct PlaneUniforms {
   rig: StudioRig,
   // Up to 4 elevated neighbor proxies casting soft shadows onto the plane.
   casters: array<ShadowCaster, 4>,
+  room: RoomTint,
 }
 
 @group(0) @binding(0) var<uniform> u: PlaneUniforms;
@@ -132,6 +144,37 @@ fn shadowLampAt() -> vec3f {
     return lamp;
   }
   return vec3f(center + rel * (max(maxDist, 0.0) / dist), lamp.z);
+}
+
+fn roomStopAt(t: f32) -> vec4f {
+  let o = u.room.offsets;
+  let c = u.room.colors;
+  if (t <= o.x) {
+    return c[0];
+  }
+  if (t <= o.y) {
+    return mix(c[0], c[1], (t - o.x) / max(o.y - o.x, 1e-4));
+  }
+  if (t <= o.z) {
+    return mix(c[1], c[2], (t - o.y) / max(o.z - o.y, 1e-4));
+  }
+  if (t <= o.w) {
+    return mix(c[2], c[3], (t - o.z) / max(o.w - o.z, 1e-4));
+  }
+  return c[3];
+}
+
+// Lays the room's normal-blended tone over premultiplied output as it would
+// lie over this surface on the desk: colour * (1 - a) + tone * a * alpha.
+fn applyRoom(premul: vec4f, pixel: vec2f) -> vec4f {
+  let strength = u.room.lamp.w;
+  if (strength <= 0.0 || premul.a <= 0.0 || rigIsNormalsPass(u.rig) || rigIsDebugPass(u.rig)) {
+    return premul;
+  }
+  let screen = u.viewport.xy + pixel * u.room.pixel.xy;
+  let stop = roomStopAt(length(screen - u.room.lamp.xy) / max(u.room.lamp.z, 1.0));
+  let a = stop.a * strength;
+  return vec4f(premul.rgb * (1.0 - a) + stop.rgb * (a * premul.a), premul.a);
 }
 
 // ---------------------------------------------------------------------------
@@ -277,7 +320,7 @@ fn fsShadow(in: ShadowVertexOut) -> @location(0) vec4f {
   let shadow = occ * strength * borderFade * u.params.y * u.planePos.w;
   let shadowTint = mix(SHADOW_TINT, NOCTURNE_SHADOW_TINT, nocturne);
   let alpha = min(shadow * SHADOW_DEPTH, 1.0);
-  return vec4f(shadowTint * alpha, alpha);
+  return applyRoom(vec4f(shadowTint * alpha, alpha), in.position.xy);
 }
 
 // ---------------------------------------------------------------------------
@@ -430,7 +473,10 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
   }
   let lamp = u.light.xyz;
   if (rigIsClayPass(u.rig)) {
-    return vec4f(rigClayColor(u.rig, n, in.worldPos, lamp) * alpha, alpha);
+    return applyRoom(
+      vec4f(rigClayColor(u.rig, n, in.worldPos, lamp) * alpha, alpha),
+      in.position.xy,
+    );
   }
 
   let texels = f32(textureDimensions(sheetTex).x) / SHEET_W;
@@ -526,5 +572,5 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
   }
 
   let color = mix(baseAlbedo, lit, u.planePos.w);
-  return vec4f(color * alpha, alpha);
+  return applyRoom(vec4f(color * alpha, alpha), in.position.xy);
 }

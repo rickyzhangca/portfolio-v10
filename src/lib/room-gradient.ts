@@ -27,18 +27,23 @@ const ROOM_STOPS = [
  * error evenly between white and black: at most a third of the spread, under
  * two levels at the designed dimming.
  */
-const toOverlay = (tone: readonly number[]) => {
+const toOverlay = (tone: readonly number[]): RoomOverlayColor => {
   const darkest = Math.min(...tone);
   const darken = (Math.max(...tone) + darkest * 2) / 3;
   const alpha = (255 - darken) / 255;
   if (alpha <= 0) {
-    return "rgba(0, 0, 0, 0)";
+    return { alpha: 0, rgb: [0, 0, 0] };
   }
   const [red, green, blue] = tone.map((channel) =>
     Math.round(Math.max(0, channel - darken) / 2 / alpha)
   );
-  return `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
+  return { alpha: Number(alpha.toFixed(3)), rgb: [red, green, blue] };
 };
+
+const toCss = ({ alpha, rgb }: RoomOverlayColor) =>
+  alpha <= 0
+    ? "rgba(0, 0, 0, 0)"
+    : `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
 
 /**
  * How far a stop takes on the lamp's colour: fully under the lamp, fading to
@@ -52,9 +57,20 @@ const TINT_WEIGHTS = [1, 0.9, 0.55, 0.3] as const;
  */
 const TINT_STRENGTH = 0.7;
 
+/** A stop as laid over the desk: 0-255 channels and alpha. */
+export interface RoomOverlayColor {
+  alpha: number;
+  rgb: readonly [number, number, number];
+}
+
 export interface RoomGradientStop {
   color: string;
   offset: number;
+}
+
+export interface RoomGradientTone {
+  offset: number;
+  overlay: RoomOverlayColor;
 }
 
 type RoomConfig = Pick<LampConfig, "poolRadiusPx" | "roomDim"> &
@@ -65,10 +81,10 @@ type RoomConfig = Pick<LampConfig, "poolRadiusPx" | "roomDim"> &
  * `roomDim` scales each stop's distance from white; `kelvin` tints the pool
  * toward that colour temperature, most under the lamp.
  */
-export const getRoomGradientStops = ({
+export const getRoomGradientTones = ({
   kelvin = NEUTRAL_LAMP_KELVIN,
   roomDim,
-}: RoomConfig): RoomGradientStop[] => {
+}: RoomConfig): RoomGradientTone[] => {
   const tint =
     kelvin === NEUTRAL_LAMP_KELVIN
       ? null
@@ -80,9 +96,16 @@ export const getRoomGradientStops = ({
       const multiplier = tint ? 1 - share * (1 - tint[channelIndex]) : 1;
       return Math.round(dimmed * multiplier);
     });
-    return { color: toOverlay(tone), offset: at / 100 };
+    return { offset: at / 100, overlay: toOverlay(tone) };
   });
 };
+
+/** The room's overlay stops as CSS colours, for the room canvas. */
+export const getRoomGradientStops = (config: RoomConfig): RoomGradientStop[] =>
+  getRoomGradientTones(config).map(({ offset, overlay }) => ({
+    color: toCss(overlay),
+    offset,
+  }));
 
 /**
  * The dimmed room as a radial gradient centered at `center` (a CSS

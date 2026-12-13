@@ -1,5 +1,6 @@
 import {
   getEffectiveLampHeight,
+  getLampConfig,
   getLampIntensity,
   getLampPointer,
   getNocturneMix,
@@ -18,6 +19,7 @@ import {
   type FlightFramePose,
   type ScreenPoint,
 } from "@/lib/plane-flight";
+import { getRoomGradientTones } from "@/lib/room-gradient";
 import { queryFlightReceiverShadows } from "./plane-flight-overlay-shadows";
 import {
   IDENTITY_LINEAR,
@@ -49,6 +51,7 @@ export const renderGpuFrame = (
   const lamp = getLampPointer();
   const lampZ = getEffectiveLampHeight();
   const nocturne = getNocturneMix();
+  const config = getLampConfig();
   const smoothNocturne = nocturne * nocturne * (3 - 2 * nocturne);
   const screenRig = getStudioRig();
   const litX = lamp.x + (screenRig.horizon.cx - lamp.x) * smoothNocturne;
@@ -89,6 +92,15 @@ export const renderGpuFrame = (
     pixelWidth: Math.round(vw * dpr),
     planePos: { x: pose.x, y: pose.y, z: pose.z },
     rig: localRig,
+    // The overlay lies above the room layer, so it lays the room over itself
+    // as the plane comes down among the cards, or the desk plane taking over
+    // under the room layer would darken it all at once.
+    room: {
+      center: { x: litX, y: litY },
+      radius: config.poolRadiusPx,
+      strength: deskBlend * Math.max(0, 1 - nocturne),
+      tones: getRoomGradientTones(config),
+    },
     rotation: buildPlaneMatrix(pose.yaw, pose.pitch, pose.roll),
     scale,
     shadowMargin: deskShadowMargin,

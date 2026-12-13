@@ -8,11 +8,14 @@ import {
 } from "@/lib/origami-plane";
 import { packReceiverProxies, RECEIVER_PROXIES_FLOATS } from "./desk-proxies";
 import { packStudioRig, STUDIO_RIG_FLOATS } from "./lighting-rig";
-import type { PlaneRenderFrame } from "./plane-renderer-types";
+import type { PlaneRenderFrame, PlaneRoomTint } from "./plane-renderer-types";
 
 const PLANE_HEADER_FLOATS = 32;
 const PLANE_CASTERS_OFFSET = PLANE_HEADER_FLOATS + STUDIO_RIG_FLOATS;
-export const PLANE_FLOATS = PLANE_CASTERS_OFFSET + RECEIVER_PROXIES_FLOATS;
+const PLANE_ROOM_OFFSET = PLANE_CASTERS_OFFSET + RECEIVER_PROXIES_FLOATS;
+/** `RoomTint`: lamp, pixel size, offsets and four stop colours. */
+const PLANE_ROOM_FLOATS = 28;
+export const PLANE_FLOATS = PLANE_ROOM_OFFSET + PLANE_ROOM_FLOATS;
 export const VERTEX_FLOATS = 12;
 export const VERTEX_STRIDE = VERTEX_FLOATS * 4;
 export const MAX_VERTICES = 512;
@@ -130,4 +133,34 @@ export const packPlaneFrame = (
 
   packStudioRig(frame.rig, data, PLANE_HEADER_FLOATS);
   packReceiverProxies(frame.shadows, data, PLANE_CASTERS_OFFSET);
+  packRoomTint(frame, data);
+};
+
+const NO_ROOM: PlaneRoomTint = {
+  center: { x: 0, y: 0 },
+  radius: 1,
+  strength: 0,
+  tones: [],
+};
+
+const packRoomTint = (frame: PlaneRenderFrame, data: Float32Array) => {
+  const room = frame.room ?? NO_ROOM;
+  const at = PLANE_ROOM_OFFSET;
+  data[at] = room.center.x;
+  data[at + 1] = room.center.y;
+  data[at + 2] = room.radius;
+  data[at + 3] = room.tones.length === 4 ? room.strength : 0;
+  data[at + 4] = frame.viewport.width / Math.max(frame.pixelWidth, 1);
+  data[at + 5] = frame.viewport.height / Math.max(frame.pixelHeight, 1);
+  data[at + 6] = 0;
+  data[at + 7] = 0;
+  for (let i = 0; i < 4; i += 1) {
+    const tone = room.tones[i];
+    data[at + 8 + i] = tone?.offset ?? 1;
+    const color = at + 12 + i * 4;
+    data[color] = (tone?.overlay.rgb[0] ?? 0) / 255;
+    data[color + 1] = (tone?.overlay.rgb[1] ?? 0) / 255;
+    data[color + 2] = (tone?.overlay.rgb[2] ?? 0) / 255;
+    data[color + 3] = tone?.overlay.alpha ?? 0;
+  }
 };
