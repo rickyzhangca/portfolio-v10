@@ -6,7 +6,7 @@ import { type RefObject, useEffect, useState } from "react";
  */
 export type CanvasEntrancePhase = "waiting" | "playing" | "done";
 
-/** Never hold the scene back longer than this, even on a slow network. */
+/** Bound font and image decoding, not the choice of renderer. */
 const MAX_WAIT_MS = 1200;
 /** A quiet spell before the wave, so leftover mount work misses its frames. */
 const IDLE_TIMEOUT_MS = 160;
@@ -58,7 +58,7 @@ const whenFirstViewReady = async (root: HTMLElement) => {
  * `durationMs`. The wave itself runs as CSS animations of opacity and
  * transform, on the compositor, so main-thread work cannot make it stutter.
  * `isHeld` keeps the scene waiting for something else its first view needs
- * (the desk lamp's shadows); the deadline still applies.
+ * (the desk lamp's shadows), independently of the media deadline.
  */
 export const useCanvasEntrance = (
   rootRef: RefObject<HTMLElement | null>,
@@ -87,8 +87,7 @@ export const useCanvasEntrance = (
     };
   }, [rootRef]);
 
-  const canStart =
-    phase === "waiting" && ((isViewReady && !isHeld) || isOverdue);
+  const canStart = phase === "waiting" && !isHeld && (isViewReady || isOverdue);
 
   useEffect(() => {
     if (!canStart) {

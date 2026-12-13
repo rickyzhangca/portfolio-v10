@@ -2,8 +2,8 @@ import { useStore } from "jotai";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { isDeskLampSupported } from "@/components/lighting/desk-lamp";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
-import { resolveLightingMode } from "@/hooks/use-color-scheme";
 import type { CanvasEntrancePhase } from "@/hooks/use-canvas-entrance";
+import { resolveLightingMode } from "@/hooks/use-color-scheme";
 import { type ColorScheme, NOCTURNE_START_ATTRIBUTE } from "@/lib/color-scheme";
 import type { LightingMode } from "@/lib/lamp-config";
 
@@ -65,10 +65,7 @@ export const useDeskLampProbe = (enabled: boolean): DeskLampProbe => {
  * visitor's colour scheme (Desk Lamp by day, Nocturne by night), or Nocturne
  * when `?lighting=nocturne` is present.
  *
- * The adapter usually answers while the scene still waits, hidden, for its
- * first view; the lamp then comes on unseen and the cards rise already lit.
- * An answer that arrives once the wave has started waits for the cards to
- * settle, because starting WebGPU mid-wave would cost it frames.
+ * A late adapter must never change the renderer of an already visible desk.
  */
 export const useDefaultDeskLamp = (
   probe: DeskLampProbe,
@@ -83,7 +80,7 @@ export const useDefaultDeskLamp = (
   }, [probe]);
 
   useEffect(() => {
-    if (probe === "found" && entrance !== "playing" && !hasSwitchedOn) {
+    if (probe === "found" && entrance === "waiting" && !hasSwitchedOn) {
       hasSwitchedOn = true;
       store.set(
         lightingModeAtom,

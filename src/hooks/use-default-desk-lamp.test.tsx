@@ -46,7 +46,7 @@ describe("useDefaultDeskLamp", () => {
     expect(result.current.isOn).toBe(true);
   });
 
-  it("waits for the cards to settle when the adapter answers mid-wave", async () => {
+  it("ignores an adapter that answers after the fallback is visible", async () => {
     let answer: (adapter: unknown) => void = () => undefined;
     const { result, rerender } = await renderLamp(
       new Promise((resolve) => {
@@ -60,7 +60,7 @@ describe("useDefaultDeskLamp", () => {
     });
     expect(result.current.isOn).toBe(false);
     rerender({ entrance: "done" });
-    expect(result.current.isOn).toBe(true);
+    expect(result.current.isOn).toBe(false);
   });
 
   it("stays off without an adapter", async () => {

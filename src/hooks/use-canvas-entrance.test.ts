@@ -83,7 +83,7 @@ describe("useCanvasEntrance", () => {
     expect(result.current).toBe("playing");
   });
 
-  it("waits while held, until the deadline", async () => {
+  it("waits while held, even past the media deadline", async () => {
     const root = createRoot();
     const { result, rerender } = renderHook(
       ({ isHeld }: { isHeld: boolean }) =>
@@ -91,22 +91,10 @@ describe("useCanvasEntrance", () => {
       { initialProps: { isHeld: true } }
     );
 
-    await flush(100);
+    await flush(2500);
     expect(result.current).toBe("waiting");
     rerender({ isHeld: false });
     await flush(50);
-    expect(result.current).toBe("playing");
-  });
-
-  it("plays at the deadline even while held", async () => {
-    const root = createRoot();
-    const { result } = renderHook(() =>
-      useCanvasEntrance(root, DURATION_MS, true)
-    );
-
-    await flush(1000);
-    expect(result.current).toBe("waiting");
-    await flush(300);
     expect(result.current).toBe("playing");
   });
 });

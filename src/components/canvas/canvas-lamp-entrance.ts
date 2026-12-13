@@ -1,5 +1,6 @@
 "use no memo";
 
+import { useSetAtom } from "jotai";
 import {
   useCallback,
   useEffect,
@@ -13,6 +14,7 @@ import {
   setLightingMode,
 } from "@/components/lighting/desk-lamp";
 import { usePendingLitFolders } from "@/components/lighting/folder-readiness";
+import { lightingModeAtom } from "@/context/atoms";
 import { useCanvasEntrance } from "@/hooks/use-canvas-entrance";
 import { useSystemColorScheme } from "@/hooks/use-color-scheme";
 import {
@@ -23,6 +25,8 @@ import { ENTRANCE_DURATION_MS, getEntranceDelays } from "@/lib/canvas-entrance";
 import type { CanvasLayout } from "@/lib/canvas-layout";
 import type { LightingMode } from "@/lib/lamp-config";
 import type { CanvasItem } from "@/types/canvas";
+
+const LAMP_START_TIMEOUT_MS = 10_000;
 
 interface CanvasLampEntranceOptions {
   baselineItems: CanvasItem[];
@@ -44,7 +48,10 @@ export const useCanvasLampEntrance = ({
 }: CanvasLampEntranceOptions) => {
   const [entranceDelays] = useState(() => getEntranceDelays(baselineItems));
   // Phones have no controls to switch the lamp off, so it starts off there.
-  const lampProbe = useDeskLampProbe(!layout.compact);
+  const probe = useDeskLampProbe(!layout.compact);
+  const [timedOut, setTimedOut] = useState(false);
+  const lampProbe = timedOut ? "none" : probe;
+  const setMode = useSetAtom(lightingModeAtom);
   // Only read while the scene waits; a lamp switched on later casts its
   // shadows as the room dims.
   const [haveLampShadowsCast, setLampShadowsCast] = useState(false);
@@ -65,12 +72,25 @@ export const useCanvasLampEntrance = ({
     isLampComing
   );
   useDefaultDeskLamp(lampProbe, entrance);
+  const waitingForLamp = entrance === "waiting" && isLampComing;
+  useEffect(() => {
+    if (!waitingForLamp) {
+      return;
+    }
+    // A stalled GPU must leave a usable DOM desk, not a late lighting swap.
+    const timer = window.setTimeout(() => {
+      console.warn("Desk lamp startup timed out; using DOM lighting");
+      setTimedOut(true);
+      setMode("off");
+    }, LAMP_START_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [setMode, waitingForLamp]);
   useSystemColorScheme();
   useLayoutEffect(() => {
-    if (lightingMode !== "off") {
+    if (lightingMode !== "off" || timedOut) {
       setLightingMode(lightingMode);
     }
-  }, [lightingMode]);
+  }, [lightingMode, timedOut]);
   useLayoutEffect(() => {
     hideLampScene(entrance === "waiting");
     holdLampShadows(entrance === "playing");
