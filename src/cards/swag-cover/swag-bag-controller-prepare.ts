@@ -1,5 +1,6 @@
 import foldsUrl from "@/assets/swag/bag-wrinkles.png";
 import { type BagSimulation, createBagSimulation } from "@/lib/swag-bag";
+import { BagAtlasError, type BagTile, getBagAtlas } from "./bag-preview";
 import {
   FOLD_CELL,
   FOLD_LEVELS,
@@ -14,24 +15,22 @@ import {
 /** Loads the stickers and folds, then builds the renderer and the simulation. */
 export const prepareBag = async (
   canvas: HTMLCanvasElement,
-  srcs: readonly string[],
+  tiles: readonly BagTile[],
   print: BagPrint,
-  isOpen: boolean
+  isOpen: () => boolean
 ) => {
-  const [foldImage, ...images] = await Promise.all([
+  const { density, url } = getBagAtlas();
+  const [foldImage, atlas] = await Promise.all([
     loadImage(foldsUrl),
-    ...srcs.map(loadImage),
+    loadImage(url).catch((cause: unknown) => {
+      throw new BagAtlasError(`Could not decode ${url}`, { cause });
+    }),
   ]);
-  if (!foldImage) {
-    throw new Error("Folds unavailable");
-  }
-  const aspects = images.map((image) =>
-    image.naturalHeight > 0 ? image.naturalWidth / image.naturalHeight : 1
-  );
+  const aspects = tiles.map((tile) => tile.aspect);
   const renderer: SwagBagRenderer | null = createSwagBagRenderer(
     canvas,
-    images,
-    aspects,
+    atlas,
+    tiles,
     print,
     { cell: FOLD_CELL, image: foldImage, levels: FOLD_LEVELS }
   );
@@ -39,7 +38,24 @@ export const prepareBag = async (
     throw new Error("WebGL2 unavailable");
   }
   const simulation: BagSimulation = createBagSimulation(aspects, {
-    open: isOpen,
+    open: isOpen(),
   });
-  return { renderer, simulation };
+  // Zoom can take a 1x desk past native size. Keep drawing the old sheet
+  // until the sharper one arrives, without resetting the simulation.
+  let requestedRetina = density === 2;
+  const sharpen = (scale: number, wake: () => void) => {
+    if (requestedRetina || scale <= 1) {
+      return;
+    }
+    requestedRetina = true;
+    loadImage(getBagAtlas(2).url)
+      .then((image) => {
+        renderer.setAtlas(image);
+        wake();
+      })
+      .catch((error: unknown) =>
+        console.warn("Could not sharpen bag previews", error)
+      );
+  };
+  return { renderer, sharpen, simulation };
 };

@@ -6,6 +6,7 @@ import {
   FILM_COLS,
   FILM_ROWS,
 } from "@/lib/swag-bag";
+import type { BagTile } from "./bag-preview";
 import { context2d } from "./swag-bag-renderer-canvas";
 import { createBagPile } from "./swag-bag-renderer-pile";
 import { createBagProgram } from "./swag-bag-renderer-program";
@@ -31,8 +32,8 @@ export type {
  */
 export const createSwagBagRenderer = (
   canvas: HTMLCanvasElement,
-  images: readonly CanvasImageSource[],
-  aspects: readonly number[],
+  atlas: HTMLImageElement,
+  tiles: readonly BagTile[],
   print: BagPrint,
   folds: BagFolds
 ): SwagBagRenderer | null => {
@@ -55,7 +56,7 @@ export const createSwagBagRenderer = (
     gl,
     folds
   );
-  const pile = createBagPile(gl, textures, images, aspects, print);
+  const pile = createBagPile(gl, textures, atlas, tiles, print);
 
   const draw = (layer: number) => {
     gl.uniform1f(locations.layer, layer);
@@ -63,6 +64,7 @@ export const createSwagBagRenderer = (
   };
 
   return {
+    setAtlas: pile.setAtlas,
     destroy: () => {
       canvas.removeEventListener("webglcontextlost", handleLost);
       for (const texture of Object.values(textures)) {

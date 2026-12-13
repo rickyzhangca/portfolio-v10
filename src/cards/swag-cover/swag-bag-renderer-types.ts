@@ -68,6 +68,7 @@ export interface BagFolds {
 }
 
 export interface SwagBagRenderer {
+  setAtlas: (atlas: HTMLImageElement) => void;
   destroy: () => void;
   /** Whether the context was lost; the caller falls back to the DOM bag. */
   isLost: () => boolean;

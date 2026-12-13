@@ -9,7 +9,6 @@ const item = {
     src: `/swag-${i}.webp`,
     label: `Swag ${i}`,
     caption: `Caption ${i}`,
-    isTextFree: i % 2 === 0,
   })),
 };
 

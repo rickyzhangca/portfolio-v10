@@ -11,6 +11,7 @@ import {
 } from "react";
 import { RenderCard } from "@/cards/render-card";
 import { SwagBagContext } from "@/cards/swag-cover/swag-bag-context";
+import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { useTogglePress } from "@/hooks/use-toggle-press";
 import { BAG_BACK_OVERHANG, BAG_BACK_STRIP, BAG_WIDTH } from "@/lib/swag-bag";
 import type { CanvasSwagStackItem } from "@/types/canvas";
@@ -31,6 +32,18 @@ export function useSwagCover(
     setIsPeeking(false);
   }
   const lastToggleRef = useRef(0);
+  const { layout } = useCanvasEnvironment();
+  const warmed = useRef<boolean>(false);
+  const warmFirstRow = useCallback(() => {
+    if (warmed.current || isExpanded) {
+      return;
+    }
+    warmed.current = true;
+    for (const { src } of item.swags.slice(0, layout.swag.columns)) {
+      const image = new Image();
+      image.src = src;
+    }
+  }, [isExpanded, item.swags, layout.swag.columns]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: stamps each toggle.
   useEffect(() => {
     lastToggleRef.current = performance.now();
@@ -44,9 +57,10 @@ export function useSwagCover(
       ) {
         return;
       }
+      warmFirstRow();
       setIsPeeking(true);
     },
-    [isExpanded]
+    [isExpanded, warmFirstRow]
   );
   const handleBagPointerLeave = useCallback(() => {
     setIsPeeking(false);
@@ -104,6 +118,7 @@ export function useSwagCover(
           className="absolute top-0 left-0"
           initial={false}
           {...togglePress}
+          onFocus={warmFirstRow}
           onPointerLeave={handleBagPointerLeave}
           onPointerMove={handleBagPointerMove}
           role="button"

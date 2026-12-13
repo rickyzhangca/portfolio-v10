@@ -1,4 +1,9 @@
 import {
+  ATLAS_HEIGHT,
+  ATLAS_WIDTH,
+  TILE_HEIGHT,
+} from "@/assets/swag/bag-atlas";
+import {
   BAG_RADIUS,
   BAG_TITLE_BASELINE,
   BAG_TITLE_SIZE,
@@ -8,6 +13,7 @@ import {
   BAG_ZIP_Y,
   getBagPileSlots,
 } from "@/lib/swag-bag";
+import { type BagTile, getBagAtlas } from "./bag-preview";
 
 /**
  * The plain bag, for browsers without WebGL2 and until the lit one has drawn
@@ -15,13 +21,16 @@ import {
  * the top of the pile.
  */
 export const FallbackBag = ({
-  srcs,
+  atlasFailed,
+  tiles,
   title,
 }: {
-  srcs: readonly string[];
+  atlasFailed: boolean;
+  tiles: readonly BagTile[];
   title: string;
 }) => {
-  const slots = getBagPileSlots(srcs.length);
+  const slots = getBagPileSlots(tiles.length);
+  const { density, url } = getBagAtlas();
   return (
     <div
       aria-hidden
@@ -52,27 +61,34 @@ export const FallbackBag = ({
           width: BAG_WINDOW.width,
         }}
       >
-        {srcs.map((src, index) => {
+        {tiles.map(({ aspect, src, x, y }, index) => {
+          const width = Math.round(TILE_HEIGHT * aspect * density) / density;
           const slot = slots[index];
           if (!slot) {
             return null;
           }
           return (
-            <img
-              alt=""
-              className="absolute w-auto max-w-none -translate-1/2 drop-shadow-[0.5px_1px_1.5px_rgb(0_0_0/0.3)]"
-              decoding="async"
-              fetchPriority="low"
-              height={slot.height}
+            <span
+              className="absolute -translate-1/2 bg-no-repeat drop-shadow-[0.5px_1px_1.5px_rgb(0_0_0/0.3)]"
               key={src}
-              src={src}
               style={{
+                ...(atlasFailed
+                  ? {
+                      backgroundImage: `url("${src}")`,
+                      backgroundPosition: "center",
+                      backgroundSize: "contain",
+                    }
+                  : {
+                      backgroundImage: `url("${url}")`,
+                      backgroundPosition: `${(100 * x) / (ATLAS_WIDTH - width)}% ${(100 * y) / (ATLAS_HEIGHT - TILE_HEIGHT)}%`,
+                      backgroundSize: `${(100 * ATLAS_WIDTH) / width}% ${(100 * ATLAS_HEIGHT) / TILE_HEIGHT}%`,
+                    }),
                 height: slot.height,
                 left: slot.x - BAG_WINDOW.x,
                 rotate: `${slot.angle}deg`,
                 top: slot.y - BAG_WINDOW.y,
+                width: slot.height * aspect,
               }}
-              width={slot.height}
             />
           );
         })}

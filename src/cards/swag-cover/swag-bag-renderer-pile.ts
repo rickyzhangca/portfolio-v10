@@ -1,4 +1,5 @@
 import { BAG_HEIGHT, BAG_WIDTH, type BagSticker } from "@/lib/swag-bag";
+import type { BagTile } from "./bag-preview";
 import {
   context2d,
   createCanvas,
@@ -20,12 +21,13 @@ import type { BagPrint } from "./swag-bag-renderer-types";
 export const createBagPile = (
   gl: WebGL2RenderingContext,
   textures: BagProgram["textures"],
-  images: readonly CanvasImageSource[],
-  aspects: readonly number[],
+  initialAtlas: HTMLImageElement,
+  tiles: readonly BagTile[],
   print: BagPrint
 ) => {
   const printCanvas = createCanvas(1, 1);
   const contentsCanvas = createCanvas(1, 1);
+  let atlas = initialAtlas;
   let rasterScale = 0;
   let contentScale = 0;
   let bitmaps: StickerBitmap[] = [];
@@ -55,13 +57,8 @@ export const createBagPile = (
       contentScale = nextContentScale;
       contentsCanvas.width = Math.round(BAG_WIDTH * contentScale);
       contentsCanvas.height = Math.round(BAG_HEIGHT * contentScale);
-      bitmaps = images.map((image, index) =>
-        createStickerBitmap(
-          image,
-          STICKER_BITMAP_HEIGHT * (aspects[index] ?? 1),
-          STICKER_BITMAP_HEIGHT,
-          contentScale
-        )
+      bitmaps = tiles.map((tile) =>
+        createStickerBitmap(atlas, tile, contentScale)
       );
       drawnStickersVersion = -1;
     }
@@ -131,5 +128,10 @@ export const createBagPile = (
     }
   };
 
-  return { drawSticker, update };
+  const setAtlas = (image: HTMLImageElement) => {
+    atlas = image;
+    rasterScale = 0;
+    contentScale = 0;
+  };
+  return { drawSticker, setAtlas, update };
 };

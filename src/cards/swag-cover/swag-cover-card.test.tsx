@@ -1,17 +1,28 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { bagTiles } from "@/assets/swag/bag-atlas";
+import { shuffledSwags as swags } from "@/assets/swag/swag";
+import { getBagTiles } from "./bag-preview";
 import { SwagBagContext } from "./swag-bag-context";
 import { SwagCoverCard } from "./swag-cover-card";
 
-// Every third sticker has no words on it, so it may show in the window.
-const swags = Array.from({ length: 12 }, (_, index) => ({
-  isTextFree: index % 3 === 0,
-  label: `Swag ${index}`,
-  src: `/swag-${index}.webp`,
-}));
+afterEach(() => vi.restoreAllMocks());
 
 describe("SwagCoverCard", () => {
+  it("keeps the atlas in step with the whitelist and the shuffled order", () => {
+    const allowed = swags.filter((swag) => swag.isTextFree);
+    expect(new Set(bagTiles.keys())).toEqual(
+      new Set(allowed.map(({ src }) => src))
+    );
+    expect(getBagTiles(swags).map(({ src }) => src)).toEqual(
+      allowed.map(({ src }) => src)
+    );
+  });
+
   it("prints the title and shows the plain bag until the lit one draws", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 180, 240)
+    );
     const { container } = render(
       <SwagBagContext.Provider
         value={{ backCanvas: null, isExpanded: false, isPeeking: false, swags }}
@@ -23,15 +34,13 @@ describe("SwagCoverCard", () => {
     expect(screen.getAllByText("My swag collection").length).toBeGreaterThan(0);
     const bag = container.querySelector("[data-swag-bag]");
     expect(bag?.getAttribute("data-swag-bag")).toBe("pending");
-    // The window of the plain bag shows the pile: each whitelisted picture
-    // once, and nothing else.
-    const images = [...container.querySelectorAll("img")].map(
-      (image) => image.getAttribute("src") ?? ""
+    expect(container.querySelectorAll("img")).toHaveLength(0);
+    const tiles = [...container.querySelectorAll("span")].filter(
+      (span) => span.style.backgroundImage
     );
-    const allowed = swags
-      .filter((swag) => swag.isTextFree)
-      .map((swag) => swag.src);
-    expect([...images].sort()).toEqual([...allowed].sort());
+    expect(
+      new Set(tiles.map(({ style }) => style.backgroundPosition)).size
+    ).toBe(bagTiles.size);
     expect(container.querySelector("canvas")?.className).toContain("opacity-0");
   });
 

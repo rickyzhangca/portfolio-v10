@@ -13,3 +13,5 @@ export const CanvasEnvironmentContext = createContext<CanvasEnvironment>({
 });
 
 export const useCanvasEnvironment = () => useContext(CanvasEnvironmentContext);
+
+export const CanvasEntranceSettledContext = createContext(true);

@@ -1,7 +1,10 @@
 import { AnimatePresence, LayoutGroup } from "framer-motion";
 import { type HTMLAttributes, Suspense, useMemo } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
-import { CanvasEnvironmentContext } from "@/context/canvas-layout";
+import {
+  CanvasEntranceSettledContext,
+  CanvasEnvironmentContext,
+} from "@/context/canvas-layout";
 import { useCoarsePointer } from "@/hooks/use-touch-input";
 import { type CanvasLayout, DESKTOP_CANVAS_LAYOUT } from "@/lib/canvas-layout";
 import { tw } from "@/lib/utils";
@@ -115,7 +118,11 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
                 contentProps={GLASS_OVERFLOW_PROPS}
                 wrapperClass="relative z-10 !w-full !h-full !overflow-clip touch-none [&_img]:[-webkit-touch-callout:none]"
               >
-                {renderCanvasItems(scene)}
+                <CanvasEntranceSettledContext.Provider
+                  value={entrance === "done"}
+                >
+                  {renderCanvasItems(scene)}
+                </CanvasEntranceSettledContext.Provider>
                 <AnimatePresence>
                   {renderDofOverlays({
                     focusedItemId: state.focusedItemId,

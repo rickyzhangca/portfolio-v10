@@ -11,9 +11,11 @@ import {
   BAG_WIDTH,
 } from "@/lib/swag-bag";
 import { tw } from "@/lib/utils";
-import { FallbackBag } from "./swag-cover-card-fallback";
+import { BagAtlasError, getBagTiles } from "./bag-preview";
 import { SwagBagContext } from "./swag-bag-context";
 import type { SwagBagController } from "./swag-bag-controller";
+import { FallbackBag } from "./swag-cover-card-fallback";
+import { useBagStartup } from "./use-bag-startup";
 
 interface SwagCoverCardProps {
   content: SwagCoverCardContent;
@@ -33,13 +35,13 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const controllerRef = useRef<SwagBagController | null>(null);
   const [status, setStatus] = useState<"lost" | "pending" | "ready">("pending");
-  // Only whitelisted, text-free stickers may show through the window.
-  const srcs = useMemo(
-    () => swags.filter((swag) => swag.isTextFree).map((swag) => swag.src),
-    [swags]
-  );
+  const [atlasFailed, setAtlasFailed] = useState(false);
+  const start = useBagStartup(rootRef, isExpanded || isPeeking);
+  const tiles = useMemo(() => getBagTiles(swags), [swags]);
   const isExpandedRef = useRef(isExpanded);
   isExpandedRef.current = isExpanded;
+  const isPeekingRef = useRef(isPeeking);
+  isPeekingRef.current = isPeeking;
   const isLampOnRef = useRef(isLampOn);
   isLampOnRef.current = isLampOn;
   const backCanvasRef = useRef(backCanvas);
@@ -48,12 +50,13 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
   useEffect(() => {
     const canvas = canvasRef.current;
     const root = rootRef.current;
-    if (!(canvas && root)) {
+    if (!(canvas && root && start)) {
       return;
     }
     let active = true;
     let controller: SwagBagController | null = null;
-    const releaseReadiness = holdFolderReadiness();
+    const releaseReadiness =
+      start === "visible" ? holdFolderReadiness() : () => undefined;
     const timeout = window.setTimeout(releaseReadiness, READY_TIMEOUT_MS);
     const fontsReady = document.fonts
       ? Promise.race([
@@ -66,7 +69,7 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
       .then(([{ startSwagBag }]) =>
         startSwagBag({
           canvas,
-          isOpen: isExpandedRef.current,
+          isOpen: () => isExpandedRef.current,
           onLost: () => {
             if (active) {
               setStatus("lost");
@@ -80,7 +83,7 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
           },
           print: { title: content.content },
           root,
-          srcs,
+          tiles,
         })
       )
       .then((started) => {
@@ -92,11 +95,14 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
         controllerRef.current = started;
         started.setLamp(isLampOnRef.current);
         started.setBackCanvas(backCanvasRef.current);
+        started.setPeek(isPeekingRef.current && !isExpandedRef.current);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         // No WebGL2 (or a sticker failed to decode): keep the plain bag.
         releaseReadiness();
         if (active) {
+          console.warn("Swag bag renderer unavailable", error);
+          setAtlasFailed(error instanceof BagAtlasError);
           setStatus("lost");
         }
       });
@@ -108,7 +114,7 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
       controller?.destroy();
       controllerRef.current = null;
     };
-  }, [content.content, srcs]);
+  }, [content.content, start, tiles]);
 
   useEffect(() => {
     controllerRef.current?.setOpen(isExpanded);
@@ -149,7 +155,11 @@ const SwagCoverCardComponent = ({ content }: SwagCoverCardProps) => {
         className={tw("absolute inset-0", isLit && "opacity-0")}
         data-snapshot-hidden={isLit ? "" : undefined}
       >
-        <FallbackBag srcs={srcs} title={content.content} />
+        <FallbackBag
+          atlasFailed={atlasFailed}
+          tiles={start ? tiles : []}
+          title={content.content}
+        />
       </div>
       <canvas
         aria-hidden

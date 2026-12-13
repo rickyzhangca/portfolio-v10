@@ -1,10 +1,12 @@
+import { ATLAS_WIDTH, TILE_HEIGHT } from "@/assets/swag/bag-atlas";
 import { BAG_TITLE_BASELINE, BAG_TITLE_SIZE, BAG_WINDOW } from "@/lib/swag-bag";
+import type { BagTile } from "./bag-preview";
 import type { BagPrint } from "./swag-bag-renderer-types";
 
 /** Contents are drawn at most this many device px per local px. */
 export const MAX_CONTENT_SCALE = 2;
 /** Pictures are drawn this tall, then scaled to each pile sticker. */
-export const STICKER_BITMAP_HEIGHT = 60;
+export const STICKER_BITMAP_HEIGHT = TILE_HEIGHT;
 /**
  * Loose stickers lie on each other with almost no gap: each casts a small,
  * soft shadow onto what lies under it, down and right like the key light.
@@ -78,15 +80,27 @@ export interface StickerBitmap {
 export const SHADOW_PAD = STICKER_SHADOW.blur * 3;
 
 export const createStickerBitmap = (
-  image: CanvasImageSource,
-  width: number,
-  height: number,
+  atlas: HTMLImageElement,
+  tile: BagTile,
   scale: number
 ): StickerBitmap => {
+  const height = STICKER_BITMAP_HEIGHT;
+  const width = height * tile.aspect;
   const color = createCanvas(width * scale, height * scale);
   const colorContext = context2d(color);
+  const density = atlas.naturalWidth / ATLAS_WIDTH;
   colorContext.imageSmoothingQuality = "high";
-  colorContext.drawImage(image, 0, 0, color.width, color.height);
+  colorContext.drawImage(
+    atlas,
+    tile.x * density,
+    tile.y * density,
+    Math.round(width * density),
+    height * density,
+    0,
+    0,
+    color.width,
+    color.height
+  );
   // The silhouette is drawn far off the canvas and casts its shadow back
   // into place: canvas filters are not everywhere yet.
   const shadow = createCanvas(

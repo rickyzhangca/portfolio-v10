@@ -1,16 +1,16 @@
 import { subscribeLamp } from "@/components/lighting/desk-lamp";
 import { BAG_WIDTH, getVisibleBagStickers } from "@/lib/swag-bag";
 import {
+  choosePixelScale,
   isOnScreen,
   prefersReducedMotion,
   type SwagBagController,
   type SwagBagOptions,
   ZOOM_SETTLE_MS,
 } from "./swag-bag-controller-config";
-import { choosePixelScale } from "./swag-bag-controller-config";
 import { computeLight } from "./swag-bag-controller-light";
-import { prepareBag } from "./swag-bag-controller-prepare";
 import { createBagPointer } from "./swag-bag-controller-pointer";
+import { prepareBag } from "./swag-bag-controller-prepare";
 
 export type {
   SwagBagController,
@@ -29,11 +29,11 @@ export const startSwagBag = async ({
   onReady,
   print,
   root,
-  srcs,
+  tiles,
 }: SwagBagOptions): Promise<SwagBagController> => {
-  const { renderer, simulation } = await prepareBag(
+  const { renderer, sharpen, simulation } = await prepareBag(
     canvas,
-    srcs,
+    tiles,
     print,
     isOpen
   );
@@ -56,6 +56,7 @@ export const startSwagBag = async ({
 
   const pickPixelScale = (scale: number) => {
     pixelScale = choosePixelScale(pixelScale, scale);
+    sharpen(pixelScale, wake);
     return pixelScale;
   };
 

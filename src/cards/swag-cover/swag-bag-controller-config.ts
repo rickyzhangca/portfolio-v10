@@ -1,3 +1,4 @@
+import type { BagTile } from "./bag-preview";
 import type { BagPrint } from "./swag-bag-renderer";
 
 /** Daylight with no lamp: a window high to the upper left. */
@@ -41,7 +42,7 @@ export const ZOOM_SETTLE_MS = 160;
 
 export interface SwagBagOptions {
   canvas: HTMLCanvasElement;
-  isOpen: boolean;
+  isOpen: () => boolean;
   /** The GPU dropped the context: show the DOM bag instead. */
   onLost: () => void;
   onReady: () => void;
@@ -49,7 +50,7 @@ export interface SwagBagOptions {
   /** The element the bag covers; it is measured and listens for the pointer. */
   root: HTMLElement;
   /** Pictures the pile may show in the window: text-free stickers only. */
-  srcs: readonly string[];
+  tiles: readonly BagTile[];
 }
 
 export interface SwagBagController {
