@@ -26,7 +26,7 @@ import { Id1Wordmark } from "./id1-glyphs";
 
 // Loaded only when the desk lamp is switched on, outside the first view's JS.
 const LitId1 = lazy(() =>
-  import("@/components/lighting/lit-id1").then((module) => ({
+  import("@/components/lighting/lamp-desk").then((module) => ({
     default: module.LitId1,
   }))
 );

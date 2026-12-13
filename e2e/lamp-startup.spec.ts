@@ -1,6 +1,8 @@
 import { expect } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 
+const DESK_RENDERER = /\/assets\/(?:badge|car|id1|macbook)-renderer-.*\.js$/u;
+
 test.use({
   channel: "chromium",
   colorScheme: "dark",
@@ -14,6 +16,12 @@ test.skip(
 );
 
 test("a cold GPU lights the desk before the wave", async ({ page }) => {
+  const rendererRequests: string[] = [];
+  page.on("request", (request) => {
+    if (DESK_RENDERER.test(request.url())) {
+      rendererRequests.push(request.url());
+    }
+  });
   await page.addInitScript(() => {
     const { gpu } = navigator;
     const request = gpu.requestAdapter.bind(gpu);
@@ -47,6 +55,7 @@ test("a cold GPU lights the desk before the wave", async ({ page }) => {
     return mark instanceof PerformanceMark ? mark.detail : null;
   });
   expect(firstWave).toEqual({ mode: "nocturne", opacity: "1" });
+  expect(rendererRequests).toEqual([]);
 });
 
 test("a stalled device falls back before showing the desk", async ({

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { type CarGlow, createCarGlow } from "./car-glow";
-import type { CarMaps } from "./car-renderer";
+import { attachCar, type CarMaps } from "./car-renderer";
 import { wakeLamp } from "./desk-lamp";
 import { registerDeskCaster } from "./desk-proxies";
 import { runLitSurface } from "./lit-surface";
@@ -80,10 +80,7 @@ export const LitCar = ({
     );
 
     const stop = runLitSurface({
-      attach: async (signal) => {
-        const { attachCar } = await import("./car-renderer");
-        return attachCar(canvas, maps, signal);
-      },
+      attach: (signal) => attachCar(canvas, maps, signal),
       draw: (
         surface,
         { height, intensity, light, pixelScale, rig, shadows, width }

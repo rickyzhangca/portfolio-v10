@@ -18,7 +18,7 @@ const StickerLabel = lazy(loadStickerLabel);
 
 // Loaded only when WebGPU lighting is active, outside the first view's JS.
 const LitMacbook = lazy(() =>
-  import("@/components/lighting/lit-macbook").then((module) => ({
+  import("@/components/lighting/lamp-desk").then((module) => ({
     default: module.LitMacbook,
   }))
 );

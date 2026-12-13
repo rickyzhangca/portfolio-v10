@@ -5,7 +5,7 @@ import type { ActiveDocument } from "@/hooks/use-canvas-interactions";
 
 // The dimmed room and its shadow loop exist only under the lamp.
 export const DeskLampRoom = lazy(() =>
-  import("@/components/lighting/desk-lamp-room").then((module) => ({
+  import("@/components/lighting/lamp-desk").then((module) => ({
     default: module.DeskLampRoom,
   }))
 );

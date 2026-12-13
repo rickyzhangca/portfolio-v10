@@ -17,7 +17,7 @@ import { tw } from "@/lib/utils";
 
 // Loaded only when the desk lamp is switched on, outside the first view's JS.
 const LitBadge = lazy(() =>
-  import("@/components/lighting/lit-badge").then((module) => ({
+  import("@/components/lighting/lamp-desk").then((module) => ({
     default: module.LitBadge,
   }))
 );

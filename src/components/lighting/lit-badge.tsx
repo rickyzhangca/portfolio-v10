@@ -6,6 +6,7 @@ import {
   sampleBadgeWobble,
   WOBBLE_DURATION_S,
 } from "@/lib/badge-wobble";
+import { attachBadge } from "./badge-renderer";
 import { wakeLamp } from "./desk-lamp";
 import { registerDeskCaster } from "./desk-proxies";
 import { LAMP_LIFT } from "./lamp-shadows";
@@ -71,7 +72,6 @@ export const LitBadge = ({
 
     const stop = runLitSurface({
       attach: async (signal) => {
-        const { attachBadge } = await import("./badge-renderer");
         const surface = await attachBadge(
           canvas,
           photos,

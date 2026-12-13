@@ -13,7 +13,7 @@ import {
   STICKER_LIFT,
 } from "./lit-macbook-support";
 import { runLitSurface } from "./lit-surface";
-import type { LitImage } from "./macbook-renderer";
+import { createMacbookRenderer, type LitImage } from "./macbook-renderer";
 
 /**
  * Draws the MacBook and its stickers with WebGPU under a desk lamp. It sits
@@ -109,7 +109,6 @@ export const LitMacbook = ({
 
     const stop = runLitSurface({
       attach: async (signal) => {
-        const { createMacbookRenderer } = await import("./macbook-renderer");
         const created = await createMacbookRenderer(canvas, images, signal);
         created.lost.then((info) => {
           if (!signal.aborted) {

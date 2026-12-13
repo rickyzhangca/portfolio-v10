@@ -62,6 +62,7 @@ export const FallbackBag = ({
               alt=""
               className="absolute w-auto max-w-none -translate-1/2 drop-shadow-[0.5px_1px_1.5px_rgb(0_0_0/0.3)]"
               decoding="async"
+              fetchPriority="low"
               height={slot.height}
               key={src}
               src={src}

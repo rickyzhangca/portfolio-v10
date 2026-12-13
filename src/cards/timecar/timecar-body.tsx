@@ -6,7 +6,7 @@ import { tw } from "@/lib/utils";
 
 // Loaded only when WebGPU lighting is active, outside the first view's JS.
 const LitCar = lazy(() =>
-  import("@/components/lighting/lit-car").then((module) => ({
+  import("@/components/lighting/lamp-desk").then((module) => ({
     default: module.LitCar,
   }))
 );

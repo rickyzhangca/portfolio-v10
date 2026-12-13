@@ -8,6 +8,7 @@ import {
 } from "@/lib/id1";
 import { wakeLamp } from "./desk-lamp";
 import { isDeskShadowPlaneReady, registerDeskCaster } from "./desk-proxies";
+import { attachId1 } from "./id1-renderer";
 import {
   GLOW_RATE,
   isCopyControl,
@@ -78,10 +79,7 @@ export const LitId1 = ({ active, onReady, pressed }: LitId1Props) => {
     }));
 
     const stop = runLitSurface({
-      attach: async (signal) => {
-        const { attachId1 } = await import("./id1-renderer");
-        return attachId1(canvas, signal);
-      },
+      attach: (signal) => attachId1(canvas, signal),
       draw: (
         surface,
         { height, intensity, light, pixelScale, rig, shadows, width }
