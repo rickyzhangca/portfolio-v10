@@ -1,4 +1,5 @@
 import rbcLogo from "@/assets/logos/rbc.svg?no-inline";
+import rbcRelief from "@/assets/logos/rbc-relief.webp?no-inline";
 import amplify from "@/assets/rbc/amplify.webp";
 import rbcProduct from "@/assets/rbc/product.webp";
 import pyspark from "@/assets/rbc/pyspark.webp";
@@ -20,6 +21,7 @@ export const rbcStack: CanvasStackItem = {
       company: "RBC",
       title: "UX Engineer, AIOps",
       logo: rbcLogo,
+      logoRelief: rbcRelief,
     },
   },
   stack: [

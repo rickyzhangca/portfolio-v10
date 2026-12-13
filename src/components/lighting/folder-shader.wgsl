@@ -80,6 +80,7 @@ struct Folder {
 @group(0) @binding(9) var innerCards: texture_2d_array<f32>;
 @group(0) @binding(10) var blurSrc: texture_2d<f32>;
 @group(0) @binding(11) var frostLightmap: texture_2d<f32>;
+@group(0) @binding(12) var logoRelief: texture_2d<f32>;
 @group(0) @binding(13) var innerBlurMap: texture_2d<f32>;
 
 struct VertexOut {
@@ -159,6 +160,35 @@ fn logoAt(p: vec2f, lod: f32) -> vec4f {
   let uv = (p - folder.logoRect.xy) / max(folder.logoRect.zw, vec2f(0.0001));
   let inside = step(vec2f(0.0), uv) * step(uv, vec2f(1.0));
   return textureSampleLevel(logo, shapeSampler, uv, lod) * inside.x * inside.y;
+}
+
+// The logo's process baked as real relief (tools/blender/folder-logo-bake.py):
+// a 1 x 1 blank stands in where a folder has none.
+const RELIEF_HEIGHT_RANGE = 2.0;
+
+fn hasLogoRelief() -> bool {
+  return textureDimensions(logoRelief).x > 1u;
+}
+
+// x, y: the baked desk normal's xy; z: Cycles AO; w: height in local px
+// (positive up, the sheet at 0). Flat and unoccluded outside the logo box.
+fn logoReliefAt(p: vec2f) -> vec4f {
+  let uv = (p - folder.logoRect.xy) / max(folder.logoRect.zw, vec2f(0.0001));
+  if (any(uv < vec2f(0.0)) || any(uv > vec2f(1.0))) {
+    return vec4f(0.0, 0.0, 1.0, 0.0);
+  }
+  let r = textureSampleLevel(logoRelief, shapeSampler, uv, 0.0);
+  return vec4f(r.xy * 2.0 - 1.0, r.z, (r.w - 0.5) * 2.0 * RELIEF_HEIGHT_RANGE);
+}
+
+// How far into the mark p is, as `markDepth` reads it (0 the sheet, 1 the
+// mark's full relief): the baked surface where there is one, so walls,
+// shoulders, lips and foil grain all come from the process.
+fn markDepthAt(p: vec2f, lod: f32) -> f32 {
+  if (hasLogoRelief()) {
+    return logoReliefAt(p).w / folder.logoFinish.x;
+  }
+  return markDepth(logoAt(p, lod));
 }
 
 fn hash(p: vec2f) -> f32 {
@@ -331,7 +361,7 @@ fn markDepth(art: vec4f) -> f32 {
 
 fn staticHeight(p: vec2f, footprint: f32) -> f32 {
   let art = logoAt(p, 1.0);
-  let mark = folder.logoFinish.x * markDepth(art);
+  let mark = select(folder.logoFinish.x * markDepth(art), logoReliefAt(p).w, hasLogoRelief());
   let grain = 1.0 - art.a * folder.response.z * 0.5;
   return surfaceHeight(p, footprint) * grain + mark;
 }
@@ -920,15 +950,14 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
 
       var logoBevel = vec3f(0.0);
       var debossOcclusion = 0.0;
+      let relief = logoReliefAt(p);
       if (hasLogoBevel) {
         // Stamping into 0.45 mm polypropylene leaves a wall a fraction of a
         // CSS px wide: sample it at full resolution, never a blurred mip.
         let bevelOffset = clamp(footprint * 0.7, 0.3, 0.75);
         let markGrad = vec2f(
-          markDepth(logoAt(p + vec2f(bevelOffset, 0.0), 0.0))
-            - markDepth(logoAt(p - vec2f(bevelOffset, 0.0), 0.0)),
-          markDepth(logoAt(p + vec2f(0.0, bevelOffset), 0.0))
-            - markDepth(logoAt(p - vec2f(0.0, bevelOffset), 0.0)),
+          markDepthAt(p + vec2f(bevelOffset, 0.0), 0.0) - markDepthAt(p - vec2f(bevelOffset, 0.0), 0.0),
+          markDepthAt(p + vec2f(0.0, bevelOffset), 0.0) - markDepthAt(p - vec2f(0.0, bevelOffset), 0.0),
         );
         let bevelMag = length(markGrad);
         let bevelBand = smoothstep(0.08, 0.55, bevelMag);
@@ -942,17 +971,22 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
           logoBevel = mix(markTint, vec3f(1.0), 0.42) * glint * bevelStrength
             * mix(0.65 * lampFalloff, 0.55, nocturne);
           rgb *= 1.0 - max(-wallFacing, 0.0) * bevelBand * horiz * reliefScale * 0.14 * rShadow.x;
+          // Where a raised mark meets the sheet, Cycles' occlusion of its foot.
+          rgb *= mix(1.0, relief.z, 0.5);
         } else {
-          let here = markDepth(mark);
-          let around = markDepth(logoAt(p, RECESS_OCCLUSION_LOD));
+          let here = markDepthAt(p, 0.0);
+          let around = markDepthAt(p, RECESS_OCCLUSION_LOD);
           let toward = lDir * RECESS_SHADOW_REACH * clamp(length(lActive.xy) / max(lActive.z, 0.25), 0.0, 1.0);
-          let wallNear = markDepth(logoAt(p + toward * 0.42, 0.0));
-          let wallFar = markDepth(logoAt(p + toward, 0.0));
+          let wallNear = markDepthAt(p + toward * 0.42, 0.0);
+          let wallFar = markDepthAt(p + toward, 0.0);
           let debossDepth = clamp(abs(folder.logoFinish.x) / 0.8, 0.45, 1.2);
+          // With the bake, Cycles' occlusion of the real walls replaces the
+          // blurred-artwork estimate (`around` then equals `here`).
           debossOcclusion = clamp(
             (max(here - around, 0.0) * 0.22
               + (max(here - wallNear, 0.0) * 0.24 + max(here - wallFar, 0.0) * 0.18) * rShadow.x)
-              * debossDepth,
+              * debossDepth
+              + (1.0 - relief.z) * 0.9,
             0.0,
             0.55,
           );
@@ -1207,11 +1241,10 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   if (hasLogoBevel) {
     let bevelOffset = clamp(footprint * 0.85, 0.75, 2.5);
     let markGrad = vec2f(
-      markDepth(logoAt(p + vec2f(bevelOffset, 0.0), 1.0))
-        - markDepth(logoAt(p - vec2f(bevelOffset, 0.0), 1.0)),
-      markDepth(logoAt(p + vec2f(0.0, bevelOffset), 1.0))
-        - markDepth(logoAt(p - vec2f(0.0, bevelOffset), 1.0)),
+      markDepthAt(p + vec2f(bevelOffset, 0.0), 1.0) - markDepthAt(p - vec2f(bevelOffset, 0.0), 1.0),
+      markDepthAt(p + vec2f(0.0, bevelOffset), 1.0) - markDepthAt(p - vec2f(0.0, bevelOffset), 1.0),
     );
+    let relief = logoReliefAt(p);
     let bevelMag = length(markGrad);
     let bevelBand = smoothstep(0.08, 0.55, bevelMag);
     let bevelDir = markGrad / max(bevelMag, 1e-4);
@@ -1224,18 +1257,19 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       logoBevelLight = mix(markTint, vec3f(1.0), 0.35) * glint * bevelStrength;
       logoBevelHdr = rigSrgbToLinear(mix(markTint, vec3f(1.0), 0.35)) * glint * bevelStrength * 0.95;
       let trailShade = max(-wallFacing, 0.0) * bevelBand * horiz * reliefScale * 0.14 * mix(lampFalloff, 0.85, nocturne) * rShadow.x;
-      tone *= 1.0 - trailShade;
+      tone *= (1.0 - trailShade) * mix(1.0, relief.z, 0.5);
     } else {
-      let here = markDepth(mark);
-      let around = markDepth(logoAt(p, RECESS_OCCLUSION_LOD));
+      let here = markDepthAt(p, 0.0);
+      let around = markDepthAt(p, RECESS_OCCLUSION_LOD);
       let toward = lDir * RECESS_SHADOW_REACH * clamp(lHorizLen / max(lRef.z, 0.25), 0.0, 1.0);
-      let wallNear = markDepth(logoAt(p + toward * 0.42, 0.5));
-      let wallFar = markDepth(logoAt(p + toward, 1.0));
+      let wallNear = markDepthAt(p + toward * 0.42, 0.5);
+      let wallFar = markDepthAt(p + toward, 1.0);
       let debossDepth = clamp(abs(folder.logoFinish.x) / 0.8, 0.45, 1.2);
       let occlusion = clamp(
         (max(here - around, 0.0) * 0.18
           + (max(here - wallNear, 0.0) * 0.22 + max(here - wallFar, 0.0) * 0.16) * mix(lampFalloff, 0.95, nocturne) * rShadow.x)
-          * debossDepth,
+          * debossDepth
+          + (1.0 - relief.z) * 0.9,
         0.0,
         0.52,
       );

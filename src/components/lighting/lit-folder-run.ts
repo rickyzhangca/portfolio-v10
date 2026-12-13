@@ -32,6 +32,7 @@ export interface FolderRunInput {
   hasOptics: boolean;
   logoFinish: FolderLogoInput["finish"] | undefined;
   logoRect: FolderLogoInput["rect"] | undefined;
+  logoRelief: string | undefined;
   logoSrc: string | undefined;
   material: FolderMaterial;
   onReadyChangeRef: MutableRefObject<((ready: boolean) => void) | undefined>;
@@ -53,6 +54,7 @@ export const startLitFolder = ({
   hasOptics,
   logoFinish,
   logoRect,
+  logoRelief,
   logoSrc,
   material,
   onReadyChangeRef,
@@ -96,7 +98,12 @@ export const startLitFolder = ({
         glows: glows ?? [],
         logo:
           logoSrc && logoFinish && logoRect
-            ? { finish: logoFinish, rect: logoRect, src: logoSrc }
+            ? {
+                finish: logoFinish,
+                rect: logoRect,
+                relief: logoRelief,
+                src: logoSrc,
+              }
             : null,
         material,
         optics: opticsRef.current ?? null,

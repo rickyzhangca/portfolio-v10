@@ -13,6 +13,7 @@ export const createFolderTargets = ({
   isTransmissive,
   logoTexture,
   outline,
+  reliefTexture,
   seam,
   shared,
   size,
@@ -22,6 +23,7 @@ export const createFolderTargets = ({
   isTransmissive: boolean;
   logoTexture: GPUTexture;
   outline: GPUTexture;
+  reliefTexture: GPUTexture;
   seam: GPUTexture;
   shared: Awaited<ReturnType<typeof getSharedResources>>;
   size: { height: number; width: number };
@@ -90,6 +92,7 @@ export const createFolderTargets = ({
       { binding: 2, resource: sampler },
       { binding: 3, resource: logoTexture.createView() },
       { binding: 4, resource: seam.createView() },
+      { binding: 12, resource: reliefTexture.createView() },
     ],
     layout: bakePipeline.getBindGroupLayout(0),
   });
@@ -152,6 +155,7 @@ export const createFolderTargets = ({
         resource: frostPrt.createView({ dimension: "2d-array" }),
       },
       { binding: 11, resource: frostLightmap.createView() },
+      { binding: 12, resource: reliefTexture.createView() },
       { binding: 13, resource: innerBlurView },
     ],
     layout: pipeline.getBindGroupLayout(0),

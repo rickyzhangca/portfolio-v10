@@ -36,7 +36,9 @@ struct Globals {
 @group(0) @binding(2) var maps: texture_2d_array<f32>;
 // Cycles PRT irradiance basis (sqrt-encoded linear irradiance / MAX_IRRADIANCE):
 // layer 0: ring 0..3 (0°, 60°, 120°, 180° at 32° elevation);
-// layer 1: ring 4..5 (240°, 300°), zenith (90°), ambient sky AO.
+// layer 1: ring 4..5 (240°, 300°), zenith (90°), ambient sky AO;
+// layer 2: low ring 0..3 (the same azimuths at 10°);
+// layer 3: low ring 4..5, the surface's height (linear, not sqrt), unused.
 @group(0) @binding(3) var prt: texture_2d_array<f32>;
 @group(0) @binding(4) var prtSampler: sampler;
 
@@ -61,8 +63,12 @@ const LAMP_COLOR = vec3f(1.0, 0.96, 0.89);
 // Cool room ambient tint: where warm direct light is occluded by Cycles
 // self-shadows, only the cooler ambient fill remains.
 const ROOM_TINT = vec3f(0.84, 0.90, 1.0);
-// Matches tools/render-car-prt.py: 32° ring elevation and linear ceiling.
+// Matches tools/render-car-prt.py: 32° and 10° ring elevations, linear
+// ceiling, the height tile's full scale and the bake's mean visible height.
 const PRT_RING_EL = 0.55850536;
+const PRT_LOW_RING_EL = 0.17453293;
+const PRT_HEIGHT_RANGE = 80.0;
+const PRT_HEIGHT_MEAN = 46.41;
 const PRT_MAX_IRRADIANCE = 1.35;
 const PRT_CLAY_ALBEDO = 0.8;
 // As the MacBook's: blocked lamp light leaves the room's cooler light.
@@ -121,21 +127,31 @@ fn shadowAt(p: vec2f, lift: f32, strength: f32, domBlur: f32) -> f32 {
   return blurredAlpha(p + offset, radius) * opacity;
 }
 
-fn prtRing(index: u32, prt0: vec4f, prt1: vec4f) -> f32 {
+// The decoded basis: `a` ring 0..3, `b` ring 4..5 + zenith + sky, `c` low
+// ring 0..3, `d` low ring 4..5 (+ height in `z`, still raw).
+struct Prt {
+  a: vec4f,
+  b: vec4f,
+  c: vec4f,
+  d: vec4f,
+}
+
+fn prtRing(index: u32, ring: vec4f, rest: vec4f) -> f32 {
   switch index {
-    case 0u: { return prt0.x; }
-    case 1u: { return prt0.y; }
-    case 2u: { return prt0.z; }
-    case 3u: { return prt0.w; }
-    case 4u: { return prt1.x; }
-    default: { return prt1.y; }
+    case 0u: { return ring.x; }
+    case 1u: { return ring.y; }
+    case 2u: { return ring.z; }
+    case 3u: { return ring.w; }
+    case 4u: { return rest.x; }
+    default: { return rest.y; }
   }
 }
 
 // Evaluates the Cycles upper-hemisphere irradiance transfer for any unit light
-// direction in desk space (x right, y down, z up), linearly interpolating the
-// spherical wedge between the two nearest 60° ring lights and zenith.
-fn prtAt(l: vec3f, prt0: vec4f, prt1: vec4f) -> f32 {
+// direction in desk space (x right, y down, z up): the two nearest 60° lights
+// on the 10° and the 32° rings, then between the rings and up to zenith.
+// Below 10° it keeps the low ring: no light reaches lower than the strip.
+fn prtAt(l: vec3f, prt: Prt) -> f32 {
   var phi = atan2(l.y, l.x);
   if (phi < 0.0) {
     phi += TAU;
@@ -143,15 +159,22 @@ fn prtAt(l: vec3f, prt0: vec4f, prt1: vec4f) -> f32 {
   let sector = phi * (6.0 / TAU);
   let i0 = u32(floor(sector)) % 6u;
   let i1 = (i0 + 1u) % 6u;
-  let ring = mix(prtRing(i0, prt0, prt1), prtRing(i1, prt0, prt1), fract(sector));
+  let f = fract(sector);
+  let mid = mix(prtRing(i0, prt.a, prt.b), prtRing(i1, prt.a, prt.b), f);
+  let low = mix(prtRing(i0, prt.c, prt.d), prtRing(i1, prt.c, prt.d), f);
   let el = asin(clamp(l.z, 0.0, 1.0));
+  let ringMix = clamp((el - PRT_LOW_RING_EL) / (PRT_RING_EL - PRT_LOW_RING_EL), 0.0, 1.0);
   let zMix = clamp((el - PRT_RING_EL) / (PI * 0.5 - PRT_RING_EL), 0.0, 1.0);
-  return mix(ring, prt1.z, zMix);
+  return mix(mix(low, mid, ringMix), prt.b.z, zMix);
 }
 
 // 4-tap ±0.65-texel bilinear tent filter over the 496x235 Cycles PRT maps:
 // melts 8x8 AVIF DCT macroblock boundaries on smooth stainless hood and roof
 // panels into continuous irradiance while staying inside the texture L1 cache.
+fn decodePrt(raw: vec4f) -> vec4f {
+  return raw * raw * PRT_MAX_IRRADIANCE;
+}
+
 fn samplePrtSmooth(prtUv: vec2f, layer: i32) -> vec4f {
   let invSize = vec2f(1.0) / max(vec2f(textureDimensions(prt)), vec2f(1.0));
   let d = invSize * 1.65;
@@ -248,13 +271,13 @@ fn glowAt(
   metal: f32,
   roughness: f32,
   glass: f32,
-  prt0: vec4f,
-  prt1: vec4f
+  prt: Prt,
+  height: f32
 ) -> vec3f {
   if (glow.w <= 0.0) {
     return vec3f(0.0);
   }
-  let toLight = glow.xyz - vec3f(p, g.surfaceHeight);
+  let toLight = glow.xyz - vec3f(p, height);
   let dist = length(toLight);
   let l = toLight / max(dist, 0.0001);
   let falloff = glow.w / (1.0 + pow(dist / 90.0, 2.0));
@@ -266,8 +289,8 @@ fn glowAt(
   let d = ggxBrushed(n, t, b, h, alpha, steel);
   let f0 = mix(vec3f(0.04), clamp(base * 1.25, vec3f(0.0), vec3f(1.0)), metal);
   let fresnel = f0 + (vec3f(1.0) - f0) * pow(1.0 - lh, 5.0);
-  let prtGlow = prtAt(l, prt0, prt1);
-  let vis = selfVisibility(prtGlow, prt1.w, nl);
+  let prtGlow = prtAt(l, prt);
+  let vis = selfVisibility(prtGlow, prt.b.w, nl);
   let glint = min(d / (4.0 * max(lh * lh, 0.1)) * nl, 24.0) * vis;
   let specular = fresnel * glint * mix(0.3, 0.4, glass);
   let sheen = brushedSheen(n, t, b, h) * nl * steel * 0.3 * vis;
@@ -285,8 +308,7 @@ fn carPrtStripTap(
   t: f32,
   weight: f32,
   screenScale: f32,
-  prt0: vec4f,
-  prt1: vec4f,
+  prt: Prt,
 ) -> vec3f {
   let lVec = tapPos - pos;
   let lDist = length(lVec);
@@ -298,8 +320,8 @@ fn carPrtStripTap(
   if (nl <= 0.0 && nlElev <= 0.0) {
     return vec3f(0.0);
   }
-  let prtIrr = prtAt(lDir, prt0, prt1);
-  let prtElev = prtAt(elevDir, prt0, prt1);
+  let prtIrr = prtAt(lDir, prt);
+  let prtElev = prtAt(elevDir, prt);
   let prtNorm = clamp(prtIrr / PRT_CLAY_ALBEDO, 0.0, 1.35);
   let prtElevNorm = clamp(prtElev / PRT_CLAY_ALBEDO, 0.0, 1.35);
   let distScreen = lDist * screenScale;
@@ -341,14 +363,22 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let cover = inside(uv);
   let photo = textureSample(maps, linearSampler, uv, 0) * cover;
   let photoCoarse = textureSampleLevel(maps, linearSampler, uv, 0, 2.8) * cover;
+  let photoPanel = textureSampleLevel(maps, linearSampler, uv, 0, 4.2) * cover;
   let normalTexel = textureSample(maps, linearSampler, uv, 1) * cover;
   let normalCoarse = textureSampleLevel(maps, linearSampler, uv, 1, 3.2) * cover;
   let surfaceTexel = textureSample(maps, linearSampler, uv, 2) * cover;
   let prtUv = clamp((p - g.photoRect.xy) / g.photoRect.zw, vec2f(0.0), vec2f(1.0));
-  let prt0Raw = samplePrtSmooth(prtUv, 0);
-  let prt1Raw = samplePrtSmooth(prtUv, 1);
-  let prt0 = prt0Raw * prt0Raw * PRT_MAX_IRRADIANCE;
-  let prt1 = prt1Raw * prt1Raw * PRT_MAX_IRRADIANCE;
+  let prt3Raw = samplePrtSmooth(prtUv, 3);
+  let prt = Prt(
+    decodePrt(samplePrtSmooth(prtUv, 0)),
+    decodePrt(samplePrtSmooth(prtUv, 1)),
+    decodePrt(samplePrtSmooth(prtUv, 2)),
+    decodePrt(prt3Raw),
+  );
+  // The bake's real heights, scaled so their mean stays `surfaceHeight`
+  // (which the shadow proxies and the tuning above assume): the roof now
+  // sits above the hood and the wheels near the desk.
+  let height = prt3Raw.z * PRT_HEIGHT_RANGE * (g.surfaceHeight / PRT_HEIGHT_MEAN);
 
   let a = photo.a;
   let unpremultiply = 1.0 / max(a, 0.0001);
@@ -365,49 +395,55 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   );
   // Bilateral de-faceting on flat brushed-steel hood & roof panels: melts
   // low-poly GLTF quad faceting while keeping panel seams, wipers & louvers sharp.
+  // The model's steel texture is mottled (~3% blotches a few texels wide);
+  // the albedo window is wide enough to take them in whole, while seams,
+  // wipers and badges differ from their panel by far more and stay sharp.
   let normalDelta = length(nFine - nSmooth);
   let baseDelta = length(baseFine - baseCoarse);
   let panelSmooth = steel
     * (1.0 - smoothstep(0.05, 0.18, normalDelta))
-    * (1.0 - smoothstep(0.035, 0.10, baseDelta))
     * smoothstep(0.65, 0.95, normalCoarse.a);
-  let base = mix(baseFine, baseCoarse, panelSmooth * 0.82);
-  let n = normalize(mix(nFine, nSmooth, panelSmooth * 0.94));
+  let albedoSmooth = panelSmooth * (1.0 - smoothstep(0.09, 0.2, baseDelta));
+  // Its blotches outlast the 2.8 level, so open panel (where that level and a
+  // coarser one agree, away from seams and the silhouette) takes the coarser.
+  let basePanel = photoPanel.rgb / max(photoPanel.a, 0.0001);
+  let panelOpen = (1.0 - smoothstep(0.025, 0.06, length(baseCoarse - basePanel)))
+    * smoothstep(0.9, 0.99, photoPanel.a);
+  let base = mix(baseFine, mix(baseCoarse, basePanel, panelOpen), albedoSmooth * 0.96);
+  let n = normalize(mix(nFine, nSmooth, panelSmooth * (1.0 - smoothstep(0.035, 0.10, baseDelta)) * 0.94));
   let t = brushTangent(n);
   let b = cross(n, t);
   if (rigIsNormalsPass(g.rig)) {
     return vec4f(rigNormalColor(n) * a, a);
   }
   if (rigIsClayPass(g.rig)) {
-    return vec4f(rigClayColor(g.rig, n, vec3f(p, 0.0), g.light.xyz) * a, a);
+    return vec4f(rigClayColor(g.rig, n, vec3f(p, height), g.light.xyz) * a, a);
   }
 
   let lamp = g.light.xyz;
   let nocturne = clamp(g.rig.stripA.w, 0.0, 1.0);
   let nocturneGlow = max(g.rig.stripB.w, 0.0);
-  let ao = prt1.w;
+  let ao = prt.b.w;
   let aoNorm = clamp(ao / PRT_CLAY_ALBEDO, 0.0, 1.15);
-  let rShadow = evalReceiverShadowNocturne(p, g.surfaceHeight, lamp, g.casters, nocturne);
-  // The car is a top-down bake: its albedo and Cycles AO are real, but it
-  // carries no height field, so the height pass shows the plane it rests at.
+  let rShadow = evalReceiverShadowNocturne(p, height, lamp, g.casters, nocturne);
   if (rigIsDebugPass(g.rig)) {
-    let debug = rigDebugColor(g.rig, base, min(aoNorm, 1.0) * (1.0 - rShadow.y), g.surfaceHeight);
+    let debug = rigDebugColor(g.rig, base, min(aoNorm, 1.0) * (1.0 - rShadow.y), height);
     return vec4f(debug * a, a);
   }
-  let glow = glowAt(g.glowA, g.glowAColor.rgb, p, n, t, b, base, metal, roughness, glass, prt0, prt1)
-    + glowAt(g.glowB, g.glowBColor.rgb, p, n, t, b, base, metal, roughness, glass, prt0, prt1);
+  let glow = glowAt(g.glowA, g.glowAColor.rgb, p, n, t, b, base, metal, roughness, glass, prt, height)
+    + glowAt(g.glowB, g.glowBColor.rgb, p, n, t, b, base, metal, roughness, glass, prt, height);
 
   // Desk Lamp path (preserved for nocturne == 0).
   var lampLit = base;
   if (nocturne < 0.999 && a > 0.0001) {
-    let toLight = lamp - vec3f(p, g.surfaceHeight);
+    let toLight = lamp - vec3f(p, height);
     let dist = length(toLight);
     let l = toLight / max(dist, 0.0001);
     let falloff = 1.0 / (1.0 + pow(dist / max(lamp.z * 1.9, 1.0), 2.0));
     let h = normalize(l + VIEW);
     let nl = max(dot(n, l), 0.0);
     let lh = max(dot(l, h), 0.0);
-    let prtLamp = prtAt(l, prt0, prt1);
+    let prtLamp = prtAt(l, prt);
     let specVis = selfVisibility(prtLamp, ao, nl) * rShadow.x;
     let alpha = roughness * roughness;
     let d = ggxBrushed(n, t, b, h, alpha, steel);
@@ -418,8 +454,14 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let specular = fresnel * glint * falloff * mix(0.45, 0.58, glass);
     let sheen = brushedSheen(n, t, b, h) * nl * falloff * steel * 0.34 * specVis;
     let roomFill = (0.32 + 0.22 * aoNorm) * (1.0 - rShadow.y * 0.70);
-    let prtContrast = pow(clamp(prtLamp / PRT_CLAY_ALBEDO, 0.0, 1.4), 1.15);
-    let lampDiffuse = prtContrast * falloff * 1.25 * rShadow.x;
+    // Shaded against what the bare desk gets from the same direction, as the
+    // paper surfaces are: the room overlay already dims everything away from
+    // the lamp, and applying the falloff in full here as well (with raw
+    // irradiance, which falls with elevation) left the car near black
+    // whenever the pointer was elsewhere. Distance still softens it.
+    let deskIrradiance = PRT_CLAY_ALBEDO * max(l.z, 0.25);
+    let prtContrast = pow(clamp(prtLamp / deskIrradiance, 0.0, 1.4), 1.15);
+    let lampDiffuse = prtContrast * mix(0.45, 1.0, falloff) * 1.05 * rShadow.x;
     let diffuseLight = (ROOM_TINT * roomFill + LAMP_COLOR * lampDiffuse) * mix(1.0, 0.94, metal);
     let litRaw = base * diffuseLight + LAMP_COLOR * (specular + sheen) + glow;
     let excess = max(litRaw - vec3f(0.85), vec3f(0.0));
@@ -433,7 +475,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   var nocturneLit = lampLit;
   if (nocturne > 0.001 && a > 0.0001) {
     let baseLin = rigSrgbToLinear(base);
-    let pos = vec3f(p, g.surfaceHeight);
+    let pos = vec3f(p, height);
     let screenScale = max(g.rig.softbox.w, 0.01);
     let sA = g.rig.stripA.xyz;
     let sB = g.rig.stripB.xyz;
@@ -441,9 +483,9 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let tap1 = mix(sA, sB, 0.5);
     let tap2 = mix(sA, sB, 0.88729833);
     let prtStripDiffuse = (
-      carPrtStripTap(pos, n, tap0, 0.11270167, 0.27777778, screenScale, prt0, prt1) +
-      carPrtStripTap(pos, n, tap1, 0.5, 0.44444444, screenScale, prt0, prt1) +
-      carPrtStripTap(pos, n, tap2, 0.88729833, 0.27777778, screenScale, prt0, prt1)
+      carPrtStripTap(pos, n, tap0, 0.11270167, 0.27777778, screenScale, prt) +
+      carPrtStripTap(pos, n, tap1, 0.5, 0.44444444, screenScale, prt) +
+      carPrtStripTap(pos, n, tap2, 0.88729833, 0.27777778, screenScale, prt)
     ) * rShadow.x;
 
     // Overhead dark-studio softbox fill modulated by Cycles AO keeps brushed
@@ -477,7 +519,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
 
     var stripSpec = vec3f(0.0);
     if (nlSpec > 0.0 && rShadow.x > 0.001) {
-      let prtSpec = prtAt(lSpec, prt0, prt1);
+      let prtSpec = prtAt(lSpec, prt);
       let specVisStrip = selfVisibility(prtSpec, ao, nlSpec) * rShadow.x;
       if (specVisStrip > 0.001) {
         let hSpec = normalize(lSpec + VIEW);

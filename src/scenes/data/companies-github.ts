@@ -1,6 +1,7 @@
 import releases from "@/assets/github/releases.webp";
 import storybook from "@/assets/github/storybook.webp";
 import githubLogo from "@/assets/logos/github.svg?no-inline";
+import githubRelief from "@/assets/logos/github-relief.webp?no-inline";
 import type { CanvasStackItem } from "@/types/canvas";
 import { BOARDS, START_X, START_Y } from "./companies-layout";
 
@@ -18,6 +19,7 @@ export const githubStack: CanvasStackItem = {
       company: "GitHub",
       title: "Senior Design Engineer",
       logo: githubLogo,
+      logoRelief: githubRelief,
     },
   },
   stack: [

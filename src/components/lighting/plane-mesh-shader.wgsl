@@ -391,6 +391,18 @@ fn evalPlanePrt(uv: vec2f, layer: i32, lLocal: vec3f) -> vec2f {
   return vec2f(direct, p1.w);
 }
 
+// The brightest direct transfer within ~2.5 texels of uv: a max filter that
+// erases features a texel or two wide.
+fn planePrtOpen(uv: vec2f, layer: i32, lLocal: vec3f, center: f32) -> f32 {
+  let texel = 2.5 / vec2f(textureDimensions(prtTex).xy);
+  var open = center;
+  open = max(open, evalPlanePrt(uv + vec2f(texel.x, 0.0), layer, lLocal).x);
+  open = max(open, evalPlanePrt(uv - vec2f(texel.x, 0.0), layer, lLocal).x);
+  open = max(open, evalPlanePrt(uv + vec2f(0.0, texel.y), layer, lLocal).x);
+  open = max(open, evalPlanePrt(uv - vec2f(0.0, texel.y), layer, lLocal).x);
+  return open;
+}
+
 fn perturbedPaperNormal(
   uv: vec2f,
   worldPos: vec3f,
@@ -494,6 +506,7 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
   );
 
   let panelAo = mix(1.0, in.panelInfo.y, foldWeight);
+  // AO is omnidirectional: spreading it further outlined every flap edge.
   let cyclesAo = mix(1.0, mix(0.88, 1.0, bakedAo), foldWeight);
   let ao = clamp(panelAo * cyclesAo, 0.84, 1.0);
 
@@ -507,8 +520,19 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
   let falloff = lampFalloff(in.worldPos);
   let prt = evalPlanePrt(in.uv, layer, lLocal);
   let prtNorm = clamp(prt.x / PRT_CLAY_ALBEDO, 0.0, 1.22);
-  let prtSky = clamp(prt.y / PRT_CLAY_ALBEDO, 0.78, 1.05);
+  let prtSky = clamp(prt.y / PRT_CLAY_ALBEDO, 0.72, 1.05);
   let translucency = (1.0 - clamp(opticalDensity, 0.3, 1.0)) * 0.14;
+  // How much of the lamp the folded layers above keep from this texel: the
+  // baked irradiance against what the bare face would get. Where another
+  // layer blocks the lamp the bake is the only thing that knows, so it takes
+  // over there; elsewhere the analytic wrap keeps the paper's soft response.
+  // Judged from the brightest of nearby taps, so the bake's thin dark lines
+  // along flap edges and UV seams (which outlined the nose like a drawn
+  // triangle) do not count; a pocket a layer really shades stays dark.
+  let faceNdl = max(dot(faceNormal, l), 0.0);
+  let prtOpen = clamp(planePrtOpen(in.uv, layer, lLocal, prt.x) / PRT_CLAY_ALBEDO, 0.0, 1.22);
+  let prtOcclusion = clamp(1.0 - prtOpen / max(faceNdl, 0.12), 0.0, 1.0) * foldWeight;
+  let prtWeight = mix(0.25, 0.7, smoothstep(0.15, 0.6, prtOcclusion));
 
   // Day Desk Lamp shading: crisp bright natural white bond/graph paper (zero
   // yellow cast!), soft Oren-Nayar diffuse wrap, and restrained tonal range.
@@ -518,10 +542,16 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     let ndl = max(dot(n, l), 0.0);
     let wrap = max((dot(n, l) + 0.56) / 1.56, 0.0);
     let analytic = mix(ndl, wrap, 0.48 + translucency);
-    let litResponse = mix(analytic, mix(analytic, prtNorm, 0.25), foldWeight);
+    let litResponse = mix(analytic, mix(analytic, prtNorm, prtWeight), foldWeight);
     let delta = (litResponse - flatLight.z) * rShadow.x;
-    let tone = clamp(0.985 + delta * (0.17 + 0.12 * falloff), 0.92, 1.012);
-    let skyBounce = mix(1.0, 0.965 + 0.045 * prtSky, foldWeight);
+    // A layer's shadow on the one below may go deeper than open shading.
+    let toneFloor = mix(0.92, 0.86, smoothstep(0.2, 0.7, prtOcclusion));
+    // Thin bond paper lit from behind: a face turned from the lamp glows a
+    // little with the light through it, more through one layer than a stack.
+    let transmitted = max(-dot(faceNormal, l), 0.0) * (1.0 - clamp(opticalDensity, 0.3, 1.0))
+      * 0.08 * falloff * rShadow.x * foldWeight;
+    let tone = clamp(0.985 + delta * (0.17 + 0.12 * falloff) + transmitted, toneFloor, 1.012);
+    let skyBounce = mix(1.0, 0.95 + 0.06 * prtSky, foldWeight);
     let shaded = tone * ao * skyBounce * (1.0 - rShadow.y);
     let halfway = normalize(l + v);
     let nh = max(dot(n, halfway), 0.0);
@@ -544,7 +574,7 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     let stripDir2D = rigStripDir2D(in.worldPos.xy, u.rig);
     let stripDirLocal = normalize(toLocal(normalize(vec3f(stripDir2D, 0.28))));
     let prtStrip = evalPlanePrt(in.uv, layer, stripDirLocal);
-    let prtVis = mix(1.0, clamp(prtStrip.x / (PRT_CLAY_ALBEDO * 0.65), 0.36, 1.15), foldWeight);
+    let prtVis = mix(1.0, clamp(prtStrip.x / (PRT_CLAY_ALBEDO * 0.65), 0.24, 1.15), foldWeight);
 
     let studio = evalNocturneIrradiance(
       in.worldPos.xy,
@@ -561,7 +591,7 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     let fresnelEdge = pow(1.0 - ndv, 3.0) * 0.13 * glowGain * rShadow.x * prtVis;
 
     let hdr = albedoLin * ao * (
-      studio.ambient * (0.64 * mix(1.0, prtSky, foldWeight * 0.45)) * (1.0 - rShadow.y)
+      studio.ambient * (0.64 * mix(1.0, prtSky, foldWeight * 0.7)) * (1.0 - rShadow.y)
       + studio.directDiffuse * (1.06 * glowGain)
     )
       + studio.specular * 0.42

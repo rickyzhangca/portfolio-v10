@@ -48,16 +48,16 @@ export const attachFolder = async ({
 }: AttachFolderOptions): Promise<FolderSurface> => {
   const isTransmissive = optics !== null;
 
-  const { glowTexture, innerCardsTexture, logoTexture, outline, seam, shared } =
-    await loadFolderTextures({
-      cardPreviews,
-      glows,
-      isTransmissive,
-      logo,
-      material,
-      signal,
-      size,
-    });
+  const textures = await loadFolderTextures({
+    cardPreviews,
+    glows,
+    isTransmissive,
+    logo,
+    material,
+    signal,
+    size,
+  });
+  const { shared } = textures;
 
   const {
     gpu,
@@ -86,13 +86,8 @@ export const attachFolder = async ({
     innerTempTex,
     innerTempView,
   } = createFolderTargets({
-    glowTexture,
-    innerCardsTexture,
     isTransmissive,
-    logoTexture,
-    outline,
-    seam,
-    shared,
+    ...textures,
     size,
   });
 
@@ -121,10 +116,11 @@ export const attachFolder = async ({
       context.unconfigure();
       buffer.destroy();
       bakedTexture.destroy();
-      logoTexture.destroy();
-      seam.destroy();
-      glowTexture.destroy();
-      innerCardsTexture.destroy();
+      textures.logoTexture.destroy();
+      textures.reliefTexture.destroy();
+      textures.seam.destroy();
+      textures.glowTexture.destroy();
+      textures.innerCardsTexture.destroy();
       innerRawTex.destroy();
       innerTempTex?.destroy();
       innerBlurTex.destroy();

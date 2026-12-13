@@ -10,6 +10,8 @@ import type { LocalStudioRig } from "./lighting-rig";
 export interface FolderLogoInput {
   finish: CoverLogoFinish;
   rect: { height: number; width: number; x: number; y: number };
+  /** The finish baked as relief: tools/blender/folder-logo-bake.py. */
+  relief?: string;
   src: string;
 }
 

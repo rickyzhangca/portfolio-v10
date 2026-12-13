@@ -2,6 +2,7 @@ import type { BoardGlow, FolderMaterial } from "@/cards/registry";
 import { MAX_LIVE_CARDS } from "./folder-renderer-constants";
 import { rasterizeInnerCardLayers } from "./folder-renderer-inner";
 import { rasterizeGlows, rasterizeSeam } from "./folder-renderer-raster";
+import { loadReliefTexture } from "./folder-renderer-relief";
 import { getFolderOutline, getSharedResources } from "./folder-renderer-shared";
 import {
   createBlankTexture,
@@ -55,8 +56,8 @@ export const loadFolderTextures = async ({
     signal.throwIfAborted();
   }
 
-  const [logoTexture, seam, glowTexture, innerCardsTexture] = await Promise.all(
-    [
+  const [logoTexture, seam, glowTexture, innerCardsTexture, reliefTexture] =
+    await Promise.all([
       logoBitmap
         ? createMipmappedTexture(shared.gpu.device, logoBitmap)
         : Promise.resolve(createBlankTexture(shared.gpu.device)),
@@ -71,16 +72,27 @@ export const loadFolderTextures = async ({
         : Promise.resolve(
             createBlankTextureArray(shared.gpu.device, MAX_LIVE_CARDS)
           ),
-    ]
-  );
+      logo?.relief
+        ? loadReliefTexture(shared.gpu.device, logo.relief)
+        : Promise.resolve(createBlankTexture(shared.gpu.device)),
+    ]);
 
   if (signal.aborted) {
     logoTexture.destroy();
     seam.destroy();
     glowTexture.destroy();
     innerCardsTexture.destroy();
+    reliefTexture.destroy();
     signal.throwIfAborted();
   }
 
-  return { glowTexture, innerCardsTexture, logoTexture, outline, seam, shared };
+  return {
+    glowTexture,
+    innerCardsTexture,
+    logoTexture,
+    outline,
+    reliefTexture,
+    seam,
+    shared,
+  };
 };

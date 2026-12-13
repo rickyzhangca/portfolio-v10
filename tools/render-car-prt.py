@@ -4,12 +4,16 @@ the DeLorean under the desk lamp, using Cycles on the real model:
 
   blender --background --factory-startup --python tools/render-car-prt.py -- <out dir> --model <scene.gltf> [--preview]
 
-Eight grayscale tiles side by side in `src/assets/timecar/delorean-prt.webp`
-(single-channel luminance prevents WebP YUV chroma subsampling bleed):
+Fifteen grayscale tiles side by side in `src/assets/timecar/delorean-prt.avif`
+(single-channel luminance prevents YUV chroma subsampling bleed):
   - Tiles 0..5: six directional sun lights spaced every 60° in desk azimuth
     (0° = +x screen right, 90° = +y screen down) at 32° elevation.
   - Tile 6: zenith directional light (straight overhead, 90° elevation).
   - Tile 7: upper-hemisphere diffuse sky pass (multi-bounce ambient occlusion).
+  - Tiles 8..13: the same six azimuths at a grazing 10°, for Nocturne's low
+    horizon strip: a raking light opens shadows that 32° cannot predict.
+  - Tile 14: the surface's height above the desk, linear over
+    HEIGHT_RANGE_PX local px (not sqrt-encoded), from the same camera.
 
 Every opaque surface uses neutral matte clay (keeping original alpha cutouts
 and normal maps) over a camera-invisible matte desk plane at z = 0, so Cycles
@@ -49,7 +53,10 @@ DENSITY = 2
 # Upper-hemisphere basis directions in desk space (x right, y down, z up).
 # Blender space has +y = screen up, so by = -dy.
 RING_ELEVATION = math.radians(32)
+LOW_RING_ELEVATION = math.radians(10)
 RING_AZIMUTHS_DEG = (0, 60, 120, 180, 240, 300)
+# The height tile's full scale in photo px (the roof is ~65 px at PX_PER_M).
+HEIGHT_RANGE_PX = 80.0
 # Soft angular diameter of a desk lamp shade (~14° ring, ~22° overhead).
 RING_SUN_ANGLE = math.radians(14)
 ZENITH_SUN_ANGLE = math.radians(22)
@@ -61,22 +68,28 @@ def desk_to_blender_dir(dx, dy, dz):
     return Vector((dx, -dy, dz)).normalized()
 
 
-PASSES = (
-    [
+def ring(prefix, elevation):
+    return [
         (
-            f"ring{index}",
+            f"{prefix}{index}",
             "sun",
             desk_to_blender_dir(
-                math.cos(RING_ELEVATION) * math.cos(math.radians(az)),
-                math.cos(RING_ELEVATION) * math.sin(math.radians(az)),
-                math.sin(RING_ELEVATION),
+                math.cos(elevation) * math.cos(math.radians(az)),
+                math.cos(elevation) * math.sin(math.radians(az)),
+                math.sin(elevation),
             ),
             RING_SUN_ANGLE,
         )
         for index, az in enumerate(RING_AZIMUTHS_DEG)
     ]
+
+
+PASSES = (
+    ring("ring", RING_ELEVATION)
     + [("zenith", "sun", Vector((0.0, 0.0, 1.0)), ZENITH_SUN_ANGLE)]
     + [("ambient", "sky", None, 0.0)]
+    + ring("low", LOW_RING_ELEVATION)
+    + [("height", "height", None, 0.0)]
 )
 
 
@@ -244,9 +257,6 @@ if not USE_CPU:
             break
 print("DEVICE", scene.cycles.device, preferences.compute_device_type, flush=True)
 
-scene.cycles.samples = 32 if PREVIEW else 128
-scene.cycles.use_denoising = True
-scene.cycles.max_bounces = 6
 scene.cycles.diffuse_bounces = 4
 scene.cycles.transparent_max_bounces = 8
 scene.render.film_transparent = True
@@ -259,10 +269,40 @@ scene.render.image_settings.color_mode = "RGBA"
 scene.render.image_settings.color_depth = "16"
 scene.view_settings.view_transform = "Raw"
 
+def make_height_material():
+    """Emits world z / HEIGHT_RANGE: read straight off the camera rays."""
+    material = bpy.data.materials.new("HeightProbe")
+    material.use_nodes = True
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    emission = nodes.new("ShaderNodeEmission")
+    geometry = nodes.new("ShaderNodeNewGeometry")
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    scale = nodes.new("ShaderNodeMath")
+    scale.operation = "MULTIPLY"
+    scale.inputs[1].default_value = PX_PER_M / HEIGHT_RANGE_PX
+    links.new(geometry.outputs["Position"], split.inputs[0])
+    links.new(split.outputs["Z"], scale.inputs[0])
+    links.new(scale.outputs[0], emission.inputs["Strength"])
+    emission.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    links.new(emission.outputs["Emission"], out.inputs["Surface"])
+    return material
+
+
+HEIGHT_MATERIAL = make_height_material()
+
 os.makedirs(OUT, exist_ok=True)
 for name, kind, direction, angle in PASSES:
     light_obj = None
-    if kind == "sun":
+    is_height = kind == "height"
+    bpy.context.view_layer.material_override = HEIGHT_MATERIAL if is_height else None
+    scene.cycles.samples = 16 if is_height else (32 if PREVIEW else 128)
+    scene.cycles.use_denoising = not is_height
+    scene.cycles.max_bounces = 0 if is_height else 6
+    if is_height:
+        w_bg.inputs["Strength"].default_value = 0.0
+    elif kind == "sun":
         w_bg.inputs["Strength"].default_value = 0.0
         bpy.ops.object.light_add(type="SUN", location=(0.0, 0.0, 5.0))
         light_obj = bpy.context.active_object
@@ -300,8 +340,15 @@ def pack():
         p50 = float(numpy.percentile(opaque, 50)) if opaque.size else 0.0
         p99 = float(numpy.percentile(opaque, 99)) if opaque.size else 0.0
         print(f"RANGE {name}: p50={p50:.3f} p99={p99:.3f}", flush=True)
-        # Sqrt encoding gives double 8-bit precision in dark self-shadows.
-        encoded = numpy.sqrt(numpy.clip(luma / MAX_IRRADIANCE, 0.0, 1.0))
+        if name == "height":
+            weights = alpha[alpha > 0.5]
+            mean = float((opaque * weights).sum() / max(weights.sum(), 1e-6))
+            print(f"HEIGHT mean={mean * HEIGHT_RANGE_PX:.2f}px", flush=True)
+            # Height is linear: the shader wants local px, not precision in the dark.
+            encoded = numpy.clip(luma, 0.0, 1.0)
+        else:
+            # Sqrt encoding gives double 8-bit precision in dark self-shadows.
+            encoded = numpy.sqrt(numpy.clip(luma / MAX_IRRADIANCE, 0.0, 1.0))
         # Dilate edge irradiance 2px outward into transparent pixels so bilinear
         # filtering at the silhouette never bleeds dark fringes onto the car's rim.
         mask = alpha > 0.02

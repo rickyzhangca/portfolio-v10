@@ -1,4 +1,5 @@
 import mintlifyLogo from "@/assets/logos/mintlify.svg?no-inline";
+import mintlifyRelief from "@/assets/logos/mintlify-relief.webp?no-inline";
 import mintlifyLitLogo from "@/assets/logos/mintlify-lit.webp?no-inline";
 import auth from "@/assets/mintlify/auth.webp";
 import chat from "@/assets/mintlify/chat.webp";
@@ -24,6 +25,7 @@ export const mintlifyStack: CanvasStackItem = {
       company: "Mintlify",
       title: "Design Engineer",
       logo: mintlifyLogo,
+      logoRelief: mintlifyRelief,
       litLogo: mintlifyLitLogo,
     },
   },

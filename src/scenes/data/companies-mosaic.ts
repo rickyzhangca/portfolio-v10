@@ -1,4 +1,5 @@
 import mosaicLogo from "@/assets/logos/mosaic.svg?no-inline";
+import mosaicRelief from "@/assets/logos/mosaic-relief.webp?no-inline";
 import b2b from "@/assets/mosaic/b2b.webp";
 import ds from "@/assets/mosaic/ds.webp";
 import graphic from "@/assets/mosaic/graphic.webp";
@@ -22,6 +23,7 @@ export const mosaicStack: CanvasStackItem = {
       company: "Mosaic",
       title: "UI/UX Designer",
       logo: mosaicLogo,
+      logoRelief: mosaicRelief,
     },
   },
   stack: [

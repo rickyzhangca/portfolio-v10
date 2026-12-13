@@ -97,6 +97,11 @@ export interface CoverCardContent {
   litLogo?: string;
   /** Square logo artwork, drawn at COVER_LOGO's size. */
   logo: string;
+  /**
+   * The logo's process (`board.logoFinish`) baked as relief for the desk
+   * lamp by tools/blender/folder-logo-bake.py: normal, AO and height tiles.
+   */
+  logoRelief?: string;
   title?: string;
 }
 

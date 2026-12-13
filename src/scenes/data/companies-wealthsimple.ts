@@ -1,4 +1,5 @@
 import wealthsimpleLogo from "@/assets/logos/wealthsimple.svg?no-inline";
+import wealthsimpleRelief from "@/assets/logos/wealthsimple-relief.webp?no-inline";
 import appRedesign from "@/assets/wealthsimple/app-redesign.webp";
 import barCharts from "@/assets/wealthsimple/bar-charts.webp";
 import darkMode from "@/assets/wealthsimple/dark-mode.webp";
@@ -30,6 +31,7 @@ export const wealthsimpleStack: CanvasStackItem = {
       company: "Wealthsimple",
       title: "Design Engineer, DS",
       logo: wealthsimpleLogo,
+      logoRelief: wealthsimpleRelief,
     },
   },
   stack: [

@@ -48,6 +48,7 @@ const LitFolder = ({
   const logoSrc = logo?.src;
   const logoFinish = logo?.finish;
   const logoRect = logo?.rect;
+  const logoRelief = logo?.relief;
   const opticsKey = optics
     ? `${optics.tint}:${optics.density}:${optics.maxFrostPx}:${optics.pipeGlow}:${optics.tabY ?? ""}`
     : "";
@@ -80,6 +81,7 @@ const LitFolder = ({
       hasOptics,
       logoFinish,
       logoRect,
+      logoRelief,
       logoSrc,
       material,
       onReadyChangeRef,
@@ -97,6 +99,7 @@ const LitFolder = ({
     hasOptics,
     logoFinish,
     logoRect,
+    logoRelief,
     logoSrc,
     material,
     opticsKey,

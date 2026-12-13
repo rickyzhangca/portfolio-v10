@@ -144,6 +144,7 @@ export function StackCoverFace({
                 ? {
                     finish: coverWithSize.content.board.logoFinish,
                     rect: coverLogoRect,
+                    relief: coverWithSize.content.logoRelief,
                     src:
                       coverWithSize.content.litLogo ??
                       coverWithSize.content.logo,
