@@ -88,9 +88,16 @@ test("closing the folder never shifts a paper inside its tucked card", async ({
   page,
 }) => {
   await openFolder(page);
+  const paperColor = () =>
+    page
+      .locator('[data-card-stack-id="writing-stack"] [data-paper-surface]')
+      .first()
+      .evaluate((paper) => getComputedStyle(paper).backgroundColor);
+  const openColor = await paperColor();
   await startRecording(page, 1600);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(1900);
+  expect(await paperColor()).toBe(openColor);
   const frames = await readRecording(page);
   expect(frames.length).toBeGreaterThan(20);
   // Motion re-measured the tucked papers against the open pose and sprang them

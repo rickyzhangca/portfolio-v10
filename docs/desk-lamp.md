@@ -4,6 +4,8 @@ Read this before changing the desk lamp (`desk-lamp.ts`, `DeskLampRoom`), lit su
 
 ## Current state
 
+Article sheets keep the same paper colour when tucked and expanded. Ending the folder flight changes lighting priority, not the paper stock, so the edge does not turn grey after landing.
+
 When the Thoughts cover is lit, its article sheets receive the cover's shadow directly. The 44px hover gradient would shade the same strip twice, so it only runs for the fallback Thoughts cover and the company folders.
 
 Folder covers rest 4px above the desk (7px at the top) and lift to 28px when dragged. Their shadow multiplier is 0.85. On the desk, only folders use a 1.2px contact blur and 0.12 contact opacity so neighbouring covers leave clean gaps. The desk plane packs glass (1) and folder (2) flags together in `DeskCaster.heights.w`, independently of the receiver material code.
