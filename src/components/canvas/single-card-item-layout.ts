@@ -1,3 +1,4 @@
+import type { Transition } from "framer-motion";
 import { getInteractionPolicy } from "@/cards/registry";
 import { LAMP_LIFT } from "@/components/lighting/lamp-shadows";
 import type { CanvasSingleItem, Position } from "@/types/canvas";
@@ -15,6 +16,7 @@ export interface SingleCardItemProps {
   onDragStart?: () => void;
   onPositionUpdate: (position: Position) => void;
   repulsionOffset: Position;
+  repulsionTransition?: Transition;
   scale: number;
   setRootRef?: (el: HTMLDivElement | null) => void;
 }

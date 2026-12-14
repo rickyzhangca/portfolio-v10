@@ -1,13 +1,14 @@
 // Preserve the original group's React Compiler bailout across its split hooks.
 "use no memo";
 
-import { motion } from "framer-motion";
+import { motion, type Transition } from "framer-motion";
 import { useAtomValue } from "jotai";
 import { Suspense, useRef } from "react";
 import { fanConfigAtom } from "@/context/atoms";
 import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { useDraggable } from "@/hooks/use-draggable";
 import {
+  KEEP_TRANSFORM_ON_MAIN_THREAD,
   REPULSION_TRANSITION,
   SPRING_PRESETS,
   TRANSITIONS,
@@ -38,6 +39,7 @@ interface SwagGroupProps {
   onPositionUpdate: (position: Position) => void;
   onToggleExpanded: () => void;
   repulsionOffset: Position;
+  repulsionTransition?: Transition;
   scale: number;
   setRootRef?: (el: HTMLDivElement | null) => void;
 }
@@ -48,6 +50,7 @@ export const SwagGroup = ({
   isExpanded,
   dragDisabled,
   repulsionOffset,
+  repulsionTransition = REPULSION_TRANSITION,
   onBringToFront,
   onToggleExpanded,
   onPositionUpdate,
@@ -117,10 +120,8 @@ export const SwagGroup = ({
       position: item.position,
       scale,
       disabled: dragDisabled,
-      onDragStart: () => {
-        onBringToFront();
-        onDragStart?.();
-      },
+      onDragStart,
+      onDragThreshold: onBringToFront,
       onDragEnd: (finalPosition) => {
         onPositionUpdate(finalPosition);
         onDragEnd?.();
@@ -146,10 +147,11 @@ export const SwagGroup = ({
       onTouchStart={handleMouseDown}
       ref={setRootRef}
       style={{ zIndex: item.zIndex }}
+      transformTemplate={KEEP_TRANSFORM_ON_MAIN_THREAD}
       transition={{
         opacity: TRANSITIONS.opacity,
-        x: REPULSION_TRANSITION,
-        y: REPULSION_TRANSITION,
+        x: repulsionTransition,
+        y: repulsionTransition,
       }}
     >
       <motion.div

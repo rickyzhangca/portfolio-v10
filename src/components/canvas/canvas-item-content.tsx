@@ -1,3 +1,4 @@
+import type { Transition } from "framer-motion";
 import { useCallback, useContext } from "react";
 import { SingleCardItem } from "@/components/canvas/single-card-item";
 import { CardStack } from "@/components/groups/card-group";
@@ -6,8 +7,6 @@ import type { CanvasItem, Position } from "@/types/canvas";
 
 export interface CanvasItemRendererProps {
   cardRepulsionOffsets?: ReadonlyMap<string, Position>;
-  /** Fades background items subtly while another card opens into a reader. */
-  dimmed?: boolean;
   documentOpen?: boolean;
   dragDisabled: boolean;
   /** Milliseconds after the scene's entrance starts that this item rises. */
@@ -27,7 +26,9 @@ export interface CanvasItemRendererProps {
   onPositionUpdate: (id: string, position: Position) => void;
   onToggleExpanded: (id: string) => void;
   page?: number;
+  readerBackground?: boolean;
   repulsionOffset: Position;
+  repulsionTransition?: Transition;
   scale: number;
   setRootRef?: (id: string, el: HTMLDivElement | null) => void;
 }
@@ -42,6 +43,7 @@ export const CanvasItemContent = ({
   dragDisabled,
   obscured = false,
   repulsionOffset,
+  repulsionTransition,
   onBringToFront: bringToFront,
   onToggleExpanded: toggleExpanded,
   onPositionUpdate: updatePosition,
@@ -106,6 +108,7 @@ export const CanvasItemContent = ({
         onDragStart={onDragStart}
         onPositionUpdate={onPositionUpdate}
         repulsionOffset={repulsionOffset}
+        repulsionTransition={repulsionTransition}
         scale={scale}
         setRootRef={setRootRef}
       />
@@ -127,6 +130,7 @@ export const CanvasItemContent = ({
         onDragStart={onDragStart}
         onPositionUpdate={onPositionUpdate}
         repulsionOffset={repulsionOffset}
+        repulsionTransition={repulsionTransition}
         scale={scale}
         setRootRef={setRootRef}
       />
@@ -150,6 +154,7 @@ export const CanvasItemContent = ({
         onPositionUpdate={onPositionUpdate}
         onToggleExpanded={onToggleExpanded}
         repulsionOffset={repulsionOffset}
+        repulsionTransition={repulsionTransition}
         scale={scale}
         setRootRef={setRootRef}
       />
@@ -172,6 +177,7 @@ export const CanvasItemContent = ({
       onToggleExpanded={onToggleExpanded}
       page={page}
       repulsionOffset={repulsionOffset}
+      repulsionTransition={repulsionTransition}
       scale={scale}
       setRootRef={setRootRef}
       stack={item}

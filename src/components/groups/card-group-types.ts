@@ -1,3 +1,4 @@
+import type { Transition } from "framer-motion";
 import type { CanvasStackItem, Position } from "@/types/canvas";
 
 export interface CardStackProps {
@@ -14,6 +15,7 @@ export interface CardStackProps {
   onToggleExpanded: () => void;
   page?: number;
   repulsionOffset: Position;
+  repulsionTransition?: Transition;
   scale: number;
   setRootRef?: (el: HTMLDivElement | null) => void;
   stack: CanvasStackItem;

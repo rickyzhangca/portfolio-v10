@@ -117,11 +117,11 @@
 
 /*
  * Once a reader's opaque backdrop covers the desk (`data-desk-covered`, set
- * by `useCanvasWindowEffects`), the dimmed items and depth-of-field layer
+ * by `useCanvasWindowEffects`), the background items and depth-of-field layer
  * behind it are hidden, so the browser stops compositing them while the
  * reader scrolls. The opened document's own item keeps its place for the
  * return projection.
  */
-[data-desk-covered] :is([data-reader-dimmed], [data-dof-backdrop]) {
+[data-desk-covered] :is([data-reader-background], [data-dof-backdrop]) {
   visibility: hidden;
 }

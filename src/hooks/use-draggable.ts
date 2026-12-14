@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Position } from "@/types/canvas";
-import { type DragInput, getDragStart } from "./use-draggable-input";
 import { useDragEndHandlers } from "./use-draggable-end";
-import { useDragMove } from "./use-draggable-move";
+import { type DragInput, getDragStart } from "./use-draggable-input";
 import { useDragListeners } from "./use-draggable-listeners";
+import { useDragMove } from "./use-draggable-move";
 
 interface UseDraggableOptions {
+  clickThreshold?: number;
+  disabled?: boolean;
+  onDragEnd?: (position: Position) => void;
+  onDragStart?: () => void;
+  onDragThreshold?: () => void;
   position: Position;
   scale: number;
-  onDragStart?: () => void;
-  onDragEnd?: (position: Position) => void;
-  disabled?: boolean;
-  clickThreshold?: number;
 }
 
 export const useDraggable = ({
   position,
   scale,
   onDragStart,
+  onDragThreshold,
   onDragEnd,
   disabled = false,
   clickThreshold = 6,
@@ -37,6 +39,7 @@ export const useDraggable = ({
     position,
     scale,
     onDragStart,
+    onDragThreshold,
     onDragEnd,
     disabled,
     clickThreshold,

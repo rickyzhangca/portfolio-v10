@@ -1,6 +1,6 @@
 "use no memo";
 
-import { motion } from "framer-motion";
+import { motion, type Transition } from "framer-motion";
 import { FolderBack } from "@/components/lighting/folder-back";
 import type { StackFlight } from "@/lib/animation";
 import { SPRING_PRESETS } from "@/lib/animation";
@@ -36,6 +36,7 @@ interface StackContentsProps {
   onActivateCard?: (cardId: string, trigger: HTMLElement) => void;
   onMeasure: (id: string, height: number) => void;
   papers: ReturnType<typeof useStackPapers>;
+  repulsionTransition?: Transition;
   stack: CanvasStackItem;
 }
 
@@ -52,6 +53,7 @@ export function StackContents({
   onActivateCard,
   onMeasure,
   papers,
+  repulsionTransition = SPRING_PRESETS.smooth,
   stack,
 }: StackContentsProps) {
   const { coverOptics, coverPressOrigin, coverWithSize, hasOptics } = cover;
@@ -72,7 +74,7 @@ export function StackContents({
           className="absolute top-0 left-0 will-change-transform"
           initial={false}
           style={{ zIndex: 0 }}
-          transition={SPRING_PRESETS.smooth}
+          transition={repulsionTransition}
         >
           <motion.div
             animate={{ scale: isPanelPressed ? COVER_PRESS_SCALE : 1 }}
@@ -150,6 +152,7 @@ export function StackContents({
         <CardRepulsionFrame
           cardId={coverWithSize.id}
           offset={cardRepulsionOffsets?.get(coverWithSize.id)}
+          transition={repulsionTransition}
           zIndex={cardCount + 2}
         >
           <StackCoverFace
@@ -181,6 +184,7 @@ export function StackContents({
           onMeasure={onMeasure}
           placement={expandedLayout.placements[index]}
           repulsionOffset={cardRepulsionOffsets?.get(card.id)}
+          repulsionTransition={repulsionTransition}
           stack={stack}
         />
       ))}

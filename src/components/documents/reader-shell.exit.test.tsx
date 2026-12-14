@@ -90,4 +90,28 @@ describe("reader shell", () => {
     expect(background).not.toHaveBeenCalled();
     window.removeEventListener("keydown", background);
   });
+  it("holds scrolled document pixels in place immediately when closing", async () => {
+    // Keep `isOpen` true after `onClose` to model an async route close (`navigate(-1)`).
+    const close = vi.fn();
+    render(
+      <ReaderShell isOpen onClose={close} title="Scrolled essay">
+        <p>Article body</p>
+      </ReaderShell>
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Scrolled essay",
+    });
+    const viewport = dialog.querySelector<HTMLElement>(
+      "[data-reader-viewport]"
+    );
+    const doc = dialog.querySelector<HTMLElement>("[data-reader-document]");
+    if (!(viewport && doc)) {
+      throw new Error("Missing reader viewport or document");
+    }
+    viewport.scrollTop = 280;
+    fireEvent.click(screen.getByRole("button", { name: "Close reader" }));
+    expect(close).toHaveBeenCalledWith("button");
+    expect(viewport.scrollTop).toBe(0);
+    expect(doc.style.transform).toBe("translateY(-280px)");
+  });
 });

@@ -64,10 +64,8 @@ export function useStackDrag({
         }
       }, 500);
     },
-    onDragStart: () => {
-      onBringToFront();
-      onDragStart?.();
-    },
+    onDragStart,
+    onDragThreshold: onBringToFront,
     position: stack.position,
     scale,
   });

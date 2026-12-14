@@ -64,7 +64,7 @@ function ReaderDialog({
     reducedMotion,
     viewportRef,
   });
-  useReaderReturnSlide(isPresent, documentRef, returnScrollRef);
+  useReaderReturnSlide(isPresent, documentRef, returnScrollRef, viewportRef);
   const beginClose = useCallback(
     (method: "button" | "keyboard" | "outside_click") => {
       const viewport = viewportRef.current;
@@ -72,6 +72,11 @@ function ReaderDialog({
       returnScrollRef.current = reducedMotion ? 0 : offset;
       if (viewport) {
         viewport.scrollTop = 0;
+      }
+      // Hold the scrolled content in place immediately so async closes (such
+      // as article `navigate(-1)`) never jump to the top before `isPresent` flips.
+      if (!reducedMotion && offset > 0 && documentRef.current) {
+        documentRef.current.style.transform = `translateY(${-offset}px)`;
       }
       onClose(method);
     },

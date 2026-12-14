@@ -77,6 +77,7 @@ export function StackCoverFace({
           : `Toggle ${stack.cover.content.company}`
       }
       className="absolute top-0 left-0 drop-shadow-[0_8px_16px_rgba(0,0,0,0.16)] transition-[filter] will-change-transform hover:drop-shadow-[0_12px_20px_rgba(0,0,0,0.32)]"
+      data-desk-face=""
       data-lamp-caustic={coverCaustic}
       data-lamp-depth={LAMP_DEPTH.folder}
       data-lamp-glass={

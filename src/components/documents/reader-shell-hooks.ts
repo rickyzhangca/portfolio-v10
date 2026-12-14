@@ -117,13 +117,25 @@ export function useReaderBackdropSpread({
 export function useReaderReturnSlide(
   isPresent: boolean,
   documentRef: RefObject<HTMLDivElement | null>,
-  returnScrollRef: RefObject<number>
+  returnScrollRef: RefObject<number>,
+  viewportRef?: RefObject<HTMLDivElement | null>
 ) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs passed in are stable objects, read only inside the callback
   useLayoutEffect(() => {
     const documentElement = documentRef.current;
-    const offset = returnScrollRef.current;
-    if (!documentElement || isPresent || offset <= 0) {
+    if (!documentElement || isPresent) {
+      return;
+    }
+    let offset = returnScrollRef.current;
+    if (
+      offset <= 0 &&
+      viewportRef?.current &&
+      viewportRef.current.scrollTop > 0
+    ) {
+      offset = viewportRef.current.scrollTop;
+      viewportRef.current.scrollTop = 0;
+    }
+    if (offset <= 0) {
       return;
     }
     // The viewport is already at the top for the projection measurement.

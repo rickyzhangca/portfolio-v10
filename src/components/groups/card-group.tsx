@@ -8,6 +8,7 @@ import { deskLampAtom, fanConfigAtom } from "@/context/atoms";
 import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { useCanvasSession } from "@/context/canvas-session";
 import {
+  KEEP_TRANSFORM_ON_MAIN_THREAD,
   REPULSION_TRANSITION,
   SPRING_PRESETS,
   STACK_FLIGHT_MS,
@@ -37,6 +38,7 @@ export const CardStack = ({
   isExpanded,
   dragDisabled,
   repulsionOffset,
+  repulsionTransition = REPULSION_TRANSITION,
   onBringToFront,
   onToggleExpanded,
   onPositionUpdate,
@@ -133,10 +135,11 @@ export const CardStack = ({
       onTouchStart={handleMouseDown}
       ref={setRootRef}
       style={{ zIndex: stack.zIndex }}
+      transformTemplate={KEEP_TRANSFORM_ON_MAIN_THREAD}
       transition={{
         opacity: TRANSITIONS.opacity,
-        x: REPULSION_TRANSITION,
-        y: REPULSION_TRANSITION,
+        x: repulsionTransition,
+        y: repulsionTransition,
       }}
     >
       <motion.div
@@ -172,6 +175,7 @@ export const CardStack = ({
             onActivateCard={onActivateCard}
             onMeasure={handleCardMeasure}
             papers={papers}
+            repulsionTransition={repulsionTransition}
             stack={stack}
           />
         </motion.div>

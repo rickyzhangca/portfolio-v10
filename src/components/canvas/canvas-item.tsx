@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { type CSSProperties, memo } from "react";
 import { getEntranceOrigin } from "@/lib/canvas-entrance";
 import {
@@ -6,19 +5,15 @@ import {
   type CanvasItemRendererProps,
 } from "./canvas-item-content";
 
-const READER_DIM_TRANSITION = {
-  duration: 0.22,
-  ease: [0.33, 1, 0.68, 1],
-} as const;
-
 const CanvasItemRendererComponent = (props: CanvasItemRendererProps) => {
-  const { dimmed = false, entranceDelay = 0, item, itemIndex } = props;
+  const { entranceDelay = 0, item, itemIndex, readerBackground } = props;
   const origin = getEntranceOrigin(item);
   return (
     // The entrance moves this wrapper, never the item, so it composes with
     // the item's own drag, repulsion and focus transforms.
     <div
       className="canvas-entrance-item"
+      data-reader-background={readerBackground ? "" : undefined}
       style={
         {
           "--entrance-delay": `${entranceDelay}ms`,
@@ -29,14 +24,7 @@ const CanvasItemRendererComponent = (props: CanvasItemRendererProps) => {
         } as CSSProperties
       }
     >
-      <motion.div
-        animate={{ opacity: dimmed ? 0.22 : 1 }}
-        data-reader-dimmed={dimmed ? "" : undefined}
-        initial={false}
-        transition={READER_DIM_TRANSITION}
-      >
-        <CanvasItemContent {...props} />
-      </motion.div>
+      <CanvasItemContent {...props} />
     </div>
   );
 };

@@ -12,6 +12,7 @@ interface DragMoveOptions {
   latestOptionsRef: RefObject<{
     clickThreshold: number;
     disabled: boolean;
+    onDragThreshold?: () => void;
     scale: number;
   }>;
   pendingOffsetRef: RefObject<Position | null>;
@@ -61,6 +62,7 @@ export const useDragMove = ({
           Math.hypot(rawDeltaX, rawDeltaY) >= latestOptions.clickThreshold;
         didDragRef.current = crossed;
         if (crossed) {
+          latestOptions.onDragThreshold?.();
           setIsDragged(true);
         }
       }

@@ -56,7 +56,10 @@ describe("SingleCardItem", () => {
     render(<SingleCardItem {...actions} item={item} />);
     const trigger = screen.getByRole("button", { name: "Open about" });
     fireEvent.mouseDown(trigger, { button: 0, clientX: 100, clientY: 100 });
+    fireEvent.mouseMove(window, { clientX: 102, clientY: 101 });
+    expect(actions.onBringToFront).not.toHaveBeenCalled();
     fireEvent.mouseMove(window, { clientX: 150, clientY: 160 });
+    expect(actions.onBringToFront).toHaveBeenCalledTimes(1);
     fireEvent.mouseUp(window);
     fireEvent.click(trigger);
     expect(actions.onActivate).not.toHaveBeenCalled();

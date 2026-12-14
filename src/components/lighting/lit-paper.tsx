@@ -45,8 +45,10 @@ const LitPaper = ({
 
   useEffect(() => {
     coveredRef.current = covered;
-    wakeLamp();
-  }, [covered]);
+    if (!hidden) {
+      wakeLamp();
+    }
+  }, [covered, hidden]);
 
   useEffect(() => {
     if (!shouldMountSurface) {
@@ -140,15 +142,15 @@ const LitPaper = ({
     });
   }, [isPhotoOnly, radius, shouldMountSurface, stock]);
 
-  // A covered print relights only once the folder opens, but its shadow,
-  // which shows past the cover, keeps following the lamp.
-  const isShadowDrawn = castsShadow && !hidden;
+  // Keep the shadow sprite mounted across reader projections: the lamp already
+  // hides it while the caster is hidden or transforming, so returning papers
+  // hand back to the warm bitmap on the landing frame with zero rebuild delay.
   useEffect(() => {
     const canvas = shadowRef.current;
     const caster = canvas?.parentElement?.querySelector<HTMLElement>(
       `:scope > [${LAMP_SHADOW_ATTRIBUTE}]`
     );
-    if (!(isShadowDrawn && canvas && caster)) {
+    if (!(castsShadow && canvas && caster)) {
       return;
     }
     return startLazily(
@@ -157,7 +159,7 @@ const LitPaper = ({
         runLampSprite({ canvas, caster, inside: false, outline: { radius } }),
       "Lamp shadow"
     );
-  }, [isShadowDrawn, radius]);
+  }, [castsShadow, radius]);
 
   // Shaded paper is transparent until its first GPU draw; showing that
   // canvas from mount avoids replaying the reader-return fade on first sight.
@@ -167,8 +169,8 @@ const LitPaper = ({
     left: -SHADOW_MARGIN,
     opacity: visible ? 1 : 0,
     top: -SHADOW_MARGIN,
-    // Vanish at once when the paper starts to move; return after it lands.
-    transition: visible ? "opacity 0.3s ease-out 0.35s" : "none",
+    // Vanish at once when the paper starts to move; fade in as soon as it lands.
+    transition: visible ? "opacity 0.14s ease-out" : "none",
     width: `calc(100% + ${SHADOW_MARGIN * 2}px)`,
   };
   return (

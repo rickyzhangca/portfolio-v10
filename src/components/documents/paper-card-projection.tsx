@@ -41,6 +41,13 @@ export function PaperCardProjection({
   const reducedMotion = useReducedMotion();
   const { layout } = useCanvasEnvironment();
   const { articleOpen, articleSource } = useCanvasSession();
+  const isOpening =
+    open ||
+    (layoutId !== undefined &&
+      articleOpen &&
+      articleSource !== null &&
+      layoutId ===
+        getDocumentLayoutId(articleSource.itemId, articleSource.cardId));
   const {
     frameRef,
     isProjecting,
@@ -48,7 +55,7 @@ export function PaperCardProjection({
     startCorrectingLabel,
     stopCorrectingLabel,
     surfaceRef,
-  } = usePaperLabelCorrection();
+  } = usePaperLabelCorrection(isOpening);
   const preview = getPaperPreviewLayout(
     size,
     layout.compact ? COMPACT_PAPER_PREVIEW_INSET : inset
@@ -67,13 +74,6 @@ export function PaperCardProjection({
   const previewFade = layout.compact ? COMPACT_PREVIEW_FADE : PREVIEW_FADE;
   const visibleHeight = size.height - previewBottom - contentTop;
   const previewHeight = visibleHeight / preview.scale;
-  const isOpening =
-    open ||
-    (layoutId !== undefined &&
-      articleOpen &&
-      articleSource !== null &&
-      layoutId ===
-        getDocumentLayoutId(articleSource.itemId, articleSource.cardId));
   // Only remeasure/project when opening or closing the reader (or when the
   // caller supplies an explicit dependency); unrelated re-renders during
   // folder flights or Time Machine returns must never FLIP the paper away

@@ -13,6 +13,7 @@ import { PaperCardProjection } from "@/components/documents/paper-card-projectio
 import { deskLampAtom } from "@/context/atoms";
 import { useDraggable } from "@/hooks/use-draggable";
 import {
+  KEEP_TRANSFORM_ON_MAIN_THREAD,
   REPULSION_TRANSITION,
   SPRING_PRESETS,
   TRANSITIONS,
@@ -36,6 +37,7 @@ export const SingleCardItem = ({
   dragDisabled,
   obscured = false,
   repulsionOffset,
+  repulsionTransition = REPULSION_TRANSITION,
   onBringToFront,
   onPositionUpdate,
   onDragStart,
@@ -61,10 +63,8 @@ export const SingleCardItem = ({
       onPositionUpdate(finalPosition);
       onDragEnd?.();
     },
-    onDragStart: () => {
-      onBringToFront();
-      onDragStart?.();
-    },
+    onDragStart,
+    onDragThreshold: onBringToFront,
     position: item.position,
     scale,
   });
@@ -116,10 +116,11 @@ export const SingleCardItem = ({
       onTouchStart={handleMouseDown}
       ref={setRootRef}
       style={{ zIndex: item.zIndex }}
+      transformTemplate={KEEP_TRANSFORM_ON_MAIN_THREAD}
       transition={{
         opacity: TRANSITIONS.opacity,
-        x: REPULSION_TRANSITION,
-        y: REPULSION_TRANSITION,
+        x: repulsionTransition,
+        y: repulsionTransition,
       }}
     >
       <motion.div
@@ -144,7 +145,6 @@ export const SingleCardItem = ({
             y: focusOffsetY,
           }}
           aria-label={isActivatable ? `Open ${item.card.kind}` : undefined}
-          data-lamp-shadow={castShadowLift}
           className={tw(
             "absolute top-0 left-0 will-change-transform",
             projectsPaper && "group",
@@ -152,6 +152,8 @@ export const SingleCardItem = ({
             !(projectsPaper || isLampLit || drawsOwnShadow) &&
               "drop-shadow-[0_16px_16px_rgba(0,0,0,0.12)] transition-[filter] hover:drop-shadow-[0_12px_24px_rgba(0,0,0,0.24)]"
           )}
+          data-desk-face=""
+          data-lamp-shadow={castShadowLift}
           // The scene's entrance moves the whole item; see canvas-item.
           initial={false}
           key={cardWithSize.id}

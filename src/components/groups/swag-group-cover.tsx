@@ -116,6 +116,7 @@ export function useSwagCover(
           aria-expanded={isExpanded}
           aria-label="Toggle swag collection"
           className="absolute top-0 left-0"
+          data-desk-face=""
           initial={false}
           {...togglePress}
           onFocus={warmFirstRow}

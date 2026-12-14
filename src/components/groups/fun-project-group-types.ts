@@ -1,3 +1,4 @@
+import type { Transition } from "framer-motion";
 import type { CanvasFunStackItem, Position } from "@/types/canvas";
 
 export interface FunProjectGroupProps {
@@ -9,6 +10,7 @@ export interface FunProjectGroupProps {
   onDragStart?: () => void;
   onPositionUpdate: (position: Position) => void;
   repulsionOffset: Position;
+  repulsionTransition?: Transition;
   scale: number;
   setRootRef?: (el: HTMLDivElement | null) => void;
 }

@@ -8,6 +8,7 @@ import { useCanvasActivate } from "./use-canvas-interactions-activate";
 import { useCanvasClosing } from "./use-canvas-interactions-closing";
 import { useCanvasStack } from "./use-canvas-interactions-stack";
 import type { ActiveDocument } from "./use-canvas-interactions-types";
+import { usePaperClearance } from "./use-paper-clearance";
 
 export type { ActiveDocument } from "./use-canvas-interactions-types";
 
@@ -95,9 +96,14 @@ export const useCanvasInteractions = ({
       state,
     });
 
+  const { clearPaper, pendingSource } = usePaperClearance(
+    elementsRef,
+    activeDocument !== null || session.articleOpen
+  );
   const activate = useCanvasActivate({
     bringItemToFront,
     cancelFocusReturn,
+    clearPaper,
     closeFocus,
     getFocusViewport,
     getViewport,
@@ -167,6 +173,7 @@ export const useCanvasInteractions = ({
     closeDocument,
     getFocusViewport,
     isLocked,
+    pendingSource,
     registerElement,
     stackPages,
     toggleExpanded,

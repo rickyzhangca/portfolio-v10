@@ -9,14 +9,13 @@ const ZERO_OFFSET = { x: 0, y: 0 } as const;
 export const renderCanvasItems = ({
   actions,
   activeDocument,
-  documentItemId,
   entranceDelays,
   interaction,
   isCoarsePointer,
   isTimecarObscured,
   onDragEnd,
   onDragStart,
-  readerOpen,
+  readerItemId,
   repulsion,
   state,
   viewport,
@@ -26,7 +25,6 @@ export const renderCanvasItems = ({
       cardRepulsionOffsets={
         item.id === repulsion.stackId ? repulsion.cards : undefined
       }
-      dimmed={readerOpen && item.id !== documentItemId}
       documentOpen={
         activeDocument?.itemId === item.id &&
         item.kind === "single" &&
@@ -59,7 +57,9 @@ export const renderCanvasItems = ({
       onPositionUpdate={actions.updateItemPosition}
       onToggleExpanded={interaction.toggleExpanded}
       page={interaction.stackPages[item.id] ?? 0}
+      readerBackground={readerItemId !== null && item.id !== readerItemId}
       repulsionOffset={repulsion.items.get(item.id) ?? ZERO_OFFSET}
+      repulsionTransition={repulsion.transition}
       scale={viewport.scale}
       setRootRef={interaction.registerElement}
     />

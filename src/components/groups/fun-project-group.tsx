@@ -8,6 +8,7 @@ import { warmMossWorld } from "@/components/moss-world/load-moss-world";
 import { useDraggable } from "@/hooks/use-draggable";
 import { useTogglePress } from "@/hooks/use-toggle-press";
 import {
+  KEEP_TRANSFORM_ON_MAIN_THREAD,
   REPULSION_TRANSITION,
   SPRING_PRESETS,
   TRANSITIONS,
@@ -21,6 +22,7 @@ export const FunProjectGroup = ({
   scale,
   dragDisabled,
   repulsionOffset,
+  repulsionTransition = REPULSION_TRANSITION,
   onBringToFront,
   onPositionUpdate,
   onDragStart,
@@ -87,10 +89,11 @@ export const FunProjectGroup = ({
       onTouchStart={handleMouseDown}
       ref={setRootRef}
       style={{ zIndex: item.zIndex }}
+      transformTemplate={KEEP_TRANSFORM_ON_MAIN_THREAD}
       transition={{
         opacity: TRANSITIONS.opacity,
-        x: REPULSION_TRANSITION,
-        y: REPULSION_TRANSITION,
+        x: repulsionTransition,
+        y: repulsionTransition,
       }}
     >
       <motion.div
@@ -105,6 +108,7 @@ export const FunProjectGroup = ({
         <motion.div
           aria-label="Toggle fun projects"
           className="absolute top-0 left-0"
+          data-desk-face=""
           onKeyDown={togglePress.onKeyDown}
           onPointerCancel={togglePress.onPointerCancel}
           onPointerDown={togglePress.onPointerDown}

@@ -8,10 +8,12 @@ import type {
   ActiveDocument,
   InteractionRefs,
 } from "./use-canvas-interactions-types";
+import type { usePaperClearance } from "./use-paper-clearance";
 
 interface ActivateOptions extends Pick<InteractionRefs, "preFocusViewportRef"> {
   bringItemToFront: (id: string) => void;
   cancelFocusReturn: () => void;
+  clearPaper: ReturnType<typeof usePaperClearance>["clearPaper"];
   closeFocus: () => void;
   getFocusViewport: (id: string) => ViewportState | null;
   getViewport: () => ViewportState;
@@ -27,6 +29,7 @@ interface ActivateOptions extends Pick<InteractionRefs, "preFocusViewportRef"> {
 export const useCanvasActivate = ({
   bringItemToFront,
   cancelFocusReturn,
+  clearPaper,
   closeFocus,
   getFocusViewport,
   getViewport,
@@ -55,19 +58,21 @@ export const useCanvasActivate = ({
       if (policy.activate === "open-modal") {
         const { kind } = card;
         if (kind === "resume" || kind === "about") {
-          bringItemToFront(id);
-          setActiveDocument({ cardId: card.id, itemId: id, kind });
-          track(
-            kind === "resume"
-              ? AnalyticsEvents.RESUME_VIEW
-              : AnalyticsEvents.ABOUT_VIEW
-          );
+          clearPaper({ cardId: card.id, itemId: id }, trigger, () => {
+            setActiveDocument({ cardId: card.id, itemId: id, kind });
+            track(
+              kind === "resume"
+                ? AnalyticsEvents.RESUME_VIEW
+                : AnalyticsEvents.ABOUT_VIEW
+            );
+          });
         } else if (card.kind === "article" && trigger) {
-          bringItemToFront(id);
-          session.openArticle?.(
-            card.content.slug,
-            { cardId: card.id, itemId: id },
-            trigger
+          clearPaper({ cardId: card.id, itemId: id }, trigger, () =>
+            session.openArticle?.(
+              card.content.slug,
+              { cardId: card.id, itemId: id },
+              trigger
+            )
           );
         }
         return;
@@ -93,6 +98,7 @@ export const useCanvasActivate = ({
     [
       bringItemToFront,
       cancelFocusReturn,
+      clearPaper,
       closeFocus,
       getFocusViewport,
       getViewport,

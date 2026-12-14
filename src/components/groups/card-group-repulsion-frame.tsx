@@ -1,6 +1,6 @@
 "use no memo";
 
-import { motion } from "framer-motion";
+import { motion, type Transition } from "framer-motion";
 import type { ReactNode } from "react";
 import { SPRING_PRESETS } from "@/lib/animation";
 import type { Position } from "@/types/canvas";
@@ -10,6 +10,7 @@ interface CardRepulsionFrameProps {
   cardId: string;
   children: ReactNode;
   offset?: Position;
+  transition?: Transition;
   zIndex: number;
 }
 
@@ -17,6 +18,7 @@ export function CardRepulsionFrame({
   cardId,
   children,
   offset = ZERO_REPULSION_OFFSET,
+  transition = SPRING_PRESETS.smooth,
   zIndex,
 }: CardRepulsionFrameProps) {
   return (
@@ -26,9 +28,14 @@ export function CardRepulsionFrame({
       data-repulsion-card-id={cardId}
       initial={false}
       style={{ zIndex }}
-      transition={SPRING_PRESETS.smooth}
+      transformTemplate={repulsionTransform}
+      transition={transition}
     >
       {children}
     </motion.div>
   );
+}
+
+function repulsionTransform(_latest: unknown, generated: string) {
+  return generated || "none";
 }

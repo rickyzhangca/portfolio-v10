@@ -1,7 +1,9 @@
+import type { Transition } from "framer-motion";
 import { useMemo, useRef } from "react";
 import type { useCanvasSession } from "@/context/canvas-session";
 import type { ActiveDocument } from "@/hooks/use-canvas-interactions";
 import { useViewportConfig } from "@/hooks/use-viewport-config";
+import { REPULSION_TRANSITION, SPRING_PRESETS } from "@/lib/animation";
 import type { CanvasLayout } from "@/lib/canvas-layout";
 import type { FanConfig } from "@/lib/fan";
 import {
@@ -9,13 +11,22 @@ import {
   computeStackCardRepulsion,
   type RepulsionConfig,
 } from "@/lib/repulsion";
+import type { ArticleSource } from "@/types/article";
 import type { CanvasState, Position } from "@/types/canvas";
+
+const DOCUMENT_RETURN_TRANSITION: Transition = {
+  ...SPRING_PRESETS.smooth,
+  // Hold items at their repelled positions until BACKDROP_SPREAD_CLOSE (~110ms)
+  // pulls the white sheet off the outer desk, so they visibly glide back in.
+  delay: 0.12,
+};
 
 interface CanvasRepulsionOptions {
   activeDocument: ActiveDocument;
   dimensions: { height: number; width: number };
   fanConfig: FanConfig;
   layout: CanvasLayout;
+  pendingSource?: ArticleSource;
   repulsionConfig: RepulsionConfig;
   session: ReturnType<typeof useCanvasSession>;
   stackPages: Record<string, number>;
@@ -28,6 +39,7 @@ export const useCanvasRepulsion = ({
   dimensions,
   fanConfig,
   layout,
+  pendingSource,
   repulsionConfig,
   session,
   stackPages,
@@ -37,11 +49,40 @@ export const useCanvasRepulsion = ({
     baseRepulsionConfig: repulsionConfig,
     viewportDimensions: dimensions,
   });
+  const isReaderOpen = activeDocument !== null || session.articleOpen;
   const documentSource =
-    activeDocument ?? (session.articleOpen ? session.articleSource : null);
+    activeDocument ??
+    (session.articleOpen ? session.articleSource : pendingSource);
   const documentItemId = documentSource?.itemId ?? null;
-  const sourceId =
-    documentItemId ?? state.expandedStackId ?? state.focusedItemId;
+  const sceneSourceId = state.expandedStackId ?? state.focusedItemId;
+  const sourceId = documentItemId ?? sceneSourceId;
+  // Document open/close has no camera pan, so use the same smooth spring as the
+  // paper instead of the camera-synced easeOutCubic curve. On reader close,
+  // delay the return until the shrinking white backdrop reveals the desk.
+  const repulsionKindRef = useRef<"document-close" | "document-open" | "scene">(
+    "scene"
+  );
+  const wasReaderOpenRef = useRef<boolean>(false);
+  const lastSceneSourceRef = useRef<string | null>(sceneSourceId);
+  if (isReaderOpen) {
+    repulsionKindRef.current = "document-open";
+    wasReaderOpenRef.current = true;
+  } else if (pendingSource) {
+    repulsionKindRef.current = "document-open";
+    wasReaderOpenRef.current = false;
+  } else if (wasReaderOpenRef.current) {
+    repulsionKindRef.current = "document-close";
+    wasReaderOpenRef.current = false;
+  } else if (sceneSourceId !== lastSceneSourceRef.current) {
+    repulsionKindRef.current = "scene";
+  }
+  lastSceneSourceRef.current = sceneSourceId;
+  let transition: Transition = REPULSION_TRANSITION;
+  if (repulsionKindRef.current === "document-open") {
+    transition = SPRING_PRESETS.smooth;
+  } else if (repulsionKindRef.current === "document-close") {
+    transition = DOCUMENT_RETURN_TRANSITION;
+  }
   // Preserve unchanged {x, y} offset references across unrelated state.items
   // updates (e.g. newly mounted folder cards measuring their height) so
   // React.memo(CanvasItemRenderer) does not re-render every sibling mid-flight.
@@ -81,6 +122,7 @@ export const useCanvasRepulsion = ({
       cards: stackRepulsion?.offsets,
       items,
       stackId: stackRepulsion?.source.itemId,
+      transition,
     };
   }, [
     state.items,
@@ -92,6 +134,7 @@ export const useCanvasRepulsion = ({
     stackPages,
     effectiveRepulsionConfig,
     repulsionConfig,
+    transition,
   ]);
   return { documentItemId, repulsion };
 };

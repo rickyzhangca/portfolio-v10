@@ -102,6 +102,7 @@ export const useCanvasScene = (initialItems: CanvasItem[]) => {
     dimensions: viewport.dimensions,
     fanConfig,
     layout,
+    pendingSource: interaction.pendingSource,
     repulsionConfig,
     session,
     stackPages: interaction.stackPages,
@@ -109,10 +110,6 @@ export const useCanvasScene = (initialItems: CanvasItem[]) => {
   });
   const onDragStart = useCallback((id: string) => setDraggingItemId(id), []);
   const onDragEnd = useCallback(() => setDraggingItemId(null), []);
-  const activeItem = documentItemId
-    ? state.items.get(documentItemId)
-    : undefined;
-  // The open street map takes the window, toolbar corner included.
   const focusedItem =
     state.focusedItemId === null
       ? undefined
@@ -155,20 +152,21 @@ export const useCanvasScene = (initialItems: CanvasItem[]) => {
     viewport,
     state
   );
-  const readerOpen = activeDocument !== null || session.articleOpen;
+  const readerItemId =
+    activeDocument || session.articleOpen ? documentItemId : null;
   useCanvasWindowEffects({
+    bringItemToFront: actions.bringItemToFront,
     containerRef: viewport.containerRef,
     isCoarsePointer,
     isLampOn,
-    readerOpen,
+    readerItemId,
     session,
   });
   return {
     actions,
     activeDocument,
-    activeItem,
+    activeItem: readerItemId ? state.items.get(readerItemId) : undefined,
     controlsHidden,
-    documentItemId,
     DocumentModals,
     entrance,
     entranceDelays,
@@ -187,7 +185,7 @@ export const useCanvasScene = (initialItems: CanvasItem[]) => {
     onDragEnd,
     onDragStart,
     overlays,
-    readerOpen,
+    readerItemId,
     registerDofBackdrop,
     repulsion,
     session,

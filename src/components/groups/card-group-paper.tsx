@@ -1,6 +1,6 @@
 "use no memo";
 
-import { motion } from "framer-motion";
+import { motion, type Transition } from "framer-motion";
 import {
   ARTICLE_CARD_PREVIEW_INSET,
   ARTICLE_CARD_PREVIEW_TOP,
@@ -48,6 +48,7 @@ interface StackPaperProps {
   onMeasure: (id: string, height: number) => void;
   placement: StackPlacement;
   repulsionOffset?: Position;
+  repulsionTransition?: Transition;
   stack: CanvasStackItem;
 }
 
@@ -66,6 +67,7 @@ export function StackPaper({
   onMeasure,
   placement,
   repulsionOffset,
+  repulsionTransition,
   stack,
 }: StackPaperProps) {
   const {
@@ -113,6 +115,7 @@ export function StackPaper({
     <CardRepulsionFrame
       cardId={card.id}
       offset={repulsionOffset}
+      transition={repulsionTransition}
       zIndex={cardCount - index}
     >
       <motion.div
@@ -125,6 +128,9 @@ export function StackPaper({
         }}
         aria-hidden={!isExpanded}
         className={tw("absolute top-0 left-0 will-change-transform")}
+        data-desk-face={
+          isExpanded || index < COLLAPSED_VISIBLE_COUNT ? "" : undefined
+        }
         data-folder-card={index}
         data-folder-card-size={`${cardBoxWidth},${cardBoxHeight}`}
         data-lamp-stack-card=""

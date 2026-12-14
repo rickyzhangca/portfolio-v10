@@ -2,13 +2,13 @@ import { useCallback, useMemo } from "react";
 import type { RepulsionConfig } from "@/lib/repulsion";
 
 interface ViewportDimensions {
-  width: number;
   height: number;
+  width: number;
 }
 
 interface UseViewportConfigOptions {
-  viewportDimensions: ViewportDimensions;
   baseRepulsionConfig: RepulsionConfig;
+  viewportDimensions: ViewportDimensions;
 }
 
 /**
@@ -26,7 +26,7 @@ export const useViewportConfig = ({
 
       return {
         radiusPx: maxDimension * 2.5,
-        strengthPx: maxDimension * 0.5,
+        strengthPx: maxDimension * 0.36,
       };
     },
     []

@@ -53,6 +53,38 @@ describe("paper card projection", () => {
     }
   );
 
+  it("releases lighting as soon as the returning paper lands within 1px", () => {
+    const { container, rerender } = render(
+      <PaperCardProjection {...props} open>
+        <p>Preview body</p>
+      </PaperCardProjection>
+    );
+    const lighting = screen.getByTestId("paper-lighting");
+    const card = container.querySelector<HTMLElement>("[data-paper-frame]");
+    const paper = container.querySelector<HTMLElement>("[data-paper-surface]");
+    const rect = (left: number, top: number, width: number, height: number) =>
+      ({ height, left, top, width }) as DOMRect;
+    let paperRect = rect(0, 0, 500, 750);
+    vi.spyOn(card as HTMLElement, "getBoundingClientRect").mockReturnValue(
+      rect(40, 640, 240, 360)
+    );
+    vi.spyOn(paper as HTMLElement, "getBoundingClientRect").mockImplementation(
+      () => paperRect
+    );
+    rerender(
+      <PaperCardProjection {...props} open={false}>
+        <p>Preview body</p>
+      </PaperCardProjection>
+    );
+    act(() => paperLayout.start?.());
+    const tick = frameLoop.postRender.at(-1);
+    act(() => tick?.());
+    expect(lighting.hasAttribute("hidden")).toBe(true);
+    paperRect = rect(40.4, 640.5, 240.8, 360.8);
+    act(() => tick?.());
+    expect(lighting.hasAttribute("hidden")).toBe(false);
+  });
+
   it("pins a document label to the top left and starts the paper beneath it", () => {
     render(
       <PaperCardProjection {...props} label="Resume">
