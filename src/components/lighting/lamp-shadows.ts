@@ -56,7 +56,7 @@ export const LAMP_TUCKED_ATTRIBUTE = "data-lamp-tucked";
  */
 export const LAMP_GLASS_ATTRIBUTE = "data-lamp-glass";
 
-/** Lamp shadow opacity multipliers for casters heavier than a sheet. */
+/** Lamp shadow opacity multipliers for DOM casters. */
 export const LAMP_DEPTH = {
   /**
    * Folder covers: dark boards with papers inside. Raising their lift
@@ -64,6 +64,7 @@ export const LAMP_DEPTH = {
    * cover got lighter; deepening it keeps its shape and reads ~40% darker.
    */
   folder: 1.6,
+  paper: 0.46,
 } as const;
 
 /** Heights above the desk, in canvas px, for each kind of caster. */
@@ -73,7 +74,7 @@ export const LAMP_LIFT = {
   card: 12,
   dragged: 28,
   /** Papers tucked in a closed folder lie almost flat. */
-  flatPaper: 4,
+  flatPaper: 1,
   /** The swag bag: a pouch of stickers, a few px thick when packed. */
   bag: 6,
   /** A folder's back panel lies on the desk under its papers. */
@@ -84,11 +85,8 @@ export const LAMP_LIFT = {
    * and the label seemed to hover over the sleeve.
    */
   label: 0.35,
-  /**
-   * A loose sheet of paper on the desk. At `card`'s 12 it threw the shadow of
-   * a block 12px thick, and stacked sheets read as heavy card.
-   */
-  paper: 6,
+  /** The curl casts its own shadow, so only the flat sheet lifts here. */
+  paper: 2,
   screenshot: 4,
   swag: 3,
 } as const;

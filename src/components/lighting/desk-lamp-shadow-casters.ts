@@ -122,7 +122,11 @@ export const collectDomCasters = (
     const screenScale = Math.sqrt(
       Math.abs(linear.a * linear.d - linear.b * linear.c)
     );
-    let opacity = readCasterOpacity(element, itemRoot, cache.styles);
+    // Apply attenuation before the light's intensity floor, for both the
+    // desk plane and shadows falling on the sheet underneath.
+    let opacity =
+      readCasterOpacity(element, itemRoot, cache.styles) *
+      Math.min(state.depth, 1);
     if (isStackCard && stackCover?.isConnected && opacity > 0.005) {
       opacity *= stackEmergence(
         rect,

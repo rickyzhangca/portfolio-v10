@@ -54,7 +54,7 @@ export const PAPER_STOCKS: Record<PaperKind, PaperStock> = {
   // sheet; 8-14px read as card stock and threw a heavy shadow under it.
   fibre: {
     curl: "corner",
-    curlLift: [4, 8],
+    curlLift: [2, 4],
     curlShare: [0.3, 0.45],
     gloss: 0,
     shade: true,
@@ -81,7 +81,7 @@ export const PAPER_STOCKS: Record<PaperKind, PaperStock> = {
   },
   smooth: {
     curl: "corner",
-    curlLift: [4, 8],
+    curlLift: [2, 4],
     curlShare: [0.3, 0.45],
     gloss: 0,
     shade: true,

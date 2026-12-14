@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { LAMP_LIFT } from "@/components/lighting/lamp-shadows";
+import { LAMP_DEPTH, LAMP_LIFT } from "@/components/lighting/lamp-shadows";
 import { PaperLighting } from "@/components/lighting/lit-paper";
 import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { useCanvasSession } from "@/context/canvas-session";
@@ -117,6 +117,7 @@ export function PaperCardProjection({
             : "drop-shadow-[0_16px_16px_rgba(0,0,0,0.12)] group-hover:drop-shadow-[0_12px_24px_rgba(0,0,0,0.24)]"
         )}
         data-lamp-contact
+        data-lamp-depth={LAMP_DEPTH.paper}
         data-lamp-shadow={
           shadow === "soft" ? LAMP_LIFT.flatPaper : LAMP_LIFT.paper
         }

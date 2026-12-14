@@ -4,6 +4,8 @@ Read this before changing the desk lamp (`desk-lamp.ts`, `DeskLampRoom`), lit su
 
 ## Current state
 
+Resume, About and article cards cast at 46% strength on the desk and on one another. The flat sheet sits 2px above the desk (1px tucked); only the corner lifts 2–4px and casts its own local shadow. Raising the whole sheet to match the curl gave the edges a heavy grey halo. Drag lift stays independent.
+
 The MacBook is gone (2026-12-13): the card, its stickers and notes, `macbook-renderer`, `macbook-shader.wgsl`, `lit-macbook` and the lid-normals bake were removed. Notes below that mention it (its shared GPU device, lid shading, sticker finishes) are history.
 
 The desk's surface is a baked laminate (2026-12-13), not procedural grain: `tools/blender/desk-laminate-bake.py` renders three tileable 4D noises on a Clifford torus in Cycles (a slow flatness swell, the press plate's 2px grain scaled to 0.0016 RMS slope, and sub-px stipple pooled into roughness, 0.62 ± 0.01) into `src/assets/desk/desk-laminate.webp` (RG slope, B roughness, 512px tile, one texel per desk px). `desk-laminate-map.ts` uploads it with a Toksvig mip chain (slope variance lost by averaging becomes roughness, so a zoomed-out desk does not shimmer), and `desk-shadow-shader.wgsl` reads it world-locked for both rigs: by day a relief term (`dot(n, L) / L.z - 1`, clamped to ±0.2) darkens or lights the overlay, all but nothing under an overhead lamp and a faint texture as it drops toward the desk; at night the baked normal and roughness drive the horizon strip's GGX sheen, replacing `deskNoiseGrad`'s `fwidth`-faded noise. `pnpm compare:bakes` checks the relief against Cycles.
