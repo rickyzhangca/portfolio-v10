@@ -1356,11 +1356,10 @@ fn ipadNightLit(s: IpadSurface, l: vec3f, env: vec3f) -> vec3f {
 
 // The screenshot covers the screen's top media box (MOSS_MEDIA_BOX, in
 // frame.theme.yz as world px: its inset and its foot), cropped to it; the rest
-// of the screen is a dim, blurred wallpaper of the same picture under the DOM
-// title and blurb. The picture's four corners take the screen's own radius
+// of the screen is solid obsidian under the DOM title and blurb. The picture's four corners take the screen's own radius
 // (frame.ipadBody.z), so its top ones sit exactly in the screen's corners.
 // Changing slides pages the pictures sideways as one strip,
-// SLIDE_GAP apart, as the iOS Photos app does; the wallpaper stays put.
+// SLIDE_GAP apart, as the iOS Photos app does.
 const SLIDE_GAP: f32 = 20.0;
 
 // The picture at screen uv (already shifted for paging): rgb, and how much of
@@ -1400,12 +1399,6 @@ fn mediaWindow(uv: vec2f, screenHalf: vec2f) -> f32 {
   return 1.0 - smoothstep(-0.6, 0.6, d);
 }
 
-// The dim, blurred wallpaper of a picture behind everything on the screen.
-fn screenWallpaper(tex: texture_2d<f32>, uv: vec2f, hasTex: f32) -> vec3f {
-  let echo = textureSampleLevel(tex, linSamp, clamp(uv, vec2f(0.02), vec2f(0.98)), 7.0).rgb;
-  return mix(OBSIDIAN, mix(OBSIDIAN, echo, 0.16), hasTex);
-}
-
 @fragment
 fn fs_main(in: VOut) -> @location(0) vec4f {
   let ipadOpacity = clamp(frame.ipadTilt.w, 0.0, 1.0);
@@ -1434,11 +1427,6 @@ fn fs_main(in: VOut) -> @location(0) vec4f {
   let ipadSurface = textureSample(ipadSurfaceTex, anisoSamp, spriteUvC);
   let curMedia = sampleScreenMedia(curTex, curUv, frame.slide.xy, frame.screenFlags.x, screenHalf);
   let prevMedia = sampleScreenMedia(prevTex, prevUv, frame.slide.zw, frame.screenFlags.y, screenHalf);
-  let wallpaper = mix(
-    screenWallpaper(prevTex, uv, frame.screenFlags.y),
-    screenWallpaper(curTex, uv, frame.screenFlags.x),
-    slideMix
-  );
   // Sample live sky & rolling clouds right behind and around the iPad for real environmental fusion!
   let screenUv = clamp(in.pos.xy / max(frame.viewportCam.xy, vec2f(1.0)), vec2f(0.002), vec2f(0.998));
   let envCloud = textureSampleLevel(cloudTex, linSamp, screenUv, 0.0).rgb;
@@ -1522,7 +1510,7 @@ fn fs_main(in: VOut) -> @location(0) vec4f {
   let inScreen = 1.0 - smoothstep(-aa, aa, dScreen);
   let mediaMask = mediaWindow(uv, screenHalf);
   let paged = mix(
-    mix(wallpaper, prevMedia.rgb, prevMedia.a * mediaMask),
+    mix(OBSIDIAN, prevMedia.rgb, prevMedia.a * mediaMask),
     curMedia.rgb,
     curMedia.a * mediaMask
   );
