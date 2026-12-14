@@ -166,7 +166,7 @@ export const measure = (
       // No one sees an off-screen surface warm up, nor one drawn while the
       // scene waits hidden for its first view, so it draws fully lit. Fading
       // in from the plain DOM look after the scene had risen read as the
-      // MacBook and ID-9 dimming in front of you at night.
+      // car and ID-9 dimming in front of you at night.
       intensity: isUnseen
         ? 1
         : easeOutCubic(Math.min(1, (now - fadeStart) / FADE_IN_MS)),

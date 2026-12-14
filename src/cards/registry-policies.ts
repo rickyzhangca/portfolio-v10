@@ -8,7 +8,7 @@
 export type ActivationType =
   | "none" // No activation behavior
   | "open-modal" // Opens a modal (resume, about)
-  | "toggle-focus"; // Toggles focused zoom state (macbook, street map)
+  | "toggle-focus"; // Toggles focused state (street map)
 
 /**
  * How a card responds to drag interactions
@@ -26,6 +26,6 @@ export interface InteractionPolicy {
   activate: ActivationType;
   /** How the card responds to drag */
   drag: DragPolicy;
-  /** Optional scale factor when focused (used by macbook) */
+  /** Optional scale factor when focused (none uses it now) */
   focusScale?: number;
 }

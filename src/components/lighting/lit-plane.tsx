@@ -67,7 +67,7 @@ export const LitPaperPlane = ({
     // Note: Do NOT register a rectangular `DeskCaster` box proxy here!
     // `desk-proxies` only supports box/circle/folder shapes, which would cast a
     // giant 416 x 232 tilted rectangle onto neighboring lower-z cards (RBC,
-    // Mintlify, MacBook). Instead, `LitPaperPlane`'s own 16-sample 3D mesh
+    // Mintlify). Instead, `LitPaperPlane`'s own 16-sample 3D mesh
     // shadow canvas (`zIndex: 6`) already casts the exact triangular origami
     // silhouette naturally onto both the desk and lower-z items underneath it,
     // while `receiverHeight` still receives shadows from higher-z items above.

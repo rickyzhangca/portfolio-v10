@@ -33,6 +33,8 @@ export const createMossScreen = (
         { binding: 4, resource: shared.anisoSampler },
         { binding: 5, resource: shared.linSampler },
         { binding: 6, resource: cloudView ?? shared.blankDark.createView() },
+        { binding: 7, resource: shared.ipadAlbedoTex.createView() },
+        { binding: 8, resource: shared.ipadSurfaceTex.createView() },
       ],
       layout: shared.ipadProLayout,
     });

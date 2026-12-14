@@ -1,0 +1,38 @@
+{
+  "asset": "id1-maps.webp",
+  "bake": "tools/blender/id1-bake.py",
+  "channels": {
+    "a": "coverage",
+    "b": "sRGB albedo, naming the finish",
+    "g": "normal y * 0.5 + 0.5 (y down)",
+    "r": "normal x * 0.5 + 0.5 (x right)"
+  },
+  "encoding": "webp-lossless",
+  "frame": {
+    "axes": "x right, y down",
+    "layers": "chassis above movers",
+    "pxPerTexel": 0.3333333333333333,
+    "space": "local px, straight-down orthographic camera",
+    "unitPx": [
+      382,
+      88
+    ]
+  },
+  "height": 576,
+  "sha256": "ec8a849cae156a72cb239614b2ecbded2d4244d7f0aca5b3f0eae94321abecf0",
+  "shared": {
+    "thickness": {
+      "file": "src/lib/id1.ts",
+      "name": "ID1_THICKNESS",
+      "value": 14
+    },
+    "wall": {
+      "file": "src/lib/id1.ts",
+      "name": "ID1_WALL",
+      "value": 11
+    }
+  },
+  "source": null,
+  "version": 1,
+  "width": 1170
+}

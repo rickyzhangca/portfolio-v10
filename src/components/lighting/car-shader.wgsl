@@ -60,6 +60,10 @@ fn vs(@builtin(vertex_index) index: u32) -> VertexOut {
 const PI = 3.14159265;
 const TAU = 6.2831853;
 const LAMP_COLOR = vec3f(1.0, 0.96, 0.89);
+const STEEL_LAMP_FRESNEL_GAIN = 0.78;
+const STEEL_LAMP_HIGHLIGHT_GAIN = 0.12;
+const STEEL_LAMP_DIFFUSE_KNEE = 0.4;
+const STEEL_LAMP_DIFFUSE_HEADROOM = 0.0001;
 // Cool room ambient tint: where warm direct light is occluded by Cycles
 // self-shadows, only the cooler ambient fill remains.
 const ROOM_TINT = vec3f(0.84, 0.90, 1.0);
@@ -71,7 +75,7 @@ const PRT_HEIGHT_RANGE = 80.0;
 const PRT_HEIGHT_MEAN = 46.41;
 const PRT_MAX_IRRADIANCE = 1.35;
 const PRT_CLAY_ALBEDO = 0.8;
-// As the MacBook's: blocked lamp light leaves the room's cooler light.
+// Blocked lamp light leaves the room's cooler light.
 const SHADOW_TINT = vec3f(0.11, 0.14, 0.23);
 const NOCTURNE_SHADOW_TINT = vec3f(0.008, 0.016, 0.031);
 const SHADOW_DEPTH = 1.16;
@@ -447,25 +451,41 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let specVis = selfVisibility(prtLamp, ao, nl) * rShadow.x;
     let alpha = roughness * roughness;
     let d = ggxBrushed(n, t, b, h, alpha, steel);
-    let f0 = mix(vec3f(0.04), clamp(base * 1.25, vec3f(0.0), vec3f(1.0)), metal);
+    let f0 = mix(vec3f(0.04), clamp(base * mix(1.25, STEEL_LAMP_FRESNEL_GAIN, steel), vec3f(0.0), vec3f(1.0)), metal);
     let fresnel = f0 + (vec3f(1.0) - f0) * pow(1.0 - lh, 5.0);
     let visibility = 1.0 / (4.0 * max(lh * lh, 0.1));
     let glint = min(d * visibility * nl, 24.0) * specVis;
     let specular = fresnel * glint * falloff * mix(0.45, 0.58, glass);
     let sheen = brushedSheen(n, t, b, h) * nl * falloff * steel * 0.34 * specVis;
-    let roomFill = (0.32 + 0.22 * aoNorm) * (1.0 - rShadow.y * 0.70);
+    // The studio photo already contains cabin occlusion. Relight against
+    // its baked sky visibility rather than multiplying that shadow twice.
+    let roomFill = 0.54 * (1.0 - rShadow.y * 0.70);
     // Shaded against what the bare desk gets from the same direction, as the
     // paper surfaces are: the room overlay already dims everything away from
     // the lamp, and applying the falloff in full here as well (with raw
     // irradiance, which falls with elevation) left the car near black
     // whenever the pointer was elsewhere. Distance still softens it.
-    let deskIrradiance = PRT_CLAY_ALBEDO * max(l.z, 0.25);
+    let deskIrradiance = PRT_CLAY_ALBEDO * max(l.z, 0.25) * max(aoNorm, 0.12);
     let prtContrast = pow(clamp(prtLamp / deskIrradiance, 0.0, 1.4), 1.15);
-    let lampDiffuse = prtContrast * mix(0.45, 1.0, falloff) * 1.05 * rShadow.x;
+    let lampDiffuseRaw = prtContrast * mix(0.45, 1.0, falloff) * 1.05 * rShadow.x;
+    // Brushed steel answers a close lamp with its specular streak, not by
+    // brightening diffusely: past the resting level its diffuse rolls off,
+    // so a near lamp no longer pushes whole panels into the shoulder, where
+    // the grain and panel gradients flattened into one plastic-looking plate.
+    let steelExcess = max(lampDiffuseRaw - STEEL_LAMP_DIFFUSE_KNEE, 0.0);
+    let steelDiffuse = min(lampDiffuseRaw, STEEL_LAMP_DIFFUSE_KNEE)
+      + steelExcess / (1.0 + steelExcess / STEEL_LAMP_DIFFUSE_HEADROOM);
+    let lampDiffuse = mix(lampDiffuseRaw, steelDiffuse, steel);
     let diffuseLight = (ROOM_TINT * roomFill + LAMP_COLOR * lampDiffuse) * mix(1.0, 0.94, metal);
-    let litRaw = base * diffuseLight + LAMP_COLOR * (specular + sheen) + glow;
-    let excess = max(litRaw - vec3f(0.85), vec3f(0.0));
-    lampLit = litRaw - excess + excess / (vec3f(1.0) + excess / 0.15) * 0.15;
+    let litRaw = base * diffuseLight
+      + LAMP_COLOR * (specular + sheen) * mix(1.0, STEEL_LAMP_HIGHLIGHT_GAIN, steel) + glow;
+    // Steel's shoulder sits above the lit panels and only catches highlights,
+    // capping them near 0.9 instead of glaring white.
+    let knee = mix(0.85, 0.78, steel);
+    let headroom = mix(0.15, 0.12, steel);
+    let excess = max(litRaw - vec3f(knee), vec3f(0.0));
+    lampLit = litRaw - excess
+      + excess / (vec3f(1.0) + excess / headroom) * mix(0.15, 1.0, steel);
   }
 
   // Nocturne Linear-HDR StudioRig + Cycles PRT + AgX path: dramatic raking

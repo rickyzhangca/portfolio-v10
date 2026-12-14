@@ -36,6 +36,9 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bake_common  # noqa: E402
+
 ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 
 
@@ -732,3 +735,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    bake_common.write_manifests(__file__)

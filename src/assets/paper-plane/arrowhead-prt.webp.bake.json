@@ -1,0 +1,20 @@
+{
+  "asset": "arrowhead-prt.webp",
+  "bake": "tools/blender/paper-plane-bake.py",
+  "channels": {
+    "r": "irradiance: sqrt(E / 1.35), 4 x 4 tiles (rows 0-1 front, 2-3 back)"
+  },
+  "encoding": "webp-lossy q90",
+  "frame": {
+    "lights": {
+      "ring": "suns at 30 degrees"
+    },
+    "space": "the sheet's UV"
+  },
+  "height": 1328,
+  "sha256": "822a021d3b85eaa49899d67c3226bb770defa9620064a0c93c2d47553ae8ace5",
+  "shared": {},
+  "source": null,
+  "version": 1,
+  "width": 1024
+}

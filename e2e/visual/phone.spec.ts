@@ -4,7 +4,7 @@ import { expectVisualSnapshot, waitForVisualFonts } from "./helpers";
 
 /**
  * The compact layout: one column, a bounded camera and Close pills. Phones
- * have no fun projects, swag, laptop, street map or time machine.
+ * have no fun projects, swag, street map or time machine.
  */
 const openDesk = async (page: Page) => {
   await page.goto("/");

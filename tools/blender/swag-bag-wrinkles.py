@@ -17,12 +17,16 @@ that remain are written to a grey PNG: one pixel per `STEP` local px of the
     -- src/assets/swag/bag-wrinkles.png
 """
 
+import os
 import random
 import sys
 
 import bmesh
 import bpy
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bake_common  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 OUT = ARGS[0] if ARGS else "/tmp/swag-bag-wrinkles.png"
@@ -188,3 +192,5 @@ print(
     f"pillow {heights.max():.1f}px, folds {folds.min():.2f}..{folds.max():.2f}px,"
     f" {COLS}x{ROWS} -> {OUT}"
 )
+if os.path.abspath(OUT) == bake_common.repo_path("src", "assets", "swag", "bag-wrinkles.png"):
+    bake_common.write_manifests(__file__)

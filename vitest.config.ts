@@ -23,7 +23,6 @@ export default defineConfig({
         "src/cards/about/**",
         "src/cards/cover/**",
         "src/cards/email/**",
-        "src/cards/macbook/**",
         "src/cards/profilepic/**",
         "src/cards/project/**",
         "src/cards/resume/**",

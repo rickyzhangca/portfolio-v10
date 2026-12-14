@@ -148,7 +148,7 @@ export const SingleCardItem = ({
           className={tw(
             "absolute top-0 left-0 will-change-transform",
             projectsPaper && "group",
-            // Under the desk lamp the lit laptop casts its own shadow.
+            // Under the desk lamp the lit badge, ID-9 and car cast their own.
             !(projectsPaper || isLampLit || drawsOwnShadow) &&
               "drop-shadow-[0_16px_16px_rgba(0,0,0,0.12)] transition-[filter] hover:drop-shadow-[0_12px_24px_rgba(0,0,0,0.24)]"
           )}

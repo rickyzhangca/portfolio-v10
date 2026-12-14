@@ -22,8 +22,8 @@ describe("moss media box", () => {
     expect(MOSS_MEDIA_BOX.height + MOSS_INFO_STRIP).toBe(MOSS_SCREEN_HEIGHT);
   });
 
-  it("pads the strip by what the line leaves, 20px at 1440 x 900", () => {
-    expect(getMossInfoPadding(1.25)).toBeCloseTo(20, 0);
+  it("pads the strip by what the line leaves, 23px at 1440 x 900", () => {
+    expect(getMossInfoPadding(1.25)).toBeCloseTo(23.3, 0);
     expect(getMossInfoPadding(1)).toBeGreaterThan(10);
     expect(getMossInfoPadding(2)).toBeGreaterThan(getMossInfoPadding(1.25));
   });

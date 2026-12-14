@@ -84,6 +84,11 @@ export const LAMP_LIFT = {
    * and the label seemed to hover over the sleeve.
    */
   label: 0.35,
+  /**
+   * A loose sheet of paper on the desk. At `card`'s 12 it threw the shadow of
+   * a block 12px thick, and stacked sheets read as heavy card.
+   */
+  paper: 6,
   screenshot: 4,
   swag: 3,
 } as const;

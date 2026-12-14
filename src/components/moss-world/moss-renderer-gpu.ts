@@ -2,10 +2,9 @@ import { getGpu } from "@/components/lighting/gpu";
 import {
   createMipGenerator,
   createMossAssets,
-  decodeIpadTexture,
-  loadIpadTexture,
 } from "./moss-renderer-gpu-assets";
 import type { SharedMossGpu } from "./moss-renderer-gpu-types";
+import { decodeIpadMaps, loadIpadMaps } from "./moss-renderer-ipad-maps";
 import { createMossLayouts } from "./moss-renderer-layouts";
 import {
   createMossBlurPipelines,
@@ -58,7 +57,7 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
       const { device, format } = await getGpu();
       const assets = createMossAssets(device);
       const layouts = createMossLayouts(device);
-      const bitmap = decodeIpadTexture();
+      const ipadImages = decodeIpadMaps();
       const pipelines = createMossPipelines(device, format, layouts);
       const mips = pipelines.mip.then((pipeline) =>
         createMipGenerator(
@@ -79,11 +78,11 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
           lightPipeline,
         ],
         generateMips,
-        { ipadChassisTex, ipadTexReady },
+        ipadMaps,
       ] = await Promise.all([
         pipelines.frames,
         mips,
-        loadIpadTexture(device, assets.blankDark, bitmap, mips),
+        loadIpadMaps(device, assets.blankDark, ipadImages, mips),
         submitNoise(device, layouts, assets, pipelines.noise),
       ]);
       let blur: ReturnType<typeof createMossBlurPipelines> | undefined;
@@ -116,10 +115,9 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
           volume ??= pipelines.volume();
           return volume;
         },
-        ipadChassisTex,
+        ...ipadMaps,
         ipadProLayout: layouts.ipadProLayout,
         ipadProPipeline,
-        ipadTexReady,
         linSampler: assets.linSampler,
         lightPipeline,
         nearSampler: assets.nearSampler,

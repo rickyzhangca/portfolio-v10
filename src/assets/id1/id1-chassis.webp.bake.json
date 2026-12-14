@@ -1,0 +1,30 @@
+{
+  "asset": "id1-chassis.webp",
+  "bake": "tools/blender/id1-bake.py",
+  "channels": {
+    "rgba": "AgX studio beauty render, straight alpha"
+  },
+  "encoding": "webp-lossy q88",
+  "frame": {
+    "axes": "x right, y down",
+    "pxPerTexel": 0.3333333333333333,
+    "space": "local px, straight-down orthographic camera"
+  },
+  "height": 288,
+  "sha256": "d181409081d9a887ac19a45a8bc4eb4291f3cf0d968879965cc094fc5ab7fa05",
+  "shared": {
+    "thickness": {
+      "file": "src/lib/id1.ts",
+      "name": "ID1_THICKNESS",
+      "value": 14
+    },
+    "wall": {
+      "file": "src/lib/id1.ts",
+      "name": "ID1_WALL",
+      "value": 11
+    }
+  },
+  "source": null,
+  "version": 1,
+  "width": 1170
+}

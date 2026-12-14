@@ -1,0 +1,24 @@
+{
+  "asset": "basic-dart-maps.webp",
+  "bake": "tools/blender/paper-plane-bake.py",
+  "channels": {
+    "a": "ambient occlusion, dilated across seams",
+    "b": "paper stack optical density",
+    "g": "camber and crease slope y (0.5 flat)",
+    "r": "camber and crease slope x (0.5 flat)"
+  },
+  "encoding": "webp-lossy q94",
+  "frame": {
+    "sheetPx": [
+      306,
+      396
+    ],
+    "space": "the sheet's UV, front over back"
+  },
+  "height": 1328,
+  "sha256": "2719b52fc86f8e0f8cf50733c78a3a5ca2f8263316fd1e374053dc33017bc278",
+  "shared": {},
+  "source": null,
+  "version": 1,
+  "width": 512
+}

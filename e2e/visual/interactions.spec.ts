@@ -91,19 +91,6 @@ test.describe("hover and press", () => {
     await hoverCentre(page, card);
     await expectVisualSnapshot(page, "hover-article-card.png");
   });
-
-  test("captures a laptop sticker note", async ({ page }) => {
-    const laptop = button(page, "Open macbook");
-    const restingWidth = (await laptop.boundingBox())?.width ?? 0;
-    await laptop.press("Enter");
-    await laptop.evaluate((element) => element.blur());
-    await expect
-      .poll(async () => (await laptop.boundingBox())?.width ?? 0)
-      .toBeGreaterThan(restingWidth * 1.5);
-    await hoverCentre(page, page.locator("[data-sticker-src]").first());
-    await expect(page.locator('[data-slot="tooltip-popup"]')).toHaveCount(1);
-    await expectVisualSnapshot(page, "hover-laptop-sticker.png");
-  });
 });
 
 test.describe("inside opened items", () => {

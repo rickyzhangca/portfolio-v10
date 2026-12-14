@@ -6,7 +6,7 @@ const TRANSLATION = "/writing/cn/ephemeral-design";
 const MODALS = /\/assets\/document-modals-.*\.js$/u;
 const DESKTOP = /\/assets\/app-desktop-.*\.js$/u;
 const LAMP =
-  /\/assets\/(?:lamp-desk-.*\.js|(?:id1-prt|id1-maps|arrowhead-prt|lid-normals)-.*\.webp|delorean-prt-.*\.avif)$/u;
+  /\/assets\/(?:lamp-desk-.*\.js|(?:id1-prt|id1-maps|arrowhead-prt)-.*\.webp|delorean-prt-.*\.avif)$/u;
 const ALT_PHOTO = /\/assets\/ricky-alt-.*\.webp$/u;
 const STORYBOOK_PREVIEW = /\/assets\/storybook-preview-.*\.webp$/u;
 const STORYBOOK_FULL = /\/assets\/storybook-(?!preview-).*\.webp$/u;

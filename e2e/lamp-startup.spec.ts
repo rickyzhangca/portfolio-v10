@@ -1,11 +1,10 @@
 import { expect } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 
-const DESK_RENDERER = /\/assets\/(?:badge|car|id1|macbook)-renderer-.*\.js$/u;
+const DESK_RENDERER = /\/assets\/(?:badge|car|id1)-renderer-.*\.js$/u;
 const LAMP_MODULE = /\/assets\/lamp-desk-.*\.js$/u;
 const CAR_PRT = /\/assets\/delorean-prt-.*\.avif$/u;
 const ID_PRT = /\/assets\/id1-prt-.*\.webp$/u;
-const LID = /\/assets\/macbook-.*\.webp$/u;
 
 test.use({
   channel: "chromium",
@@ -110,7 +109,7 @@ test("visible textures start before the lamp module arrives and share DOM image 
     "data-lighting",
     "nocturne"
   );
-  for (const pattern of [CAR_PRT, ID_PRT, LID]) {
+  for (const pattern of [CAR_PRT, ID_PRT]) {
     expect(urls.filter((url) => pattern.test(url))).toHaveLength(1);
   }
 });

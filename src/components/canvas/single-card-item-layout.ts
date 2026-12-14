@@ -31,13 +31,12 @@ export const getSingleCardLayout = (
   const projectsPaper = interactionPolicy.activate === "open-modal";
   const isLampLit =
     isLampOn &&
-    (item.card.kind === "macbook" ||
-      item.card.kind === "profilepic" ||
+    (item.card.kind === "profilepic" ||
       item.card.kind === "id1" ||
       item.card.kind === "timecar");
   // The street map's cover and unfolded sheet cast their own shadows.
   const drawsOwnShadow = item.card.kind === "streetmap";
-  // Papers cast from their own surface; the lit laptop, badge and ID-1 draw
+  // Papers cast from their own surface; the lit badge, ID-1 and car draw
   // their own shadows.
   let castShadowLift: number | undefined;
   if (!(projectsPaper || isLampLit || drawsOwnShadow)) {

@@ -12,7 +12,6 @@ export const AnalyticsEvents = {
   STACK_EXPAND: "stack_expand",
   STACK_CLOSE: "stack_close",
   CANVAS_REARRANGEMENT: "canvas_rearrangement",
-  MACBOOK_ZOOM: "macbook_zoom",
   STREETMAP_TOGGLE: "streetmap_toggle",
   KEYBOARD_ESCAPE: "keyboard_escape",
   TIME_MACHINE_OPEN: "time_machine_open",
@@ -43,10 +42,9 @@ interface AnalyticsEventProperties {
     close_method: "close_button" | "keyboard" | "outside_click";
   };
   canvas_rearrangement: { items_moved: number };
-  macbook_zoom: { direction: "in" | "out" };
   streetmap_toggle: { direction: "open" | "close" };
   keyboard_escape: {
-    context: "modal" | "stack" | "macbook" | "streetmap";
+    context: "modal" | "stack" | "streetmap";
   };
   time_machine_open: Record<string, never>;
   time_machine_version_open: { version: string };

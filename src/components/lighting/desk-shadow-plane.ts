@@ -1,4 +1,5 @@
 import { subscribeLamp, wakeLamp } from "./desk-lamp";
+import { loadLaminateMapOrFlat } from "./desk-laminate-map";
 import { setDeskShadowPlaneReady } from "./desk-proxies";
 import { type EntranceMeta, TOTAL_FLOATS } from "./desk-shadow-plane-entrance";
 import { createShadowPlaneUpdate } from "./desk-shadow-plane-update";
@@ -44,12 +45,30 @@ export const runDeskShadowPlane = (
     if (abort.signal.aborted) {
       return;
     }
+    const laminate = await loadLaminateMapOrFlat(gpu.device);
+    if (abort.signal.aborted) {
+      laminate.destroy();
+      return;
+    }
     const buffer = gpu.device.createBuffer({
       size: TOTAL_FLOATS * 4,
       usage: UNIFORM_USAGE,
     });
     const bindGroup = gpu.device.createBindGroup({
-      entries: [{ binding: 0, resource: { buffer } }],
+      entries: [
+        { binding: 0, resource: { buffer } },
+        { binding: 1, resource: laminate.createView() },
+        {
+          binding: 2,
+          resource: gpu.device.createSampler({
+            addressModeU: "repeat",
+            addressModeV: "repeat",
+            magFilter: "linear",
+            minFilter: "linear",
+            mipmapFilter: "linear",
+          }),
+        },
+      ],
       layout: pipeline.getBindGroupLayout(0),
     });
     const context = configureCanvas(canvas, gpu);
@@ -63,6 +82,7 @@ export const runDeskShadowPlane = (
       setDeskShadowPlaneReady(false);
       context.unconfigure();
       buffer.destroy();
+      laminate.destroy();
     };
 
     setDeskShadowPlaneReady(true);

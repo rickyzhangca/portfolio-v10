@@ -42,8 +42,6 @@ export interface MossFloorV3Manifest {
   texelsPerPx: number;
   textures: {
     preview: string;
-    shade: string;
-    sun: string;
     texHeight: number;
     texWidth: number;
   };

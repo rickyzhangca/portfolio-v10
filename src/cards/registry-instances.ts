@@ -4,7 +4,6 @@ import type {
   CoverCardContent,
   FolderCoverCardContent,
   Id1CardContent,
-  MacbookCardContent,
   ProfilePicCardContent,
   ProjectCardContent,
   StickyNoteCardContent,
@@ -81,11 +80,6 @@ export interface ProfilePicCardInstance extends BaseCardInstance {
   kind: "profilepic";
 }
 
-export interface MacbookCardInstance extends BaseCardInstance {
-  content: MacbookCardContent;
-  kind: "macbook";
-}
-
 export interface FunProjectCardInstance extends BaseCardInstance {
   content: Record<string, never>;
   kind: "funproject";
@@ -119,7 +113,6 @@ export type CardInstance =
   | Id1CardInstance
   | StickyNoteCardInstance
   | ProfilePicCardInstance
-  | MacbookCardInstance
   | FunProjectCardInstance
   | SwagCoverCardInstance
   | StreetmapCardInstance

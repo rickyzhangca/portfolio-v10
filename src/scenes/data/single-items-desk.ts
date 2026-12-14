@@ -1,10 +1,3 @@
-import animeSticker from "@/assets/macbook/anime.webp";
-import badmintonSticker from "@/assets/macbook/badminton.webp";
-import catSticker from "@/assets/macbook/cat.webp";
-import gameSticker from "@/assets/macbook/game.webp";
-import hackathonSticker from "@/assets/macbook/hackathon.webp";
-import marathonSticker from "@/assets/macbook/marathon.webp";
-import turtleSticker from "@/assets/macbook/turtle.webp";
 import streetmapCover from "@/assets/streetmap/cover.webp";
 import streetmapCover2x from "@/assets/streetmap/cover-2x.webp";
 import { shuffledSwags } from "@/assets/swag/swag";
@@ -19,82 +12,10 @@ import type {
   CanvasSwagStackItem,
 } from "@/types/canvas";
 
-export const macbookItem: CanvasSingleItem = {
-  id: "macbook-item",
-  kind: "single",
-  position: { x: 1200, y: 688 },
-  zIndex: 3,
-  card: {
-    id: "macbook-card",
-    kind: "macbook",
-    size: { width: 345, height: 244 },
-    content: {
-      stickers: [
-        {
-          src: animeSticker,
-          description: "I'm a seasoned anime fan",
-          x: 12,
-          y: 32.3,
-          width: 88,
-          height: 218,
-        },
-        {
-          src: badmintonSticker,
-          description: "I love playing badminton!",
-          x: 84,
-          y: 19.7,
-          width: 120,
-          height: 120,
-        },
-        {
-          src: catSticker,
-          description: "I love my long-haired grey cat",
-          x: 30,
-          y: 77.8,
-          width: 327,
-          height: 147,
-        },
-        {
-          src: gameSticker,
-          description: "I play a lot of Cities: Skylines 2",
-          x: 36,
-          y: 17.2,
-          width: 185,
-          height: 92,
-        },
-        {
-          src: hackathonSticker,
-          description: "I love hackathons, sometimes as a judge too",
-          x: 85,
-          y: 62.6,
-          width: 120,
-          height: 120,
-        },
-        {
-          src: marathonSticker,
-          description: "I have run 7 marathons since 2023",
-          x: 60,
-          y: 22.2,
-          width: 215,
-          height: 105,
-        },
-        {
-          src: turtleSticker,
-          description: "Two turtles are sunbathing next to me",
-          x: 72,
-          y: 80.3,
-          width: 109,
-          height: 102,
-        },
-      ],
-    },
-  },
-};
-
 export const funProjectsItem: CanvasFunStackItem = {
   id: "fun-projects-stack",
   kind: "funstack",
-  position: { x: 664, y: 558 },
+  position: { x: 646, y: 522 },
   zIndex: 6,
   card: {
     id: "fun-projects-card",
@@ -107,7 +28,7 @@ export const funProjectsItem: CanvasFunStackItem = {
 export const swagItem: CanvasSwagStackItem = {
   id: "swag-stack",
   kind: "swagstack",
-  position: { x: 886, y: 928 },
+  position: { x: 1061, y: 836 },
   zIndex: 7,
   cover: {
     id: "swag-cover",
@@ -124,7 +45,7 @@ export const swagItem: CanvasSwagStackItem = {
 export const streetmapItem: CanvasSingleItem = {
   id: "streetmap-item",
   kind: "single",
-  position: { x: 1268, y: 980 },
+  position: { x: 1341, y: 803 },
   zIndex: 2,
   card: {
     id: "streetmap-card",
@@ -150,7 +71,7 @@ export const streetmapItem: CanvasSingleItem = {
 export const timecarItem: CanvasSingleItem = {
   id: "timecar-item",
   kind: "single",
-  position: { x: 900, y: 1214 },
+  position: { x: 1012, y: 1124 },
   zIndex: 3,
   card: {
     id: "timecar-card",

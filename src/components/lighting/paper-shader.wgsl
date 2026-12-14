@@ -49,6 +49,18 @@ struct Paper {
 @group(0) @binding(0) var<uniform> paper: Paper;
 @group(0) @binding(1) var reliefMap: texture_2d<f32>;
 @group(0) @binding(2) var reliefSampler: sampler;
+// How paper lies on the desk, settled by Blender's cloth solver
+// (tools/blender/paper-curl-bake.py): the sheet's tile (curling toward its
+// bottom-right corner) beside the sticky note's (lifting at its foot), each
+// over the sheet plus CURL_MAP_MARGIN of its size: height over its peak,
+// its slopes per frame width and height, and the desk's AO (contact shadow).
+// 1 x 1 when it failed to load: the analytic curl below stands in.
+@group(0) @binding(3) var curlMap: texture_2d<f32>;
+
+const CURL_MAP_MARGIN = 0.18;
+// How dark the desk's contact shadow beside a sheet goes, day and night.
+const CONTACT_DAY = 0.05;
+const CONTACT_NIGHT = 0.08;
 
 struct VertexOut {
   @builtin(position) position: vec4f,
@@ -220,8 +232,46 @@ fn wrinkleSlope(p: vec2f, footprint: f32) -> vec2f {
   return (coarse + 0.45 * fine) * WRINKLE_TILT;
 }
 
+struct CurlSample {
+  // Height in local px and its slope.
+  field: vec3f,
+  // The desk's ambient occlusion here, 1 open.
+  contact: f32,
+}
+
+// The baked curl: mirrored so the sheet's tile curls toward this sheet's
+// corner, scaled by its own lift.
+fn bakedCurl(p: vec2f) -> CurlSample {
+  var out: CurlSample;
+  out.field = vec3f(0.0);
+  out.contact = 1.0;
+  let isSticky = paper.kind >= 0.5;
+  let flip = (paper.curlCorner < paper.size * 0.5) & vec2<bool>(!isSticky);
+  let q = select(p, paper.size - p, flip);
+  let span = 1.0 + 2.0 * CURL_MAP_MARGIN;
+  let frame = (q / max(paper.size, vec2f(1.0)) + vec2f(CURL_MAP_MARGIN)) / span;
+  if (any(frame < vec2f(0.0)) || any(frame > vec2f(1.0))) {
+    return out;
+  }
+  let texels = vec2f(textureDimensions(curlMap));
+  let tileWidth = texels.x * 0.5;
+  let u = clamp(frame.x * tileWidth, 0.5, tileWidth - 0.5) + select(0.0, tileWidth, isSticky);
+  let t = textureSampleLevel(curlMap, reliefSampler, vec2f(u / texels.x, frame.y), 0.0);
+  let slope = t.yz * paper.curl / (span * max(paper.size, vec2f(1.0)));
+  out.field = vec3f(t.x * paper.curl, select(slope, -slope, flip));
+  out.contact = t.w;
+  return out;
+}
+
+fn hasCurlMap() -> bool {
+  return textureDimensions(curlMap).x > 1u;
+}
+
 // Curl height and its slope.
 fn curlField(p: vec2f) -> vec3f {
+  if (hasCurlMap()) {
+    return bakedCurl(p).field;
+  }
   var t = 0.0;
   var dt = vec2f(0.0);
   if (paper.kind < 0.5) {
@@ -500,8 +550,14 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let shift = toward * reach / max(length(toward), 0.0001);
   let occluded = smoothstep(softness, -softness, roundedBox(p + shift));
   let marginFade = mix(1.0, 1.0 - smoothstep(max(margin - 4.0, 0.0), margin, max(sd, 0.0)), nocturne);
-  let shadow = occluded * marginFade * smoothstep(0.0, 2.0, lift)
+  var shadow = occluded * marginFade * smoothstep(0.0, 2.0, lift)
     * mix(0.06 + 0.16 * falloff, 0.20 + 0.22 * falloff, nocturne) * paper.intensity;
+  // Where the sheet meets the desk the room's light cannot reach under it:
+  // the baked AO beside its resting edges (and fading where it lifts).
+  if (hasCurlMap() && coverage < 1.0) {
+    let contact = (1.0 - bakedCurl(p).contact) * mix(CONTACT_DAY, CONTACT_NIGHT, nocturne);
+    shadow = 1.0 - (1.0 - shadow) * (1.0 - contact * marginFade * paper.intensity);
+  }
 
   // Premultiplied normal blend: Lamp mode darkens white paper; Nocturne mode
   // illuminates dark archival paper while keeping receiver & curl shadows deep.

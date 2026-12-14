@@ -29,7 +29,7 @@ export const useCloseButton = (
   return handleCloseClick;
 };
 
-/** The phone's Close pill, shown while a stack or the focused laptop is open. */
+/** The phone's Close pill, shown while a stack or a focused card is open. */
 export const renderCloseButton = (
   showCloseButton: boolean,
   onClick: () => void

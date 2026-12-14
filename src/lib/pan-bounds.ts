@@ -84,8 +84,8 @@ interface CompactPanBoundsOptions {
 /**
  * Phones show one column, so the camera may not wander into empty canvas: the
  * resting scene scrolls from its top to its last card, an opened folder across
- * its own cards, and the focused laptop across its enlarged body. Sideways
- * movement is otherwise locked, so `x` is only returned for the laptop.
+ * its own cards, and a focused card across its enlarged body. Sideways
+ * movement is otherwise locked, so `x` is only returned for a focused card.
  * Returns null on layouts that keep free panning.
  */
 export const getCompactPanBounds = ({

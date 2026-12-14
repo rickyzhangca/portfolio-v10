@@ -60,12 +60,15 @@ export const getInitialCanvasViewport = (
   const sceneWidth = bounds.right - bounds.left;
   const sceneHeight = bounds.bottom - bounds.top;
   const sidePadding = (viewportWidth - sceneWidth) / 2;
+  // Whole pixels: a scene an odd number of px wider than the screen centred
+  // on a half pixel, and Chromium then rasterised its text inconsistently.
   return {
-    positionX: sidePadding >= 0 ? sidePadding - bounds.left : 0,
-    positionY:
+    positionX: Math.round(sidePadding >= 0 ? sidePadding - bounds.left : 0),
+    positionY: Math.round(
       viewportHeight >= sceneHeight
         ? (viewportHeight - sceneHeight) / 2 - bounds.top
-        : getTopPadding(sidePadding, bounds.top) - bounds.top,
+        : getTopPadding(sidePadding, bounds.top) - bounds.top
+    ),
     scale: 1,
   };
 };

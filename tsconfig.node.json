@@ -27,5 +27,7 @@
     "vitest.config.ts",
     "react-router.config.ts",
     "tools/**/*.ts"
-  ]
+  ],
+  // Drive a browser page: type-checked with the DOM in tsconfig.browser-tests.
+  "exclude": ["tools/compare-bakes.ts", "tools/compare-bakes-page.ts"]
 }

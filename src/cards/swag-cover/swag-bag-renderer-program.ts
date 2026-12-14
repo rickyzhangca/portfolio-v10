@@ -15,13 +15,13 @@ import {
   FILM_ROWS,
 } from "@/lib/swag-bag";
 import { compile, createTexture } from "./swag-bag-renderer-gl";
-import type { BagFolds } from "./swag-bag-renderer-types";
+import type { BagFolds, BagMaps } from "./swag-bag-renderer-types";
 import { SWAG_BAG_FRAGMENT, SWAG_BAG_VERTEX } from "./swag-bag-shader";
 
 /** Builds the bag's program, quad, textures and static uniforms. */
 export const createBagProgram = (
   gl: WebGL2RenderingContext,
-  folds: BagFolds
+  { folds, process }: BagMaps
 ) => {
   const program = gl.createProgram();
   const vertex = compile(gl, gl.VERTEX_SHADER, SWAG_BAG_VERTEX);
@@ -57,12 +57,14 @@ export const createBagProgram = (
     film: createTexture(gl),
     folds: createTexture(gl),
     print: createTexture(gl),
+    process: createTexture(gl),
   };
   const units: [keyof typeof textures, string][] = [
     ["film", "uFilm"],
     ["contents", "uContents"],
     ["print", "uPrint"],
     ["folds", "uFolds"],
+    ["process", "uProcess"],
   ];
   units.forEach(([, name], unit) => {
     gl.uniform1i(uniform(name), unit);
@@ -92,13 +94,8 @@ export const createBagProgram = (
     BAG_SLIT_DEPTH,
     BAG_ZIP_BAND
   );
-  gl.uniform2f(
-    uniform("uFoldGrid"),
-    folds.image.naturalWidth,
-    folds.image.naturalHeight
-  );
-  gl.uniform1f(uniform("uFoldCell"), folds.cell);
-  gl.uniform1f(uniform("uFoldScale"), folds.levels);
+  setMapUniforms(gl, uniform, "Fold", folds);
+  setMapUniforms(gl, uniform, "Process", process);
   const locations = {
     ambient: uniform("uAmbient"),
     rigScale: uniform("uRigScale"),
@@ -131,9 +128,37 @@ export const createBagProgram = (
     null
   );
 
-  // The folds are data: no colour conversion, no premultiplying.
-  gl.activeTexture(gl.TEXTURE3);
-  gl.bindTexture(gl.TEXTURE_2D, textures.folds);
+  uploadMap(gl, 3, textures.folds, folds);
+  uploadMap(gl, 4, textures.process, process);
+  return { locations, program, quad, textures, units, vao };
+};
+
+export type BagProgram = ReturnType<typeof createBagProgram>;
+
+const setMapUniforms = (
+  gl: WebGL2RenderingContext,
+  uniform: (name: string) => WebGLUniformLocation | null,
+  name: "Fold" | "Process",
+  map: BagFolds
+) => {
+  gl.uniform2f(
+    uniform(`u${name}Grid`),
+    map.image.naturalWidth,
+    map.image.naturalHeight
+  );
+  gl.uniform1f(uniform(`u${name}Cell`), map.cell);
+  gl.uniform1f(uniform(`u${name}Scale`), map.levels);
+};
+
+/** A baked height map is data: no colour conversion, no premultiplying. */
+const uploadMap = (
+  gl: WebGL2RenderingContext,
+  unit: number,
+  texture: WebGLTexture,
+  map: BagFolds
+) => {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.texImage2D(
     gl.TEXTURE_2D,
@@ -141,13 +166,10 @@ export const createBagProgram = (
     gl.RGBA,
     gl.RGBA,
     gl.UNSIGNED_BYTE,
-    folds.image
+    map.image
   );
   gl.pixelStorei(
     gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,
     gl.BROWSER_DEFAULT_WEBGL
   );
-  return { locations, program, quad, textures, units, vao };
 };
-
-export type BagProgram = ReturnType<typeof createBagProgram>;

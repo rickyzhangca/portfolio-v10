@@ -33,8 +33,7 @@ const EDGE_MARGIN_PX = 16;
 const SIDE_FLIP_THRESHOLD_PX = 220;
 
 /**
- * Single shared cursor-following tooltip for stickers: Swag and the MacBook's
- * sticker notes. Tracks mouse movement directly via DOM transforms for 120fps
+ * Single shared cursor-following tooltip for the swag stickers. Tracks mouse movement directly via DOM transforms for 120fps
  * zero-rerender gliding, and anchors cleanly beside the sticker for keyboard
  * focus and touch taps.
  */

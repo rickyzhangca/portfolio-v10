@@ -20,7 +20,6 @@ describe("createCompactScene", () => {
   it("keeps every card of the desktop scene except the phone-hidden ones", () => {
     const hidden = new Set([
       "timecar-item",
-      "macbook-item",
       "streetmap-item",
       "fun-projects-stack",
       "swag-stack",

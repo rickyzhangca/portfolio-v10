@@ -160,13 +160,8 @@ describe("Canvas interaction contracts", () => {
     fireEvent.mouseUp(screen.getByText("Drag streetmap-item"));
     expect(timecar.dataset.obscured).toBe("false");
 
-    // Focusing the street map or MacBook, or expanding a stack, obscures the car.
+    // Focusing the street map or expanding a stack obscures the car.
     fireEvent.click(screen.getByText("streetmap-item"));
-    expect(timecar.dataset.obscured).toBe("true");
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(timecar.dataset.obscured).toBe("false");
-
-    fireEvent.click(screen.getByText("macbook-item"));
     expect(timecar.dataset.obscured).toBe("true");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(timecar.dataset.obscured).toBe("false");

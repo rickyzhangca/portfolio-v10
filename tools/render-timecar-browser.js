@@ -91,7 +91,9 @@ override(
 );
 const normals = renderData();
 override((material) => {
-  const glass = material.transparent && !material.map && material.opacity < 0.6;
+  const glass =
+    material.transmission > 0 ||
+    (material.transparent && !material.map && material.opacity < 0.6);
   return new MeshBasicMaterial({
     color: new Color(
       glass ? 0 : material.metalness,

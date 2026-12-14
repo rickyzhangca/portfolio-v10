@@ -27,8 +27,6 @@ export const FLOOR: MossFloorV3Manifest = {
   texelsPerPx: 2.4,
   textures: {
     preview: "moss-preview.webp",
-    shade: "moss-shade.webp",
-    sun: "moss-sun.webp",
     texHeight: 3840,
     texWidth: 5760,
   },

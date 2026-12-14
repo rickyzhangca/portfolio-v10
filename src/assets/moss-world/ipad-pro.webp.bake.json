@@ -1,0 +1,20 @@
+{
+  "asset": "ipad-pro.webp",
+  "bake": "tools/blender/ipad-pro-bake.py",
+  "channels": {
+    "rgba": "Cycles studio render, straight alpha"
+  },
+  "encoding": "webp-lossy",
+  "frame": {
+    "space": "world px, straight down; ipad-pro.json gives the sprite and screen rects"
+  },
+  "height": 1368,
+  "sha256": "64fb32f3b945e7ce58d96f14877bfb39ea17a6d4ef48ad5cfc5e37c3da115ffe",
+  "shared": {},
+  "source": {
+    "from": "$BAKE_SOURCES",
+    "model": "ipad-pro-pre-2025/*.usdz (12.9-inch, 6th generation)"
+  },
+  "version": 1,
+  "width": 1747
+}

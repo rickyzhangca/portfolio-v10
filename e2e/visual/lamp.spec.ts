@@ -1,6 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "../fixtures";
-import { expectVisualSnapshot, waitForVisualFonts } from "./helpers";
+import {
+  expectVisualSnapshot,
+  waitForVisualFonts,
+  waitForVisualStability,
+} from "./helpers";
 
 /**
  * The desk as desktop Chromium and Safari show it: lit by the WebGPU lamp, by
@@ -44,6 +48,38 @@ for (const scheme of ["light", "dark"] as const) {
       await expectVisualSnapshot(page, `lamp-${scheme}-desk.png`);
     });
 
+    test("captures the silver time machine", async ({ page }) => {
+      await openLitDesk(page, scheme);
+      await page.mouse.move(720, 500);
+      await page.mouse.wheel(150, 520);
+      await page.mouse.move(0, 0);
+      const car = page.getByRole("button", {
+        name: "Time travel to earlier portfolios",
+      });
+      await expect(car).toBeInViewport();
+      await waitForVisualStability(page);
+      await expect.soft(car).toHaveScreenshot(`lamp-${scheme}-timecar.png`, {
+        threshold: 0.03,
+      });
+      await expect.soft(car).toMatchAriaSnapshot({
+        name: `lamp-${scheme}-timecar.aria.yml`,
+      });
+      if (scheme === "light") {
+        const box = await car.boundingBox();
+        if (!box) {
+          throw new Error("The time machine has no visible bounds");
+        }
+        await page.mouse.move(box.x + box.width * 0.22, box.y - 8);
+        await waitForVisualStability(page);
+        await expect.soft(car).toHaveScreenshot("lamp-light-timecar-near.png", {
+          threshold: 0.03,
+        });
+        await expect.soft(car).toMatchAriaSnapshot({
+          name: "lamp-light-timecar.aria.yml",
+        });
+      }
+    });
+
     test("captures the lit GitHub stack", async ({ page }) => {
       await openLitDesk(page, scheme);
       await expandByKeyboard(page, "Toggle GitHub");
@@ -60,21 +96,6 @@ for (const scheme of ["light", "dark"] as const) {
       await openLitDesk(page, scheme);
       await expandByKeyboard(page, "Toggle swag collection");
       await expectVisualSnapshot(page, `lamp-${scheme}-swag-expanded.png`);
-    });
-
-    test("captures the lit focused laptop", async ({ page }) => {
-      await openLitDesk(page, scheme);
-      const laptop = page.getByRole("button", {
-        name: "Open macbook",
-        exact: true,
-      });
-      const restingWidth = (await laptop.boundingBox())?.width ?? 0;
-      await laptop.press("Enter");
-      await laptop.evaluate((element) => element.blur());
-      await expect
-        .poll(async () => (await laptop.boundingBox())?.width ?? 0)
-        .toBeGreaterThan(restingWidth * 1.5);
-      await expectVisualSnapshot(page, `lamp-${scheme}-laptop-focused.png`);
     });
 
     test("captures an article reader over the lit desk", async ({ page }) => {

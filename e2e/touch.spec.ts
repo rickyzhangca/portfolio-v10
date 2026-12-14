@@ -52,7 +52,6 @@ test("the first screen is a single column that fits the phone", async ({
     [
       "Toggle fun projects",
       "Toggle swag collection",
-      "Open macbook",
       "Time travel to earlier portfolios",
     ].map((name) =>
       expect(page.getByRole("button", { name, exact: true })).toHaveCount(0)

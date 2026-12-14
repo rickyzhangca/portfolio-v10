@@ -4,5 +4,4 @@ export { DeskLampRoom } from "./desk-lamp-room";
 export { LitBadge } from "./lit-badge";
 export { LitCar } from "./lit-car";
 export { LitId1 } from "./lit-id1";
-export { LitMacbook } from "./lit-macbook";
 export { LitPaperPlane } from "./lit-plane";

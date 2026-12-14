@@ -118,16 +118,16 @@ describe("Canvas interaction contracts", () => {
       expect(screen.getByTestId("stack").dataset.dragDisabled).toBe("false");
     });
 
-    it("pans vertically only in the single-column layout, except around the focused laptop", () => {
-      const macbook = initialItems.find(
-        (item) => item.kind === "single" && item.card.kind === "macbook"
+    it("pans vertically only in the single-column layout, except around a focused card", () => {
+      const streetmap = initialItems.find(
+        (item) => item.kind === "single" && item.card.kind === "streetmap"
       );
-      if (!macbook) {
-        throw new Error("Missing macbook scene fixture");
+      if (!streetmap) {
+        throw new Error("Missing street map scene fixture");
       }
       render(
         <Canvas
-          initialItems={[macbook, stack()]}
+          initialItems={[streetmap, stack()]}
           layout={getCanvasLayout(390)}
         />
       );
@@ -136,7 +136,7 @@ describe("Canvas interaction contracts", () => {
       expect(transform.lockAxisX).toBe(true);
       fireEvent.keyDown(window, { key: "Escape" });
       settle();
-      fireEvent.click(screen.getByText(macbook.id));
+      fireEvent.click(screen.getByText(streetmap.id));
       expect(transform.lockAxisX).toBe(false);
     });
 

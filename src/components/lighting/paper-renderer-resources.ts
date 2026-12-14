@@ -1,4 +1,5 @@
 import { cachePerDevice, compileShader, createQuadPipeline } from "./gpu";
+import { loadCurlMapOrNone } from "./paper-curl-map";
 import shaderSource from "./paper-shader.wgsl?raw";
 import { buildLitShaderCode } from "./receiver-shadows";
 
@@ -13,7 +14,7 @@ export const getPaperResources = cachePerDevice(async (gpu) => {
     gpu.device,
     buildLitShaderCode(shaderSource)
   );
-  const [pipeline, bakePipeline] = await Promise.all([
+  const [pipeline, bakePipeline, curlMap] = await Promise.all([
     createQuadPipeline(gpu, module),
     gpu.device.createRenderPipelineAsync({
       fragment: {
@@ -25,6 +26,7 @@ export const getPaperResources = cachePerDevice(async (gpu) => {
       primitive: { topology: "triangle-strip" },
       vertex: { entryPoint: "vs", module },
     }),
+    loadCurlMapOrNone(gpu.device),
   ]);
   const sampler = gpu.device.createSampler({
     addressModeU: "clamp-to-edge",
@@ -45,6 +47,7 @@ export const getPaperResources = cachePerDevice(async (gpu) => {
   );
   return {
     bakePipeline,
+    curlView: curlMap.createView(),
     dummyView: dummyTexture.createView(),
     pipeline,
     sampler,

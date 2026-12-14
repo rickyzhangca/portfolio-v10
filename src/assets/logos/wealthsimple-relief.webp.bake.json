@@ -1,0 +1,20 @@
+{
+  "asset": "wealthsimple-relief.webp",
+  "bake": "tools/blender/folder-logo-bake.py",
+  "channels": {
+    "r": "grey strip of four square tiles (r = g = b): 0 normal x * 0.5 + 0.5 (x right), 1 normal y * 0.5 + 0.5 (y down), 2 ambient occlusion, 3 height * 0.25 + 0.5 (px)"
+  },
+  "encoding": "webp-lossless",
+  "frame": {
+    "axes": "x right, y down",
+    "box": "the folder's 84 x 84 logo box",
+    "process": "foil",
+    "space": "local px, straight-down orthographic camera"
+  },
+  "height": 336,
+  "sha256": "b4dbbd97f2e01404ca4646d68d96908c9f4adfe8587e7013c5e84c0ed699c54d",
+  "shared": {},
+  "source": null,
+  "version": 1,
+  "width": 1344
+}

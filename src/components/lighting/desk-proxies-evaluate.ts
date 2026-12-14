@@ -81,7 +81,7 @@ export const evaluateReceiverProxy = (
     return null;
   }
   // A card painted above a taller resting object (e.g. About dropped on top
-  // of MacBook) physically rests on its surface rather than sinking into it.
+  // of ID-9) physically rests on its surface rather than sinking into it.
   // A folder cover resting over its own tucked cards sits tightly on top of
   // them, so its bottom clings close for crisp edge occlusion while its top
   // keeps the cover's full directional shadow reach.

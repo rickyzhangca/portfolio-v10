@@ -11,7 +11,7 @@ import { context2d } from "./swag-bag-renderer-canvas";
 import { createBagPile } from "./swag-bag-renderer-pile";
 import { createBagProgram } from "./swag-bag-renderer-program";
 import type {
-  BagFolds,
+  BagMaps,
   BagPrint,
   SwagBagRenderer,
 } from "./swag-bag-renderer-types";
@@ -20,6 +20,7 @@ import { setFrameUniforms } from "./swag-bag-renderer-uniforms";
 export type {
   BagFolds,
   BagFrame,
+  BagMaps,
   BagLight,
   BagPrint,
   SwagBagRenderer,
@@ -35,7 +36,7 @@ export const createSwagBagRenderer = (
   atlas: HTMLImageElement,
   tiles: readonly BagTile[],
   print: BagPrint,
-  folds: BagFolds
+  maps: BagMaps
 ): SwagBagRenderer | null => {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
@@ -54,7 +55,7 @@ export const createSwagBagRenderer = (
 
   const { locations, program, quad, textures, units, vao } = createBagProgram(
     gl,
-    folds
+    maps
   );
   const pile = createBagPile(gl, textures, atlas, tiles, print);
 

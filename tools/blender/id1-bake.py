@@ -22,7 +22,7 @@ multi-bounce reflections.
 The camera is orthographic looking straight down -Z (`rotation_euler = (0,0,0)`,
 `pixel_aspect_x = 1.0`, `pixel_aspect_y = 1.0`). Frames cover x = -4..398
 and y = -4..90 (394 x 86 plan + 4px margin, zero front-wall overhang), at
-3 texels per px (1206 x 282; PRT at 2 texels per px, 804 x 188 per tile).
+3 texels per px (1206 x 282; PRT at 2 texels per px, 783 x 192 per tile).
 
 Usage (about 40s on Apple Silicon GPU):
 
@@ -30,20 +30,23 @@ Usage (about 40s on Apple Silicon GPU):
     [--out src/assets/id1] [--tmp <dir>] [--samples 64] [--cpu]
 
 Writes to --out:
-  id1-maps.webp     1206 x 564, lossless RGBA, the chassis frame above the
+  id1-maps.webp     1170 x 576, lossless RGBA, the chassis frame above the
                     movers': R, G = desk normal x, y (x right, y down the
                     screen) * 0.5 + 0.5; B = sRGB albedo, which also names
                     the finish (0.85 satin metal, 0.97 polished chamfer,
                     0.20 matte LED diffuser, 0.09 dark interior,
                     0.045 2.5D cover glass);
                     A = coverage. RGB is dilated past the silhouette.
-  id1-prt.webp      3216 x 752 grey, 4 x 4 tiles of 804 x 188: rows 0-1
-                    the chassis, rows 2-3 the movers. Tiles 0-5: a sun at 30°
+  id1-prt.webp      3132 x 1536 grey, 4 x 8 tiles of 783 x 192: rows 0-3
+                    the chassis, rows 4-7 the movers. Tiles 0-5: a sun at 30°
                     elevation, desk azimuth 0°, 60° .. 300° (atan2(y, x),
                     y down the screen); tile 6: a sun overhead; tile 7: an
-                    even sky over the upper hemisphere. Stored as sqrt(E / 1.35).
+                    even sky over the upper hemisphere; tiles 8-13: the same
+                    six azimuths at a grazing 10° (Nocturne's horizon strip
+                    sits at 10-20° for most of the desk); 14-15 empty.
+                    Stored as sqrt(E / 1.35).
   id1-chassis.webp, id1-keys.webp
-                    1206 x 282 RGBA AgX beauty renders of each layer in a
+                    1170 x 288 RGBA AgX beauty renders of each layer in a
                     cool architectural studio, for the DOM card without the
                     lamp and as subtle Cycles studio modulation under WebGPU.
 
@@ -61,6 +64,9 @@ import zlib
 
 import bpy
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bake_common  # noqa: E402
 from mathutils import Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
@@ -143,6 +149,7 @@ DETAIL_STEP = 0.2
 CLAY = 0.8
 PRT_MAX = 1.35
 RING_ELEVATION = math.radians(30.0)
+LOW_RING_ELEVATION = math.radians(10.0)
 SUN_ANGLE = math.radians(3.0)
 
 # The shader tells the finishes apart by these greys.
@@ -883,6 +890,12 @@ def main():
         remove_lights()
         set_world(scene, 1.0)
         tiles.append(render(scene, f"{layer}-prt7", SAMPLES, denoise=True))
+        set_world(scene, 0.0)
+        for index in range(6):
+            remove_lights()
+            add_sun(desk_dir(math.radians(60.0 * index), LOW_RING_ELEVATION))
+            tiles.append(render(scene, f"{layer}-prt{8 + index}", SAMPLES, denoise=True))
+        remove_lights()
         scene.render.resolution_percentage = 100
         prt.append(tiles)
 
@@ -953,8 +966,8 @@ def main():
     write_png(png, to_u8(maps_img))
     cwebp(png, os.path.join(OUT_DIR, "id1-maps.webp"), "-lossless", "-exact", "-z", "9")
 
-    # PRT: 4 x 4 grid of grey tiles.
-    sheet = np.zeros((tile_h * 4, tile_w * 4), np.float32)
+    # PRT: 4 x 8 grid of grey tiles, four rows per layer.
+    sheet = np.zeros((tile_h * 8, tile_w * 4), np.float32)
     for layer_index, tiles in enumerate(prt):
         alpha = tiles[6][..., 3]
         covered = alpha > 0.5
@@ -963,7 +976,7 @@ def main():
             e = tile[..., 0] / np.maximum(alpha, 1e-4) * gain
             e = dilate(e[..., None], covered, 4)[..., 0]
             enc = np.sqrt(np.clip(e / PRT_MAX, 0.0, 1.0))
-            row = layer_index * 2 + index // 4
+            row = layer_index * 4 + index // 4
             col = index % 4
             sheet[row * tile_h : (row + 1) * tile_h, col * tile_w : (col + 1) * tile_w] = enc
     png = os.path.join(TMP_DIR, "id1-prt.png")
@@ -979,3 +992,4 @@ def main():
 
 
 main()
+bake_common.write_manifests(__file__)

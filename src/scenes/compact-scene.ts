@@ -28,7 +28,6 @@ const SMALL_CARD_MAX_HEIGHT_PX = 120;
 /** Items left out of the phone scene: the time machine is desktop only, and the rest are hidden on phones. */
 const HIDDEN_ON_PHONE_ITEMS: ReadonlySet<string> = new Set([
   "timecar-item",
-  "macbook-item",
   "streetmap-item",
   "fun-projects-stack",
   "swag-stack",

@@ -1,0 +1,33 @@
+{
+  "asset": "bag-wrinkles.png",
+  "bake": "tools/blender/swag-bag-wrinkles.py",
+  "channels": {
+    "r": "fold height px: (v - 128) / 40"
+  },
+  "encoding": "png grey",
+  "frame": {
+    "bag": [
+      180,
+      240
+    ],
+    "pxPerTexel": 1.5,
+    "space": "bag local px, texels on grid points"
+  },
+  "height": 161,
+  "sha256": "6cc038bcb0a73cdc2ef5f634a79e96fa7dc37cdfa13fcaa0b4eac558e1cb9498",
+  "shared": {
+    "cell": {
+      "file": "src/cards/swag-cover/swag-bag-controller-config.ts",
+      "name": "FOLD_CELL",
+      "value": 1.5
+    },
+    "levels": {
+      "file": "src/cards/swag-cover/swag-bag-controller-config.ts",
+      "name": "FOLD_LEVELS",
+      "value": 40
+    }
+  },
+  "source": null,
+  "version": 1,
+  "width": 121
+}

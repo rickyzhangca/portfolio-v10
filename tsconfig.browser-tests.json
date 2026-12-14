@@ -8,6 +8,9 @@
     "playwright.config.ts",
     "playwright.performance.config.ts",
     "e2e/**/*.ts",
-    "perf/**/*.ts"
-  ]
+    "perf/**/*.ts",
+    "tools/compare-bakes.ts",
+    "tools/compare-bakes-page.ts"
+  ],
+  "exclude": []
 }

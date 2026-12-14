@@ -33,6 +33,9 @@ export const MAX_PIXEL_SCALE = 3;
 /** As baked by `tools/blender/swag-bag-wrinkles.py`. */
 export const FOLD_CELL = 1.5;
 export const FOLD_LEVELS = 40;
+/** As baked by `tools/blender/swag-bag-process-bake.py` (its manifest checks these). */
+export const PROCESS_CELL = 0.5;
+export const PROCESS_LEVELS = 110;
 /** Resolution changes smaller than this keep the current backing store. */
 export const PIXEL_SCALE_HYSTERESIS = 0.12;
 /** Keep reading the bag's motion this long after release: it springs into place. */

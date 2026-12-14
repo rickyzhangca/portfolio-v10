@@ -37,7 +37,7 @@ export const attachPaper = async (
 ): Promise<PaperSurface> => {
   const {
     gpu,
-    value: { bakePipeline, dummyView, pipeline, sampler },
+    value: { bakePipeline, curlView, dummyView, pipeline, sampler },
   } = await getPaperResources();
   signal.throwIfAborted();
 
@@ -47,6 +47,7 @@ export const attachPaper = async (
         { binding: 0, resource: { buffer } },
         { binding: 1, resource: reliefView },
         { binding: 2, resource: sampler },
+        { binding: 3, resource: curlView },
       ],
       layout: pipeline.getBindGroupLayout(0),
     });

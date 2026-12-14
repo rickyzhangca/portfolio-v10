@@ -50,9 +50,11 @@ interface PaperStock {
 }
 
 export const PAPER_STOCKS: Record<PaperKind, PaperStock> = {
+  // Writing paper lies nearly flat: a corner a few px up reads as a light
+  // sheet; 8-14px read as card stock and threw a heavy shadow under it.
   fibre: {
     curl: "corner",
-    curlLift: [8, MAX_CURL_LIFT],
+    curlLift: [4, 8],
     curlShare: [0.3, 0.45],
     gloss: 0,
     shade: true,
@@ -79,7 +81,7 @@ export const PAPER_STOCKS: Record<PaperKind, PaperStock> = {
   },
   smooth: {
     curl: "corner",
-    curlLift: [8, MAX_CURL_LIFT],
+    curlLift: [4, 8],
     curlShare: [0.3, 0.45],
     gloss: 0,
     shade: true,

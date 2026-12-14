@@ -19,8 +19,7 @@ const STATUS_INTERVAL_MS = 200;
 const RATE_WINDOW_MS = 1000;
 /**
  * Only the desk's own surfaces: the lit cards inside the camera's scene and
- * the canvases the lamp keeps out of the glass's picture (the shadow plane,
- * the lit MacBook). The playground's own glass draws with WebGL2 too.
+ * the canvases the lamp keeps out of the glass's picture (the shadow plane). The playground's own glass draws with WebGL2 too.
  */
 const isDeskSurface = (canvas: HTMLCanvasElement) =>
   canvas.hasAttribute("data-glass-skip") ||

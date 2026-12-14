@@ -1,5 +1,11 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
+/**
+ * A script bundle's name in a stack frame, without its content hash
+ * (`/assets/app-desktop-C66O2hZF.js:2:63742` gives `app-desktop`).
+ */
+const BUNDLE_NAME = /\/assets\/([\w.]+(?:-[a-z][\w.]*)*?)(?:-[\w]{8})?\.js:/u;
+
 interface E2EOptions {
   enableLamp: boolean;
 }
@@ -13,16 +19,31 @@ export const test = base.extend<E2EOptions>({
 
     const appOrigin = new URL(baseURL).origin;
     await page.addInitScript(
-      ({ keepLamp }) => {
+      ({ bundleName, keepLamp }) => {
         // The desk lamp switches on wherever WebGPU works, and hosted runners
         // differ in GPU support. Hide WebGPU so every run gets the DOM shading.
         if (!keepLamp) {
           Reflect.deleteProperty(Navigator.prototype, "gpu");
         }
 
-        let seed = 0x7a_4d_13_5b;
+        // One seeded stream per script bundle: a draw that lands before or
+        // after a lazy chunk loads (the page's inline script, entry.client)
+        // must not shift the chunk's own sequence, such as the swag shuffle.
+        const bundle = new RegExp(bundleName, "u");
+        const seeds = new Map<string, number>();
         Math.random = () => {
-          seed = (seed * 48_271) % 2_147_483_647;
+          const caller =
+            (new Error("random caller").stack ?? "").split("\n")[2] ?? "";
+          const key = bundle.exec(caller)?.[1] ?? "page";
+          let seed = seeds.get(key);
+          if (seed === undefined) {
+            seed = 0x7a_4d_13_5b;
+            for (const char of key) {
+              seed = (seed * 31 + char.charCodeAt(0)) % 2_147_483_647;
+            }
+          }
+          seed = (seed * 48_271) % 2_147_483_647 || 1;
+          seeds.set(key, seed);
           return (seed - 1) / 2_147_483_646;
         };
 
@@ -48,7 +69,7 @@ export const test = base.extend<E2EOptions>({
           subtree: true,
         });
       },
-      { keepLamp: enableLamp }
+      { bundleName: BUNDLE_NAME.source, keepLamp: enableLamp }
     );
 
     await page.route("**/*", async (route) => {

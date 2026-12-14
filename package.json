@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "test:perf": "playwright test --config=playwright.performance.config.ts",
     "test:perf:lamp": "node perf/lamp-gpu-bench.ts",
+    "compare:bakes": "node tools/compare-bakes.ts",
     "verify": "node scripts/verify.mjs",
     "visual:check": "pnpm build && PW_VISUAL=1 playwright test --project=visual-*",
     "visual:report": "playwright show-report",

@@ -142,10 +142,6 @@ export const useCanvasClosing = ({
         track(AnalyticsEvents.STREETMAP_TOGGLE, {
           direction: opening ? "open" : "close",
         });
-      } else {
-        track(AnalyticsEvents.MACBOOK_ZOOM, {
-          direction: opening ? "in" : "out",
-        });
       }
     },
     [isStreetmap]
@@ -159,17 +155,9 @@ export const useCanvasClosing = ({
         track(AnalyticsEvents.KEYBOARD_ESCAPE, { context: "stack" });
       } else {
         closeFocus();
-        track(AnalyticsEvents.KEYBOARD_ESCAPE, {
-          context: isStreetmap(state.focusedItemId) ? "streetmap" : "macbook",
-        });
+        track(AnalyticsEvents.KEYBOARD_ESCAPE, { context: "streetmap" });
       }
-    }, [
-      closeFocus,
-      closeStack,
-      isStreetmap,
-      state.expandedStackId,
-      state.focusedItemId,
-    ]),
+    }, [closeFocus, closeStack, state.expandedStackId]),
   });
 
   return {

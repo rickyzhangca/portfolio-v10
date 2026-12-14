@@ -49,8 +49,20 @@ export const createTimecarScene = async () => {
     }
     for (const material of [object.material].flat()) {
       if (material.name === BODY) {
+        // The map's ~0.19 linear grey is paint, not stainless reflectance.
+        material.color.setScalar(3);
         material.metalness = 1;
         material.roughness = 0.36;
+      }
+      if (material.name === "TimeBTTF_TimeMachine1_1985InteriorA_Material1") {
+        material.metalness = 0;
+        material.roughness = 0.65;
+      }
+      if (material.name === "TimeBTTF_TimeMachine1_1985Window_Material1") {
+        // Keep a light neutral tint without the export's black absorption.
+        material.color.setScalar(0.9);
+        material.opacity = 1;
+        material.roughness = 0.06;
       }
     }
   });

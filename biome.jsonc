@@ -2,9 +2,14 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "extends": ["ultracite/biome/core", "ultracite/biome/react"],
   // Liquid Glass UI is vendored verbatim (its look lives in exact constants);
-  // update it from the upstream registry, never by hand.
+  // update it from the upstream registry, never by hand. Bake manifests
+  // (*.bake.json) are written by tools/blender/bake_common.py.
   "files": {
-    "includes": ["!src/components/liquid-glass", "!e2e/visual/__snapshots__"]
+    "includes": [
+      "!src/components/liquid-glass",
+      "!e2e/visual/__snapshots__",
+      "!**/*.bake.json"
+    ]
   },
   "linter": {
     "rules": {

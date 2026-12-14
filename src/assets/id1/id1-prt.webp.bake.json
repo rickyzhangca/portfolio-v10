@@ -1,0 +1,86 @@
+{
+  "asset": "id1-prt.webp",
+  "bake": "tools/blender/id1-bake.py",
+  "channels": {
+    "r": "irradiance: sqrt(E / 1.35), 4 x 8 tiles, rows 0-3 chassis, 4-7 movers"
+  },
+  "encoding": "webp-lossy q90",
+  "frame": {
+    "axes": "x right, y down",
+    "azimuth": "atan2(y, x), y down the screen",
+    "lights": {
+      "tile6": "overhead sun",
+      "tile7": "even sky",
+      "tiles0to5": [
+        {
+          "azimuthDeg": 0,
+          "elevationDeg": 30
+        },
+        {
+          "azimuthDeg": 60,
+          "elevationDeg": 30
+        },
+        {
+          "azimuthDeg": 120,
+          "elevationDeg": 30
+        },
+        {
+          "azimuthDeg": 180,
+          "elevationDeg": 30
+        },
+        {
+          "azimuthDeg": 240,
+          "elevationDeg": 30
+        },
+        {
+          "azimuthDeg": 300,
+          "elevationDeg": 30
+        }
+      ],
+      "tiles8to13": [
+        {
+          "azimuthDeg": 0,
+          "elevationDeg": 10
+        },
+        {
+          "azimuthDeg": 60,
+          "elevationDeg": 10
+        },
+        {
+          "azimuthDeg": 120,
+          "elevationDeg": 10
+        },
+        {
+          "azimuthDeg": 180,
+          "elevationDeg": 10
+        },
+        {
+          "azimuthDeg": 240,
+          "elevationDeg": 10
+        },
+        {
+          "azimuthDeg": 300,
+          "elevationDeg": 10
+        }
+      ]
+    },
+    "space": "local px, straight-down orthographic camera"
+  },
+  "height": 1536,
+  "sha256": "aeb1a8ed2ade360b87b8f807b5baef1df8c16a26746eb1de70833942eb47edb4",
+  "shared": {
+    "thickness": {
+      "file": "src/lib/id1.ts",
+      "name": "ID1_THICKNESS",
+      "value": 14
+    },
+    "wall": {
+      "file": "src/lib/id1.ts",
+      "name": "ID1_WALL",
+      "value": 11
+    }
+  },
+  "source": null,
+  "version": 1,
+  "width": 3132
+}

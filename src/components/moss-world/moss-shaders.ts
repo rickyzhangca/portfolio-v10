@@ -1238,6 +1238,10 @@ ${COMMON_MATH}
 @group(0) @binding(4) var anisoSamp: sampler;
 @group(0) @binding(5) var linSamp: sampler;
 @group(0) @binding(6) var cloudTex: texture_2d<f32>;
+// Baked in the beauty's framing: albedo (sRGB) with AO in alpha, and the
+// surface: shading normal xy (x right, y down), roughness, metallic.
+@group(0) @binding(7) var ipadAlbedoTex: texture_2d<f32>;
+@group(0) @binding(8) var ipadSurfaceTex: texture_2d<f32>;
 
 struct VOut {
   @builtin(position) pos: vec4f,
@@ -1299,6 +1303,56 @@ fn vs_main(
 }
 
 const OBSIDIAN = vec3f(0.0157, 0.0196, 0.0275); // #040507
+const IPAD_SUN_GLINT = 0.12;
+const IPAD_SUN_RISE = 0.85; // z of the light's direction over its (unit) ground vector
+const IPAD_NIGHT_AMBIENT = vec3f(0.12, 0.155, 0.26);
+const IPAD_MOON = vec3f(0.42, 0.50, 0.70);
+
+struct IpadSurface {
+  albedo: vec3f,
+  ao: f32,
+  n: vec3f,
+  rough: f32,
+  metal: f32,
+};
+
+fn ipadSurfaceFrom(albedoAo: vec4f, surf: vec4f) -> IpadSurface {
+  let xy = surf.xy * 2.0 - 1.0;
+  var s: IpadSurface;
+  s.albedo = albedoAo.rgb;
+  s.ao = albedoAo.a;
+  s.n = normalize(vec3f(xy, sqrt(max(1.0 - dot(xy, xy), 0.0))));
+  s.rough = max(surf.z, 0.04);
+  s.metal = surf.w;
+  return s;
+}
+
+// The scene's sun (the moon at night) in the iPad's own frame, y down.
+fn ipadLightLocal() -> vec3f {
+  let sun2 = normalize(frame.worldSun.zw);
+  let c = frame.ipadTransform.z;
+  let s = frame.ipadTransform.w;
+  let ground = vec2f(sun2.x * c + sun2.y * s, -sun2.x * s + sun2.y * c);
+  return normalize(vec3f(ground, IPAD_SUN_RISE));
+}
+
+// GGX specular for a viewer straight above, tinted by metal.
+fn ipadGlint(s: IpadSurface, l: vec3f) -> vec3f {
+  let h = normalize(l + vec3f(0.0, 0.0, 1.0));
+  let ndh = max(dot(s.n, h), 0.0);
+  let ndl = max(dot(s.n, l), 0.0);
+  let a2 = pow(s.rough, 4.0);
+  let d = a2 / (PI * pow(ndh * ndh * (a2 - 1.0) + 1.0, 2.0));
+  let f0 = mix(vec3f(0.04), s.albedo, s.metal);
+  return f0 * min(d, 6.0) * ndl * 0.25 * s.ao;
+}
+
+fn ipadNightLit(s: IpadSurface, l: vec3f, env: vec3f) -> vec3f {
+  let diffuse = s.albedo * (1.0 - s.metal) * (IPAD_NIGHT_AMBIENT + IPAD_MOON * max(dot(s.n, l), 0.0) * 0.35);
+  // Metal has no diffuse: it shows the dim sky it faces, and the moon.
+  let sheen = s.albedo * s.metal * (IPAD_NIGHT_AMBIENT * 2.2 + env * 0.3);
+  return (diffuse + sheen) * s.ao + ipadGlint(s, l) * IPAD_MOON;
+}
 
 // The screenshot covers the screen's top media box (MOSS_MEDIA_BOX, in
 // frame.theme.yz as world px: its inset and its foot), cropped to it; the rest
@@ -1374,7 +1428,10 @@ fn fs_main(in: VOut) -> @location(0) vec4f {
   let prevUv = uv + vec2f(slideDir * page * slideMix, 0.0);
 
   // Sample textures in uniform control flow for anisotropic mipmapping.
-  let bakedIpad = textureSample(ipadTex, anisoSamp, clamp(spriteUv, vec2f(0.0005), vec2f(0.9995)));
+  let spriteUvC = clamp(spriteUv, vec2f(0.0005), vec2f(0.9995));
+  let bakedIpad = textureSample(ipadTex, anisoSamp, spriteUvC);
+  let ipadAlbedo = textureSample(ipadAlbedoTex, anisoSamp, spriteUvC);
+  let ipadSurface = textureSample(ipadSurfaceTex, anisoSamp, spriteUvC);
   let curMedia = sampleScreenMedia(curTex, curUv, frame.slide.xy, frame.screenFlags.x, screenHalf);
   let prevMedia = sampleScreenMedia(prevTex, prevUv, frame.slide.zw, frame.screenFlags.y, screenHalf);
   let wallpaper = mix(
@@ -1439,8 +1496,17 @@ fn fs_main(in: VOut) -> @location(0) vec4f {
 
   // --- Front face: Cycles-baked Space Black chassis fused physically into the live sky & clouds! ---
   let fallbackChassis = mix(vec3f(0.14, 0.15, 0.17), OBSIDIAN, 1.0 - smoothstep(-aa, aa, dGlass));
-  var chassisCol = mix(fallbackChassis, bakedIpad.rgb, frame.screenStyle.w);
-  chassisCol *= mix(vec3f(1.0), vec3f(0.38, 0.46, 0.65), frame.theme.x);
+  let surfaceBake = ipadSurfaceFrom(ipadAlbedo, ipadSurface);
+  let lightLocal = ipadLightLocal();
+  // By day the path-traced studio render stands as baked, with only the
+  // live sun's glint added; at night the same surfaces are lit afresh by the
+  // moon and the sky instead of dimming the daylight render (whose studio
+  // highlights read as daylight on dark glass).
+  let dayChassis = bakedIpad.rgb + ipadGlint(surfaceBake, lightLocal) * IPAD_SUN_GLINT;
+  let nightChassis = ipadNightLit(surfaceBake, lightLocal, envCloud);
+  let bakedChassis = mix(dayChassis, nightChassis, frame.theme.x);
+  let dimmedFallback = fallbackChassis * mix(vec3f(1.0), vec3f(0.38, 0.46, 0.65), frame.theme.x);
+  var chassisCol = mix(dimmedFallback, bakedChassis, frame.screenStyle.w);
 
   // 1. Real-time sky & sunlit-cloud ambient bounce + optical light-wrap kissing the Space Black aluminum chamfer!
   let rimBand = smoothstep(-9.0, 0.0, dBody);
@@ -1471,7 +1537,10 @@ fn fs_main(in: VOut) -> @location(0) vec4f {
   let diagSweep = smoothstep(0.02, 0.94, 0.52 - dot(normLocal, vec2f(0.54, 0.84)) * 0.48);
   // Subtle reflection over the active screen (never washes out content), crisper over the obsidian bezel!
   let reflStrength = mix(0.095, 0.026, inScreen);
-  surface += envRefl * (0.45 + 0.55 * diagSweep) * fresnelCorner * reflStrength * inGlass;
+  // Only glossy surfaces mirror the sky: the cover glass, not the bead-blasted
+  // aluminium around it (the bake's roughness, where it has loaded).
+  let glossy = mix(1.0, 1.0 - smoothstep(0.06, 0.3, surfaceBake.rough), frame.screenStyle.w);
+  surface += envRefl * (0.45 + 0.55 * diagSweep) * fresnelCorner * reflStrength * inGlass * glossy;
 
   // 3. Delicate high-altitude atmospheric vapor kiss along the outer chassis edge (keeps screen crisp!).
   let cornerDist = smoothstep(-28.0, 2.0, dBody);

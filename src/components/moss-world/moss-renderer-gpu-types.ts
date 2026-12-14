@@ -37,9 +37,11 @@ export interface SharedMossGpu {
   generateMips: (texture: GPUTexture, levels: number) => void;
   getBlurPipelines: () => Promise<BlurPipelines>;
   getVolumePipelines: () => Promise<VolumePipelines>;
+  ipadAlbedoTex: GPUTexture;
   ipadChassisTex: GPUTexture;
   ipadProLayout: GPUBindGroupLayout;
   ipadProPipeline: GPURenderPipeline;
+  ipadSurfaceTex: GPUTexture;
   ipadTexReady: number;
   lightPipeline: GPUComputePipeline;
   linSampler: GPUSampler;

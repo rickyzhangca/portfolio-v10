@@ -98,7 +98,7 @@ export function PaperCardProjection({
             "absolute inset-0 rounded-[3px]",
             shadow === "soft"
               ? "shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
-              : "shadow-[0_2px_0_-0.5px_#0f0f0f,0_3px_0_-0.5px_rgba(255,255,255,0.06),0_5px_0_-1.5px_#0b0b0b,0_6px_0_-1.5px_rgba(255,255,255,0.04),0_14px_24px_rgba(0,0,0,0.45)]"
+              : "shadow-[0_6px_16px_rgba(0,0,0,0.32)]"
           )}
           style={{
             opacity: isOpening ? 0 : 1,
@@ -118,7 +118,7 @@ export function PaperCardProjection({
         )}
         data-lamp-contact
         data-lamp-shadow={
-          shadow === "soft" ? LAMP_LIFT.flatPaper : LAMP_LIFT.card
+          shadow === "soft" ? LAMP_LIFT.flatPaper : LAMP_LIFT.paper
         }
         data-paper-surface
         layoutDependency={effectiveLayoutDependency}

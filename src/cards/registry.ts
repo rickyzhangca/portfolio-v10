@@ -11,8 +11,6 @@ export type {
   FolderMaterial,
   FolderOptics,
   Id1CardContent,
-  MacbookCardContent,
-  MacbookSticker,
   ProfilePicCardContent,
   ProjectCardContent,
   StickyNoteCardContent,
@@ -40,7 +38,6 @@ export type {
   FolderCoverCardInstance,
   FunProjectCardInstance,
   Id1CardInstance,
-  MacbookCardInstance,
   ProfilePicCardInstance,
   ProjectCardInstance,
   ResumeCardInstance,
@@ -100,14 +97,6 @@ export const CARD_REGISTRY: Readonly<Record<CardKind, LazyCardDefinition>> =
         drag: "full",
       },
       kind: "id1",
-    },
-    macbook: {
-      interactionPolicy: {
-        activate: "toggle-focus",
-        drag: "full",
-        focusScale: 2,
-      },
-      kind: "macbook",
     },
     profilepic: {
       interactionPolicy: {

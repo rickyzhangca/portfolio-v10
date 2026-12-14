@@ -4,6 +4,33 @@ Read this before changing `src/cards/timecar/`, the car's charge and departure e
 
 ## Placement and assets
 
+The bake corrects three source-model materials before rendering: the body's
+~0.19-linear grey texture is multiplied by 3 to give stainless steel its
+reflectance, the leather/plastic interior is non-metallic (rather than the
+export's ~60% metal), and the windows transmit through a light neutral tint
+(0.9 linear) with full opacity (rather than black transmission plus alpha
+blending). These
+corrections belong in `render-timecar-scene.js`, not a global exposure or CSS
+brightness increase: the old photo was already grey outside and black in the
+cabin before the lamp shaded it. The material pass recognises transmission
+as glass independently of opacity. Regenerate the photo at both resolutions
+and its material map together; geometry, normals and Cycles PRT are unchanged.
+Day/night car states in `e2e/visual/lamp.spec.ts` cover the lit result; the DOM
+car is also visible in the whole-desk overview.
+
+Daytime relighting also divides directional PRT by the pixel's sky
+visibility (floored at 0.12) and does not apply sky AO to the room fill again.
+The photo already contains cabin occlusion; the old multiplication shadowed
+it twice. Directional PRT still controls self-shadowing and specular visibility,
+and neighbouring objects still cast receiver shadows. The Nocturne lighting
+is unchanged.
+
+By day, steel's lamp diffuse rolls off near 0.4 and its specular gain is
+reduced before tone mapping. Compressing only the final output left broad
+panels flat under a close lamp. A shoulder from 0.78 toward 0.90 catches
+the remaining steel highlights without flattening the whole panel.
+The near-lamp car visual checks this separately from the resting car.
+
 The Chromium render harness keeps its import map in `tools/render-timecar.html`. `render-timecar-scene.js` builds the model, studio and camera; `render-timecar-browser.js` renders the passes; `render-timecar-images.js` crops and encodes them. `tools/render-timecar.ts` serves all three modules alongside the model.
 
 The toy time machine (`src/cards/timecar/`, kind `timecar`, `timecar-item`) parks below the swag collection, left of the street map, with the desk clear to its left (the Thoughts folder sits high enough for it to pass under), and is the only way into the time machine, on click or Enter (it warms the chunk on hover/focus); the canvas controls no longer carry a clock button. It is desktop only: `createCompactScene` drops it (`DESKTOP_ONLY_ITEMS`), since phones have no time machine.

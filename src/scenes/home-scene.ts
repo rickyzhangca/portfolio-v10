@@ -1,6 +1,5 @@
 import {
   funProjectsItem,
-  macbookItem,
   streetmapItem,
   swagItem,
   timecarItem,
@@ -8,7 +7,6 @@ import {
 import { createHomeItems } from "./home-items";
 
 export const initialItems = createHomeItems([
-  macbookItem,
   streetmapItem,
   timecarItem,
   funProjectsItem,

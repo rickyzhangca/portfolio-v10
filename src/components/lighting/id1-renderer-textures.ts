@@ -5,8 +5,9 @@ import prtUrl from "@/assets/id1/id1-prt.webp?no-inline";
 import { createMipmappedTextureArray, TEXTURE_USAGE } from "./gpu";
 import { loadLampBitmap } from "./lamp-bitmap";
 
-/** `id1-prt.webp`: 4 x 4 grey tiles, a row per texture layer. */
-export const PRT_GRID = 4;
+/** `id1-prt.webp`: 4 x 8 grey tiles, a row per texture layer (four a layer). */
+export const PRT_COLUMNS = 4;
+export const PRT_ROWS = 8;
 
 const loadBitmap = (src: string) =>
   loadLampBitmap(src, {
@@ -56,11 +57,11 @@ export const loadPrt = async (device: GPUDevice) => {
     canvas.width,
     canvas.height
   );
-  const tileWidth = Math.floor(width / PRT_GRID);
-  const tileHeight = Math.floor(canvas.height / PRT_GRID);
+  const tileWidth = Math.floor(width / PRT_COLUMNS);
+  const tileHeight = Math.floor(canvas.height / PRT_ROWS);
   const layerBytes = tileWidth * tileHeight * 4;
-  const packed = new Uint8Array(layerBytes * PRT_GRID);
-  for (let layer = 0; layer < PRT_GRID; layer += 1) {
+  const packed = new Uint8Array(layerBytes * PRT_ROWS);
+  for (let layer = 0; layer < PRT_ROWS; layer += 1) {
     for (let y = 0; y < tileHeight; y += 1) {
       const row = (layer * tileHeight + y) * width;
       const out = layer * layerBytes + y * tileWidth * 4;
@@ -74,14 +75,14 @@ export const loadPrt = async (device: GPUDevice) => {
   }
   const texture = device.createTexture({
     format: "rgba8unorm",
-    size: [tileWidth, tileHeight, PRT_GRID],
+    size: [tileWidth, tileHeight, PRT_ROWS],
     usage: TEXTURE_USAGE,
   });
   device.queue.writeTexture(
     { texture },
     packed,
     { bytesPerRow: tileWidth * 4, rowsPerImage: tileHeight },
-    [tileWidth, tileHeight, PRT_GRID]
+    [tileWidth, tileHeight, PRT_ROWS]
   );
   return texture;
 };

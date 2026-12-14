@@ -81,7 +81,7 @@ export type CanvasItem =
 
 export interface CanvasState {
   expandedStackId: string | null;
-  focusedItemId: string | null; // For Macbook zoom toggle
+  focusedItemId: string | null; // The focused street map
   items: Map<string, CanvasItem>;
   maxZIndex: number;
   selectedItemId: string | null;

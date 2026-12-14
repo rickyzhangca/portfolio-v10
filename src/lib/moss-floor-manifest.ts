@@ -33,8 +33,6 @@ export const DEFAULT_MOSS_FLOOR_V3: MossFloorV3Manifest = {
   texelsPerPx: 2.4,
   textures: {
     preview: "moss-preview.webp",
-    shade: "moss-shade.webp",
-    sun: "moss-sun.webp",
     texHeight: 3840,
     texWidth: 5760,
   },
@@ -142,9 +140,6 @@ export const normalizeMossFloorManifest = (
         typeof textures.preview === "string"
           ? textures.preview
           : d.textures.preview,
-      shade:
-        typeof textures.shade === "string" ? textures.shade : d.textures.shade,
-      sun: typeof textures.sun === "string" ? textures.sun : d.textures.sun,
       texHeight: finiteOr(textures.texHeight, d.textures.texHeight),
       texWidth: finiteOr(textures.texWidth, d.textures.texWidth),
     },

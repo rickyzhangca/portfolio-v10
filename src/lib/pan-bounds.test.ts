@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FAN_CONFIG } from "@/lib/fan";
+import { streetmapItem } from "@/scenes/data/single-items-desk";
 import {
   createMockCard,
   createMockCover,
@@ -146,17 +147,16 @@ describe("getCompactPanBounds", () => {
     expect(bounds?.y?.min).toBeLessThan(bounds?.y?.max ?? 0);
   });
 
-  it("confines the enlarged laptop to its own body on both axes", () => {
-    const laptop = createMockSingle("m", 29, 3500, 1, {
-      content: { stickers: [] },
+  it("confines an enlarged focused card to its own body on both axes", () => {
+    const focused = createMockSingle("m", 29, 3500, 1, {
+      ...streetmapItem.card,
       id: "m-card",
-      kind: "macbook",
       size: { height: 300, width: 345 },
     });
     const bounds = getCompactPanBounds({
       ...base,
       focusedItemId: "m",
-      items: toMap(laptop),
+      items: toMap(focused),
     });
     const centerX = 29 + 345 / 2;
     // Wider than the screen: free between its two enlarged edges.

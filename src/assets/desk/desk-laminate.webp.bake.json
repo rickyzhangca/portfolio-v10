@@ -1,0 +1,38 @@
+{
+  "asset": "desk-laminate.webp",
+  "bake": "tools/blender/desk-laminate-bake.py",
+  "channels": {
+    "b": "roughness: v / 255",
+    "g": "slope y (down the screen): (v - 128) / 127 * 0.08",
+    "r": "slope x: (v - 128) / 127 * 0.08"
+  },
+  "encoding": "webp-lossless",
+  "frame": {
+    "pxPerTexel": 1,
+    "slopePeak": 0.03718,
+    "slopeRms": 0.01237,
+    "space": "desk tile, repeats"
+  },
+  "height": 512,
+  "sha256": "1449b0e0e760d1849fe28f6093a77576b50810c82e3c16a2bf4d117d4d0ac50e",
+  "shared": {
+    "maxSlope": {
+      "file": "src/components/lighting/desk-shadow-shader.wgsl",
+      "name": "LAMINATE_MAX_SLOPE",
+      "value": 0.08
+    },
+    "maxSlopeTs": {
+      "file": "src/components/lighting/desk-laminate-map.ts",
+      "name": "LAMINATE_MAX_SLOPE",
+      "value": 0.08
+    },
+    "tile": {
+      "file": "src/components/lighting/desk-shadow-shader.wgsl",
+      "name": "LAMINATE_TILE",
+      "value": 512
+    }
+  },
+  "source": null,
+  "version": 1,
+  "width": 512
+}

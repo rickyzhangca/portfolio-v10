@@ -62,14 +62,6 @@ test("hovering the toy time machine never leaves it floating over opened items",
     await expect(carWrapper).toHaveAttribute("data-time-travel", "");
   };
 
-  // Focused MacBook brings its backdrop over the car.
-  await chargeCar();
-  await page
-    .locator('[data-card-item-id="macbook-item"] [role="button"]')
-    .click();
-  await expect(carWrapper).not.toHaveAttribute("data-time-travel");
-  await page.keyboard.press("Escape");
-
   // Folder / collection opens with its backdrop over the car.
   await chargeCar();
   await page.getByRole("button", { name: "Toggle swag collection" }).click();

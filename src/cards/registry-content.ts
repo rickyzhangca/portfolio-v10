@@ -156,16 +156,3 @@ export interface SwagCoverCardContent {
   /** Printed on the bag, e.g. "My swag collection". */
   content: string;
 }
-
-export interface MacbookSticker {
-  description: string;
-  height: number;
-  src: string;
-  width: number;
-  x: number;
-  y: number;
-}
-
-export interface MacbookCardContent {
-  stickers: MacbookSticker[];
-}

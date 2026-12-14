@@ -3,8 +3,7 @@
 // Linear-HDR + AgX Punchy tone-mapping and horizon strip temperature constants.
 // In Desk Lamp mode, draws analytic Gaussian soft shadows + contact shadows
 // with multiplicative light transmission. In Nocturne Backlit Mode, renders
-// the physical matte architectural linoleum / obsidian desk mat with
-// anti-aliased 2-octave micro-grain, grazing horizon strip sheen falling off
+// the matte laminate desk (baked relief and roughness, shared with the day), grazing horizon strip sheen falling off
 // into #06070a void, crisp dark contact AO, smooth long low-angle shadows
 // (zero outer colour smudges on the desk), AgX tonemapping, and IGN dither.
 // All coordinates are in viewport CSS px ("screen px").
@@ -30,7 +29,7 @@ struct Globals {
   // x: nocturneMix (0..1), y: nocturneGlow (0..2), z: horizon azimuth radians,
   // w: render pass (0 = final picture, 1 = shading normals as colour).
   nocturne: vec4f,
-  // xy: camera origin in screen px (world-locks desk micro-grain),
+  // xy: camera origin in screen px (world-locks the laminate),
   // zw: horizon strip colour-temperature tint (red, green).
   desk: vec4f,
   // xyz: horizon strip endpoint A in screen px (z = nocturneElevationPx),
@@ -42,6 +41,14 @@ struct Globals {
 }
 
 @group(0) @binding(0) var<uniform> g: Globals;
+// The desk's laminate (tools/blender/desk-laminate-bake.py): rg slopes,
+// b roughness, one texel per desk px, tiling; mipped with Toksvig roughness.
+@group(0) @binding(1) var laminateTex: texture_2d<f32>;
+@group(0) @binding(2) var laminateSampler: sampler;
+const LAMINATE_TILE = 512.0;
+const LAMINATE_MAX_SLOPE = 0.08;
+// The day desk's white, for the light the relief turns toward the lamp.
+const LAMINATE_DAY_ALBEDO = vec3f(0.95, 0.94, 0.92);
 
 struct VertexOut {
   @builtin(position) position: vec4f,
@@ -139,32 +146,6 @@ fn shadowCoverageAt(
   return casterCoverage(q, caster, sigma);
 }
 
-// Trig-free hash for world-locked procedural matte linoleum desk micro-grain.
-fn deskHash(cell: vec2f) -> f32 {
-  var p3 = fract(vec3f(cell.x, cell.y, cell.x) * 0.1031);
-  p3 += vec3f(dot(p3, p3.yzx + vec3f(33.33)));
-  return fract((p3.x + p3.y) * p3.z);
-}
-
-// Smooth C1 value noise with analytic 2D gradient: vec3f(value, dVal/dx, dVal/dy).
-fn deskNoiseGrad(pos: vec2f) -> vec3f {
-  let i = floor(pos);
-  let f = fract(pos);
-  let u = f * f * (3.0 - 2.0 * f);
-  let du = 6.0 * f * (1.0 - f);
-  let a = deskHash(i);
-  let b = deskHash(i + vec2f(1.0, 0.0));
-  let c = deskHash(i + vec2f(0.0, 1.0));
-  let d = deskHash(i + vec2f(1.0, 1.0));
-  let ab = b - a;
-  let ac = c - a;
-  let abcd = a - b - c + d;
-  let val = a + ab * u.x + ac * u.y + abcd * u.x * u.y;
-  let gx = (ab + abcd * u.y) * du.x;
-  let gy = (ac + abcd * u.x) * du.y;
-  return vec3f(val, gx, gy);
-}
-
 // Evaluates one Gauss-Legendre horizon strip tap on the micro-textured z = 0 desk mat.
 fn deskStripTap(
   p: vec2f,
@@ -173,6 +154,7 @@ fn deskStripTap(
   t: f32,
   weight: f32,
   vpSpan: f32,
+  alpha: f32,
 ) -> vec3f {
   let lVec = tapPos - vec3f(p, 0.0);
   let lDist = length(lVec);
@@ -184,9 +166,9 @@ fn deskStripTap(
   let atten = 1.0 / (1.0 + rigSafePow(lDist / (vpSpan * 0.44), 2.05));
   let halfVec = normalize(lDir + vec3f(0.0, 0.0, 1.0));
   let ndh = max(dot(nDesk, halfVec), 0.0);
-  // Broad matte linoleum GGX lobe (roughness ~0.60, a = 0.36) catches subtle
-  // micro-grain grazing sheen near the horizon strip without plastic shine.
-  let a2 = 0.36 * 0.36;
+  // Broad matte laminate GGX lobe (the baked roughness, ~0.62, a ~0.38)
+  // catches a grazing sheen near the horizon strip without plastic shine.
+  let a2 = alpha * alpha;
   let dDenom = ndh * ndh * (a2 - 1.0) + 1.0;
   let ggx = a2 / max(RIG_PI * dDenom * dDenom, 0.0001);
   let tint = mix(RIG_STRIP_COOL, RIG_STRIP_WARM, t) * vec3f(g.desk.zw, g.stripA.w);
@@ -216,11 +198,13 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   }
   let p = in.screen;
   let scale = max(g.light.w, 0.01);
-  // Compute world-locked desk coordinates and Nyquist filter width in uniform
-  // control flow so fwidth never violates WebGPU uniformity rules.
+  // World-locked desk coordinates, so the laminate stays put as the camera pans.
   let worldP = (p - g.desk.xy) / scale;
-  let fw = fwidth(worldP);
-  let pxStep = max(max(fw.x, fw.y), 0.001);
+  // The laminate, sampled here in uniform control flow (implicit mips).
+  let laminate = textureSample(laminateTex, laminateSampler, worldP / LAMINATE_TILE);
+  let laminateSlope = (laminate.xy * 255.0 - 128.0) / 127.0 * LAMINATE_MAX_SLOPE;
+  let laminateRough = laminate.z;
+  let nDesk = normalize(vec3f(-laminateSlope.x, -laminateSlope.y, 1.0));
 
   let lamp = g.light.xyz;
   let count = min(u32(g.viewport.z + 0.5), MAX_DESK_CASTERS);
@@ -299,7 +283,16 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let tintMix = clamp(glassTintAccum / denom, 0.0, 1.0);
     lampTint = mix(baseShadowTint, GLASS_SHADOW_TINT, tintMix);
   }
-  let lampOut = vec4f(lampTint * tinted, tinted);
+  // The relief under the lamp: the light on a tilted patch over the light on
+  // flat desk. Overhead it all but vanishes; a low lamp brings it up.
+  let toLamp = normalize(lamp - vec3f(p, 0.0));
+  let relief = clamp(dot(nDesk, toLamp) / max(toLamp.z, 0.05) - 1.0, -0.2, 0.2) * transmission * g.viewport.w;
+  let darken = max(-relief, 0.0);
+  let brighten = max(relief, 0.0) * (1.0 - tinted);
+  let lampOut = vec4f(
+    lampTint * tinted + LAMINATE_DAY_ALBEDO * brighten,
+    1.0 - (1.0 - tinted) * (1.0 - darken),
+  );
   // Occlusion: a white desk under its shadows in grey, day or night (the
   // dark Nocturne desk hid them).
   if (abs(g.nocturne.w - 4.0) < 0.5) {
@@ -309,17 +302,9 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     return lampOut;
   }
 
-  // Anti-aliased 2-octave architectural linoleum / matte anodized desk-mat grain,
-  // world-locked to canvas coordinates and Nyquist-faded by fwidth during zoom.
-  let freq1 = 1.0 / 6.0;
-  let freq2 = 1.0 / 18.0;
-  let aa1 = 1.0 - smoothstep(0.28, 0.52, pxStep * freq1);
-  let aa2 = 1.0 - smoothstep(0.28, 0.52, pxStep * freq2);
-  let n1 = deskNoiseGrad(worldP * freq1);
-  let n2 = deskNoiseGrad(worldP * freq2 + vec2f(17.3, -9.1));
-  let microSlope = n1.yz * (0.044 * aa1) + n2.yz * (0.026 * aa2);
-  let nDesk = normalize(vec3f(microSlope.x, microSlope.y, 1.0));
-  let albedoGrain = 1.0 + (n1.x - 0.5) * (0.08 * aa1) + (n2.x - 0.5) * (0.05 * aa2);
+  // The baked laminate, world-locked: rougher patches scatter a touch more.
+  let albedoGrain = 1.0 + (laminateRough - 0.62) * 0.3;
+  let alpha = laminateRough * laminateRough;
 
   // 3-point Gauss-Legendre grazing sheen from the world horizon strip [stripA, stripB],
   // falling off cleanly into deep #06070a void across the desk.
@@ -330,9 +315,9 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let tap2 = mix(sA, sB, 0.88729833);
   let glowGain = 0.72 + 0.28 * clamp(nocturneGlow, 0.0, 2.0);
   let deskGraze = (
-    deskStripTap(p, nDesk, tap0, 0.11270167, 0.27777778, vpSpan) +
-    deskStripTap(p, nDesk, tap1, 0.5, 0.44444444, vpSpan) +
-    deskStripTap(p, nDesk, tap2, 0.88729833, 0.27777778, vpSpan)
+    deskStripTap(p, nDesk, tap0, 0.11270167, 0.27777778, vpSpan, alpha) +
+    deskStripTap(p, nDesk, tap1, 0.5, 0.44444444, vpSpan, alpha) +
+    deskStripTap(p, nDesk, tap2, 0.88729833, 0.27777778, vpSpan, alpha)
   ) * glowGain;
 
   let deskHdr =

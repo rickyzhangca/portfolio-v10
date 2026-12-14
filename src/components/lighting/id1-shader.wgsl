@@ -87,6 +87,8 @@ const BAKE_DENSITY = 3.0;
 const PRT_MAX = 1.35;
 const PRT_RING_EL = 0.52359878;
 const PRT_RING_SIN = 0.5;
+const PRT_LOW_RING_EL = 0.17453293;
+const PRT_LOW_RING_SIN = 0.17364818;
 // 2.5D curved obsidian cover glass, inner OLED silicon die, icy-cyan rim glint.
 const GLASS_MASK_COLOR = vec3f(0.0012, 0.0016, 0.0024);
 const GLASS_OLED_COLOR = vec3f(0.0046, 0.0058, 0.0082);
@@ -232,6 +234,9 @@ struct Surface {
   // Irradiance under the ring's six suns, then overhead and the sky.
   ring0: vec4f,
   ring1: vec4f,
+  // The same six azimuths at 10° (low1.zw unused).
+  low0: vec4f,
+  low1: vec4f,
   // Cycles path-traced studio luminance modulation (normalized ~1.0 on open metal).
   studioMod: f32,
 }
@@ -246,10 +251,14 @@ fn sampleLayer(q: vec2f, layer: i32, lod: f32) -> Surface {
   let nxy = rgb.xy * 2.0 - 1.0;
   surface.n = normalize(vec3f(nxy, sqrt(max(1.0 - dot(nxy, nxy), 0.0))));
   surface.albedo = rgb.z;
-  let p0 = textureSampleLevel(prtTex, bakeSampler, uv, layer * 2, 0.0);
-  let p1 = textureSampleLevel(prtTex, bakeSampler, uv, layer * 2 + 1, 0.0);
+  let p0 = textureSampleLevel(prtTex, bakeSampler, uv, layer * 4, 0.0);
+  let p1 = textureSampleLevel(prtTex, bakeSampler, uv, layer * 4 + 1, 0.0);
+  let p2 = textureSampleLevel(prtTex, bakeSampler, uv, layer * 4 + 2, 0.0);
+  let p3 = textureSampleLevel(prtTex, bakeSampler, uv, layer * 4 + 3, 0.0);
   surface.ring0 = p0 * p0 * PRT_MAX;
   surface.ring1 = p1 * p1 * PRT_MAX;
+  surface.low0 = p2 * p2 * PRT_MAX;
+  surface.low1 = p3 * p3 * PRT_MAX;
   let sRaw = textureSampleLevel(studioTex, bakeSampler, uv, layer, lod);
   let sRgb = sRaw.rgb / max(sRaw.a, 1e-3);
   let sLin = toLinear(sRgb);
@@ -259,14 +268,14 @@ fn sampleLayer(q: vec2f, layer: i32, lod: f32) -> Surface {
   return surface;
 }
 
-fn ringAt(surface: Surface, index: u32) -> f32 {
+fn ringAt(a: vec4f, b: vec4f, index: u32) -> f32 {
   switch index {
-    case 0u: { return surface.ring0.x; }
-    case 1u: { return surface.ring0.y; }
-    case 2u: { return surface.ring0.z; }
-    case 3u: { return surface.ring0.w; }
-    case 4u: { return surface.ring1.x; }
-    default: { return surface.ring1.y; }
+    case 0u: { return a.x; }
+    case 1u: { return a.y; }
+    case 2u: { return a.z; }
+    case 3u: { return a.w; }
+    case 4u: { return b.x; }
+    default: { return b.y; }
   }
 }
 
@@ -279,10 +288,18 @@ fn bakedIrradiance(surface: Surface, l: vec3f) -> f32 {
   }
   let sector = phi * (6.0 / TAU_ID1);
   let i0 = u32(floor(sector)) % 6u;
-  let ring = mix(ringAt(surface, i0), ringAt(surface, (i0 + 1u) % 6u), fract(sector));
+  let i1 = (i0 + 1u) % 6u;
+  let f = fract(sector);
+  let ring = mix(ringAt(surface.ring0, surface.ring1, i0), ringAt(surface.ring0, surface.ring1, i1), f);
+  let low = mix(ringAt(surface.low0, surface.low1, i0), ringAt(surface.low0, surface.low1, i1), f);
   let el = asin(clamp(l.z, 0.0, 1.0));
+  // Between the rings the bake knows which lips and walls a grazing light
+  // clears; below 10° it only dims.
+  if (el < PRT_LOW_RING_EL) {
+    return low * sin(el) / PRT_LOW_RING_SIN;
+  }
   if (el < PRT_RING_EL) {
-    return ring * sin(el) / PRT_RING_SIN;
+    return mix(low, ring, (el - PRT_LOW_RING_EL) / (PRT_RING_EL - PRT_LOW_RING_EL));
   }
   return mix(ring, surface.ring1.z, (el - PRT_RING_EL) / (PI_ID1 * 0.5 - PRT_RING_EL));
 }
@@ -634,6 +651,9 @@ fn applyBore(
   let seamMask = blend * (1.0 - inMetal);
   surface.ring0 = mix(surface.ring0, vec4f(openSeam * 0.85), seamMask * seamLight);
   surface.ring1 = mix(surface.ring1, vec4f(openSeam * 0.85, openSeam * 0.85, openSeam, openSeam), seamMask * seamLight);
+  let openLow = openSeam * 0.85 * PRT_LOW_RING_SIN / PRT_RING_SIN;
+  surface.low0 = mix(surface.low0, vec4f(openLow), seamMask * seamLight);
+  surface.low1 = mix(surface.low1, vec4f(openLow), seamMask * seamLight);
   surface.studioMod = mix(surface.studioMod, 1.0, blend);
   return surface;
 }

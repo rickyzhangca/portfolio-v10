@@ -118,31 +118,36 @@ describe("Canvas interaction contracts", () => {
   });
 
   it("restores focused cards and keeps Escape priority on expanded stacks", () => {
-    const macbook = initialItems.find(
-      (item) => item.kind === "single" && item.card.kind === "macbook"
+    const streetmap = initialItems.find(
+      (item) => item.kind === "single" && item.card.kind === "streetmap"
     );
-    if (!macbook) {
-      throw new Error("Missing macbook scene fixture");
+    if (!streetmap) {
+      throw new Error("Missing street map scene fixture");
     }
-    render(<Canvas initialItems={[macbook, stack()]} />);
+    render(<Canvas initialItems={[streetmap, stack()]} />);
     pan();
-    fireEvent.click(screen.getByText(macbook.id));
+    fireEvent.click(screen.getByText(streetmap.id));
     settle();
-    expect(screen.getByTestId(macbook.id).dataset.focused).toBe("true");
+    expect(screen.getByTestId(streetmap.id).dataset.focused).toBe("true");
     fireEvent.click(screen.getByText("stack"));
     settle();
     expect(screen.getByTestId("stack").dataset.expanded).toBe("true");
     fireEvent.keyDown(window, { key: "Escape" });
     settle();
     expect(screen.getByTestId("stack").dataset.expanded).toBe("false");
-    expect(screen.getByTestId(macbook.id).dataset.focused).toBe("true");
+    expect(screen.getByTestId(streetmap.id).dataset.focused).toBe("true");
     fireEvent.keyDown(window, { key: "Escape" });
+    // The street map folds first; the camera returns 320ms later.
     settle();
-    expect(screen.getByTestId(macbook.id).dataset.focused).toBe("false");
+    settle();
+    settle();
+    expect(screen.getByTestId(streetmap.id).dataset.focused).toBe("false");
     expect(transform.current).toEqual(changedViewport);
-    fireEvent.click(screen.getByText(macbook.id));
+    fireEvent.click(screen.getByText(streetmap.id));
     settle();
-    fireEvent.click(screen.getByText(macbook.id));
+    fireEvent.click(screen.getByText(streetmap.id));
+    settle();
+    settle();
     settle();
     expect(transform.current).toEqual(changedViewport);
   });

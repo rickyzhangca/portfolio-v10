@@ -1,0 +1,53 @@
+{
+  "asset": "bag-process.webp",
+  "bake": "tools/blender/swag-bag-process-bake.py",
+  "channels": {
+    "r": "sealing marks height px: (v - 128) / 110 (g, b repeat r)"
+  },
+  "encoding": "webp-lossless",
+  "frame": {
+    "bag": [
+      180,
+      240
+    ],
+    "pxPerTexel": 0.5,
+    "space": "bag local px, texels on grid points"
+  },
+  "height": 481,
+  "sha256": "080dbce09733fa7183b5b0ee270538260f3cd285d40bde28fbba006112fb7853",
+  "shared": {
+    "bottomSeal": {
+      "file": "src/lib/swag-bag-constants.ts",
+      "name": "BAG_BOTTOM_SEAL",
+      "value": 10
+    },
+    "cell": {
+      "file": "src/cards/swag-cover/swag-bag-controller-config.ts",
+      "name": "PROCESS_CELL",
+      "value": 0.5
+    },
+    "levels": {
+      "file": "src/cards/swag-cover/swag-bag-controller-config.ts",
+      "name": "PROCESS_LEVELS",
+      "value": 110
+    },
+    "sideSeal": {
+      "file": "src/lib/swag-bag-constants.ts",
+      "name": "BAG_SIDE_SEAL",
+      "value": 8
+    },
+    "topSeal": {
+      "file": "src/lib/swag-bag-constants.ts",
+      "name": "BAG_TOP_SEAL",
+      "value": 7
+    },
+    "zipY": {
+      "file": "src/lib/swag-bag-constants.ts",
+      "name": "BAG_ZIP_Y",
+      "value": 19
+    }
+  },
+  "source": null,
+  "version": 1,
+  "width": 361
+}

@@ -3,7 +3,7 @@
   - navigation "Site index":
     - list:
       - listitem:
-        - link "Design should own the UI layer":
+        - link "Design needs to build more":
           - /url: /writing/en/design-should-own-the-ui-layer
       - listitem:
         - link "Three kinds of design engineers":
@@ -23,6 +23,9 @@
       - listitem:
         - link "LinkedIn":
           - /url: https://www.linkedin.com/in/ricky-zhang/
+      - listitem:
+        - link "X":
+          - /url: https://x.com/rickyrickyriri
 - heading "Ricky Zhang - Design Engineer" [level=1]
 - main:
   - heading "Page not found" [level=1]

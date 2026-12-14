@@ -1,0 +1,23 @@
+{
+  "asset": "ipad-pro-albedo.webp",
+  "bake": "tools/blender/ipad-pro-bake.py",
+  "channels": {
+    "a": "ambient occlusion (4mm)",
+    "rgb": "base colour, sRGB"
+  },
+  "encoding": "webp-lossless",
+  "frame": {
+    "aoMean": 0.9968,
+    "roughMean": 0.0752,
+    "space": "world px, straight down; ipad-pro.json gives the sprite and screen rects"
+  },
+  "height": 1368,
+  "sha256": "2035b87d4677032d045fe34301165de8199c945903b581cf25e5670218cd7df5",
+  "shared": {},
+  "source": {
+    "from": "$BAKE_SOURCES",
+    "model": "ipad-pro-pre-2025/*.usdz (12.9-inch, 6th generation)"
+  },
+  "version": 1,
+  "width": 1747
+}

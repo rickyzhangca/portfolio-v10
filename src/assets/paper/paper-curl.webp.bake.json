@@ -1,0 +1,30 @@
+{
+  "asset": "paper-curl.webp",
+  "bake": "tools/blender/paper-curl-bake.py",
+  "channels": {
+    "b": "desk ambient occlusion (contact shadow)",
+    "g": "height / max, low byte",
+    "r": "height / max, high byte"
+  },
+  "encoding": "webp-lossless",
+  "frame": {
+    "axes": "x right, y down",
+    "space": "local px, straight-down orthographic camera",
+    "tiles": [
+      "sheet 240 x 300",
+      "sticky 200 x 200"
+    ]
+  },
+  "height": 192,
+  "sha256": "9ce1d54f485787474f78573dfa4d7470783e5c8debd570f58c0305ab602bcd11",
+  "shared": {
+    "margin": {
+      "file": "src/components/lighting/paper-shader.wgsl",
+      "name": "CURL_MAP_MARGIN",
+      "value": 0.18
+    }
+  },
+  "source": null,
+  "version": 1,
+  "width": 384
+}

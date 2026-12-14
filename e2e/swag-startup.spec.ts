@@ -4,7 +4,8 @@ import { test, waitForCanvasEntrance } from "./fixtures";
 const ATLAS = /\/assets\/bag-atlas-.*\.webp$/u;
 const RETINA = /\/assets\/bag-atlas-2x-.*\.webp$/u;
 const ORIGINAL = /\/assets\/\d+-.*\.webp$/u;
-const BAG = /\/assets\/(?:bag-atlas|bag-wrinkles|swag-bag-controller)-/u;
+const BAG =
+  /\/assets\/(?:bag-atlas|bag-wrinkles|bag-process|swag-bag-controller)-/u;
 
 test.use({
   channel: "chromium",
@@ -84,7 +85,8 @@ test("a missing atlas leaves the plain bag populated", async ({ page }) => {
 test("a distant bag starts only when it approaches the viewport", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 600 });
+  // Short enough that the bag (top at y 836) starts past the 240px margin.
+  await page.setViewportSize({ width: 1440, height: 500 });
   const urls: string[] = [];
   page.on("request", (request) => urls.push(request.url()));
   await page.goto("/");

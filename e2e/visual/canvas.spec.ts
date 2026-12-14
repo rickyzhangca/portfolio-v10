@@ -107,21 +107,6 @@ test("captures the resume dialog", async ({ page }) => {
   await expectVisualSnapshot(page, "canvas-resume.png");
 });
 
-test("captures the focused laptop", async ({ page }) => {
-  const laptop = page.getByRole("button", {
-    name: "Open macbook",
-    exact: true,
-  });
-  const restingWidth = (await laptop.boundingBox())?.width ?? 0;
-  await laptop.press("Enter");
-  await laptop.evaluate((element) => element.blur());
-  // Focusing scales the laptop up (focusScale 2) under the camera.
-  await expect
-    .poll(async () => (await laptop.boundingBox())?.width ?? 0)
-    .toBeGreaterThan(restingWidth * 1.5);
-  await expectVisualSnapshot(page, "canvas-laptop-focused.png");
-});
-
 // Map tiles come from another origin, which the fixture blocks, so this pins
 // the unfolded sheet and its chrome, not the streets.
 test("captures the unfolded street map", async ({ page }) => {

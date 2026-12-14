@@ -103,7 +103,7 @@ const CONTACT_SPREAD = 0.6;
 
 /**
  * Projects a caster's shadow away from a point lamp, matching the lit
- * MacBook's shader: higher casters and casters further from the lamp throw
+ * surfaces' receiver shadows: higher casters and casters further from the lamp throw
  * longer, softer shadows, capped at 1.6x their height in Desk Lamp mode and
  * relaxing smoothly up to 3.8x under Nocturne's low horizon strip. The result
  * is in the caster's own space, because drop-shadow offsets rotate and scale

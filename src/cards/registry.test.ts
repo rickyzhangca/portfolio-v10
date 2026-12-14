@@ -27,9 +27,8 @@ describe("Card Registry Contract", () => {
     expect(getInteractionPolicy("resume").activate).toBe("open-modal");
     expect(getInteractionPolicy("about").activate).toBe("open-modal");
 
-    // Macbook should toggle focus
-    expect(getInteractionPolicy("macbook").activate).toBe("toggle-focus");
-    expect(getInteractionPolicy("macbook").focusScale).toBe(2);
+    // The street map toggles focus
+    expect(getInteractionPolicy("streetmap").activate).toBe("toggle-focus");
 
     // Others should have no activation
     expect(getInteractionPolicy("cover").activate).toBe("none");
@@ -50,7 +49,6 @@ describe("Card Registry Contract", () => {
       "id1",
       "stickynote",
       "profilepic",
-      "macbook",
       "funproject",
       "swagcover",
     ] as const;
@@ -74,6 +72,10 @@ describe("Card Renderer Contract", () => {
     expect(CARD_REGISTRY).not.toHaveProperty("socials");
   });
 
+  it("has no MacBook", () => {
+    expect(CARD_REGISTRY).not.toHaveProperty("macbook");
+  });
+
   it("all card kinds have entries in CARD_REGISTRY", () => {
     const expectedKinds = [
       "cover",
@@ -83,7 +85,6 @@ describe("Card Renderer Contract", () => {
       "id1",
       "stickynote",
       "profilepic",
-      "macbook",
       "funproject",
       "swagcover",
     ];

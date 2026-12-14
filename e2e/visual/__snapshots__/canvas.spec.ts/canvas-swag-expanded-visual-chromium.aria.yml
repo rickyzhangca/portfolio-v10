@@ -129,224 +129,215 @@
   - /url: https://x.com/rickyrickyriri
 - link "GitHub":
   - /url: https://github.com/rickyzhangca
-- button "Open macbook":
-  - img "MacBook"
-  - img "I'm a seasoned anime fan"
-  - img "I love playing badminton!"
-  - img "I love my long-haired grey cat"
-  - 'img "I play a lot of Cities: Skylines 2"'
-  - img "I love hackathons, sometimes as a judge too"
-  - img /I have run 7 marathons since \d+/
-  - img "Two turtles are sunbathing next to me"
 - button "Open streetmap":
   - img "Tiny Toronto street map"
 - button "Time travel to earlier portfolios"
 - button "Toggle fun projects"
 - button "Toggle swag collection" [expanded]: My swag collection
-- button /Notion Toronto Community Meetup Dec \d+/:
-  - img /Notion Toronto Community Meetup Dec \d+/
-- 'button "FUSE: A Designathon by UW/UX"':
-  - 'img "FUSE: A Designathon by UW/UX"'
-- button "Spark - UW/UX & UXL Design Conference":
-  - img "Spark - UW/UX & UXL Design Conference"
+- button /Pantones & Patio \d+/:
+  - img /Pantones & Patio \d+/
 - button /Ladders Conference \d+/:
   - img /Ladders Conference \d+/
+- button /Ladders Conference \d+/:
+  - img /Ladders Conference \d+/
+- button /Notion Toronto Community Meetup Aug \d+/:
+  - img /Notion Toronto Community Meetup Aug \d+/
+- button "Wealthsimple office":
+  - img "Wealthsimple office"
+- button "Spark - UW/UX & UXL Design Conference":
+  - img "Spark - UW/UX & UXL Design Conference"
 - button /MongoDB\.local \d+/:
   - img /MongoDB\.local \d+/
-- button /Ladders Conference \d+/:
-  - img /Ladders Conference \d+/
 - 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
   - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- button "Designing for Fintech":
-  - img "Designing for Fintech"
-- button "Crafting Design's AI Moment":
-  - img "Crafting Design's AI Moment"
-- button /Ladders Conference \d+/:
-  - img /Ladders Conference \d+/
-- button "Framer Meetup - Toronto":
-  - img "Framer Meetup - Toronto"
-- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
-  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- button /Pantones & Patio \d+/:
-  - img /Pantones & Patio \d+/
-- button /Pantones & Patio \d+/:
-  - img /Pantones & Patio \d+/
-- button "Figma Make-a-Thon":
-  - img "Figma Make-a-Thon"
-- button "Wealthsimple's end of year gift":
-  - img "Wealthsimple's end of year gift"
-- button "Spark - UW/UX & UXL Design Conference":
-  - img "Spark - UW/UX & UXL Design Conference"
-- button "Figma Make-a-Thon":
-  - img "Figma Make-a-Thon"
-- button "Wealthsimple office":
-  - img "Wealthsimple office"
-- button /RBC Amplify AmpExpo \d+/:
-  - img /RBC Amplify AmpExpo \d+/
-- button "React Toronto <> Supabase LW14 @ TempoLabs":
-  - img "React Toronto <> Supabase LW14 @ TempoLabs"
-- button /QHacks \d+/:
-  - img /QHacks \d+/
-- button /Ladders Conference \d+/:
-  - img /Ladders Conference \d+/
-- button /Hack the North \d+/:
-  - img /Hack the North \d+/
 - button /Notion Toronto Community Meetup Aug \d+/:
   - img /Notion Toronto Community Meetup Aug \d+/
-- button /Hack the North \d+/:
-  - img /Hack the North \d+/
-- button /Blueprint \d+/:
-  - img /Blueprint \d+/
-- button /Ladders Conference \d+/:
-  - img /Ladders Conference \d+/
-- button /Ladders Conference \d+/:
-  - img /Ladders Conference \d+/
-- button "Crafting Design's AI Moment":
-  - img "Crafting Design's AI Moment"
-- button "Mintlify office":
-  - img "Mintlify office"
 - button "Design for Scale":
   - img "Design for Scale"
-- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
-  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- button /Notion Toronto Community Meetup Aug \d+/:
-  - img /Notion Toronto Community Meetup Aug \d+/
-- button "Google Mountain View campus":
-  - img "Google Mountain View campus"
-- button "Wealthsimple office":
-  - img "Wealthsimple office"
-- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
-  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
-  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- button /Pantones & Patio \d+/:
-  - img /Pantones & Patio \d+/
-- button /Notion Toronto Community Meetup Aug \d+/:
-  - img /Notion Toronto Community Meetup Aug \d+/
-- button "Wealthsimple office":
-  - img "Wealthsimple office"
-- button "Spark - UW/UX & UXL Design Conference":
-  - img "Spark - UW/UX & UXL Design Conference"
-- button "Designing for Fintech":
-  - img "Designing for Fintech"
-- button /Notion Toronto Community Meetup Aug \d+/:
-  - img /Notion Toronto Community Meetup Aug \d+/
-- button "Mintlify office":
-  - img "Mintlify office"
 - 'button "FUSE: A Designathon by UW/UX"':
   - 'img "FUSE: A Designathon by UW/UX"'
-- button "Crafting Design's AI Moment":
-  - img "Crafting Design's AI Moment"
+- button "Wealthsimple office":
+  - img "Wealthsimple office"
+- button /Canadian Undergraduate Conference on Artificial Intelligence \d+/:
+  - img /Canadian Undergraduate Conference on Artificial Intelligence \d+/
+- button /RBC Amphacks \d+/:
+  - img /RBC Amphacks \d+/
+- button "Designing for Fintech":
+  - img "Designing for Fintech"
+- 'button "FUSE: A Designathon by UW/UX"':
+  - 'img "FUSE: A Designathon by UW/UX"'
 - button "Transitioning Into UX":
   - img "Transitioning Into UX"
-- button "Wealthsimple office":
-  - img "Wealthsimple office"
-- button /Hack the North \d+/:
-  - img /Hack the North \d+/
-- button "Mintlify office":
-  - img "Mintlify office"
 - button /Notion Toronto Community Meetup Aug \d+/:
   - img /Notion Toronto Community Meetup Aug \d+/
+- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
+  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
+- button /Notion Toronto Community Meetup Aug \d+/:
+  - img /Notion Toronto Community Meetup Aug \d+/
+- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
+  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
+- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
+  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
+- button /Hack the North \d+/:
+  - img /Hack the North \d+/
+- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
+  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
+- button "Wealthsimple office":
+  - img "Wealthsimple office"
+- button "Crafting Design's AI Moment":
+  - img "Crafting Design's AI Moment"
+- button "Crafting Design's AI Moment":
+  - img "Crafting Design's AI Moment"
+- button "Figma Make-a-Thon":
+  - img "Figma Make-a-Thon"
+- button "Crafting Design's AI Moment":
+  - img "Crafting Design's AI Moment"
+- button /Ladders Conference \d+/:
+  - img /Ladders Conference \d+/
+- button /RBC Amphacks \d+/:
+  - img /RBC Amphacks \d+/
+- button "Designing for Fintech":
+  - img "Designing for Fintech"
+- button "Wealthsimple office":
+  - img "Wealthsimple office"
 - button "React Toronto <> Supabase LW13 @ TempoLabs":
   - img "React Toronto <> Supabase LW13 @ TempoLabs"
-- button "Spark - UW/UX & UXL Design Conference":
-  - img "Spark - UW/UX & UXL Design Conference"
+- button "Crafting Design's AI Moment":
+  - img "Crafting Design's AI Moment"
 - 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
   - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- button /Pantones & Patio \d+/:
-  - img /Pantones & Patio \d+/
-- 'button "FUSE: A Designathon by UW/UX"':
-  - 'img "FUSE: A Designathon by UW/UX"'
-- button "Designing for Fintech":
-  - img "Designing for Fintech"
+- button /Notion Toronto Community Meetup Aug \d+/:
+  - img /Notion Toronto Community Meetup Aug \d+/
 - button /Ladders Conference \d+/:
   - img /Ladders Conference \d+/
+- button "Designing for Fintech":
+  - img "Designing for Fintech"
+- button "Figma Make-a-Thon":
+  - img "Figma Make-a-Thon"
+- button "Spark - UW/UX & UXL Design Conference":
+  - img "Spark - UW/UX & UXL Design Conference"
+- button /Hack the North \d+/:
+  - img /Hack the North \d+/
+- button /QHacks \d+/:
+  - img /QHacks \d+/
+- button "Spark - UW/UX & UXL Design Conference":
+  - img "Spark - UW/UX & UXL Design Conference"
+- button "Crafting Design's AI Moment":
+  - img "Crafting Design's AI Moment"
 - button "RBC AIOps office":
   - img "RBC AIOps office"
-- button "Wealthsimple office":
-  - img "Wealthsimple office"
-- button /Notion Toronto Community Meetup Aug \d+/:
-  - img /Notion Toronto Community Meetup Aug \d+/
-- button "Crafting Design's AI Moment":
-  - img "Crafting Design's AI Moment"
-- button /Canadian Undergraduate Conference on Artificial Intelligence \d+/:
-  - img /Canadian Undergraduate Conference on Artificial Intelligence \d+/
-- button /Ladders Conference \d+/:
-  - img /Ladders Conference \d+/
-- button /Notion Toronto Community Meetup Aug \d+/:
-  - img /Notion Toronto Community Meetup Aug \d+/
-- button "Crafting Design's AI Moment":
-  - img "Crafting Design's AI Moment"
 - 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
   - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- button /Hack the North \d+/:
-  - img /Hack the North \d+/
-- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
-  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- button /Canadian Undergraduate Conference on Artificial Intelligence \d+/:
-  - img /Canadian Undergraduate Conference on Artificial Intelligence \d+/
-- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
-  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- button "Designing for Fintech":
-  - img "Designing for Fintech"
 - button "Framer Meetup - Toronto":
   - img "Framer Meetup - Toronto"
-- button /Notion Toronto Community Meetup Aug \d+/:
-  - img /Notion Toronto Community Meetup Aug \d+/
-- button /RBC Amphacks \d+/:
-  - img /RBC Amphacks \d+/
-- button /Notion Toronto Community Meetup Aug \d+/:
-  - img /Notion Toronto Community Meetup Aug \d+/
-- button "Framer Meetup - Toronto":
-  - img "Framer Meetup - Toronto"
-- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
-  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
-- button "Mosaic office":
-  - img "Mosaic office"
-- button /QHacks \d+/:
-  - img /QHacks \d+/
-- button /RBC Amphacks \d+/:
-  - img /RBC Amphacks \d+/
-- button "Crafting Design's AI Moment":
-  - img "Crafting Design's AI Moment"
-- 'button "Design x AI: What Are We Actually Figuring Out?"':
-  - 'img "Design x AI: What Are We Actually Figuring Out?"'
+- button /Pantones & Patio \d+/:
+  - img /Pantones & Patio \d+/
+- button "React Toronto <> Supabase LW14 @ TempoLabs":
+  - img "React Toronto <> Supabase LW14 @ TempoLabs"
+- button /Canadian Undergraduate Conference on Artificial Intelligence \d+/:
+  - img /Canadian Undergraduate Conference on Artificial Intelligence \d+/
 - button "Spark - UW/UX & UXL Design Conference":
   - img "Spark - UW/UX & UXL Design Conference"
-- button "Design for Scale":
-  - img "Design for Scale"
-- button /Pantones & Patio \d+/:
-  - img /Pantones & Patio \d+/
-- button "Crafting Design's AI Moment":
-  - img "Crafting Design's AI Moment"
-- button /QHacks \d+/:
-  - img /QHacks \d+/
-- button "Figma Make-a-Thon":
-  - img "Figma Make-a-Thon"
-- button "Crafting Design's AI Moment":
-  - img "Crafting Design's AI Moment"
-- button /Hack the North \d+/:
-  - img /Hack the North \d+/
-- button /Pantones & Patio \d+/:
-  - img /Pantones & Patio \d+/
-- button "Mosaic office":
-  - img "Mosaic office"
-- button "Designing for Fintech":
-  - img "Designing for Fintech"
-- button "Wealthsimple office":
-  - img "Wealthsimple office"
-- button "Design for Scale":
-  - img "Design for Scale"
+- button /Notion Toronto Community Meetup Aug \d+/:
+  - img /Notion Toronto Community Meetup Aug \d+/
+- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
+  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
 - button "Google Mountain View campus":
   - img "Google Mountain View campus"
+- 'button "Design x AI: What Are We Actually Figuring Out?"':
+  - 'img "Design x AI: What Are We Actually Figuring Out?"'
+- button /Notion Toronto Community Meetup Dec \d+/:
+  - img /Notion Toronto Community Meetup Dec \d+/
+- button "Mintlify office":
+  - img "Mintlify office"
+- button /Ladders Conference \d+/:
+  - img /Ladders Conference \d+/
+- button /Hack the North \d+/:
+  - img /Hack the North \d+/
+- button /Notion Toronto Community Meetup Aug \d+/:
+  - img /Notion Toronto Community Meetup Aug \d+/
+- button /Notion Toronto Community Meetup Aug \d+/:
+  - img /Notion Toronto Community Meetup Aug \d+/
+- button "Crafting Design's AI Moment":
+  - img "Crafting Design's AI Moment"
+- button /Pantones & Patio \d+/:
+  - img /Pantones & Patio \d+/
+- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
+  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
+- button "Mintlify office":
+  - img "Mintlify office"
+- button "Wealthsimple office":
+  - img "Wealthsimple office"
+- button "Designing for Fintech":
+  - img "Designing for Fintech"
+- button /Hack the North \d+/:
+  - img /Hack the North \d+/
+- button "Design for Scale":
+  - img "Design for Scale"
+- 'button "FUSE: A Designathon by UW/UX"':
+  - 'img "FUSE: A Designathon by UW/UX"'
+- button "Design for Scale":
+  - img "Design for Scale"
+- button "Mintlify office":
+  - img "Mintlify office"
+- button "Wealthsimple office":
+  - img "Wealthsimple office"
+- button "Designing for Fintech":
+  - img "Designing for Fintech"
+- button /Ladders Conference \d+/:
+  - img /Ladders Conference \d+/
+- button "Wealthsimple's end of year gift":
+  - img "Wealthsimple's end of year gift"
+- 'button "Founder Mode Live: AI Startups & Scaling Lessons"':
+  - 'img "Founder Mode Live: AI Startups & Scaling Lessons"'
+- button "Figma Make-a-Thon":
+  - img "Figma Make-a-Thon"
+- button /QHacks \d+/:
+  - img /QHacks \d+/
+- button /Blueprint \d+/:
+  - img /Blueprint \d+/
+- button /Pantones & Patio \d+/:
+  - img /Pantones & Patio \d+/
+- button "Crafting Design's AI Moment":
+  - img "Crafting Design's AI Moment"
+- button "UX Round Table Networking":
+  - img "UX Round Table Networking"
+- button /Ladders Conference \d+/:
+  - img /Ladders Conference \d+/
+- button "Mosaic office":
+  - img "Mosaic office"
+- button "Spark - UW/UX & UXL Design Conference":
+  - img "Spark - UW/UX & UXL Design Conference"
+- button /Ladders Conference \d+/:
+  - img /Ladders Conference \d+/
+- button "Crafting Design's AI Moment":
+  - img "Crafting Design's AI Moment"
+- button /Notion Toronto Community Meetup Aug \d+/:
+  - img /Notion Toronto Community Meetup Aug \d+/
+- button /Pantones & Patio \d+/:
+  - img /Pantones & Patio \d+/
+- button "Framer Meetup - Toronto":
+  - img "Framer Meetup - Toronto"
+- button "Google Mountain View campus":
+  - img "Google Mountain View campus"
+- button /QHacks \d+/:
+  - img /QHacks \d+/
+- button /RBC Amplify AmpExpo \d+/:
+  - img /RBC Amplify AmpExpo \d+/
+- button /Pantones & Patio \d+/:
+  - img /Pantones & Patio \d+/
 - button "Figma Make-a-Thon":
   - img "Figma Make-a-Thon"
 - button /Ladders Conference \d+/:
   - img /Ladders Conference \d+/
 - button "Designing for Fintech":
   - img "Designing for Fintech"
-- button "UX Round Table Networking":
-  - img "UX Round Table Networking"
+- button /Hack the North \d+/:
+  - img /Hack the North \d+/
+- button "Mosaic office":
+  - img "Mosaic office"
+- button "Framer Meetup - Toronto":
+  - img "Framer Meetup - Toronto"
 - button "Toggle Thoughts folder":
   - paragraph: Thoughts
 - toolbar "Canvas controls"

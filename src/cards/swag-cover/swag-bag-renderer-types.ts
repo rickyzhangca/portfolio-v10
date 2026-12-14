@@ -67,6 +67,12 @@ export interface BagFolds {
   levels: number;
 }
 
+/** The baked height maps: the film's folds and the sealing's marks. */
+export interface BagMaps {
+  folds: BagFolds;
+  process: BagFolds;
+}
+
 export interface SwagBagRenderer {
   setAtlas: (atlas: HTMLImageElement) => void;
   destroy: () => void;

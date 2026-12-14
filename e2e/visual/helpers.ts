@@ -16,8 +16,28 @@ export const waitForVisualStability = async (page: Page) => {
   }
   await waitForMotionToSettle(page);
   await waitForVisibleImages(page);
+  await waitForVisibleBags(page);
   await waitForMotionToSettle(page);
 };
+
+/**
+ * The swag bag draws its CSS stand-in until its WebGL renderer has loaded
+ * its maps and drawn a frame (`data-swag-bag` leaves "pending"). The two lay
+ * the pile out differently, so a capture must not race them. Bags off screen
+ * wait for intersection and are left alone.
+ */
+const waitForVisibleBags = (page: Page) =>
+  page.waitForFunction(() =>
+    [...document.querySelectorAll("[data-swag-bag]")].every((bag) => {
+      const box = bag.getBoundingClientRect();
+      const onScreen =
+        box.bottom > 0 &&
+        box.right > 0 &&
+        box.top < window.innerHeight &&
+        box.left < window.innerWidth;
+      return !onScreen || bag.getAttribute("data-swag-bag") !== "pending";
+    })
+  );
 
 const PNG_EXTENSION = /\.png$/u;
 

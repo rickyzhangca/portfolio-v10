@@ -29,7 +29,7 @@ const props = () => ({
 });
 
 describe("SingleCardItem", () => {
-  it.each(["resume", "about", "macbook"] as const)(
+  it.each(["resume", "about"] as const)(
     "supports keyboard and click activation of %s",
     (kind) => {
       const actions = props();

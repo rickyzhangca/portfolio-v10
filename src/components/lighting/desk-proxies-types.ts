@@ -72,7 +72,7 @@ export const SHAPE_CODE: Record<DeskCasterKind, number> = {
   folder: 1,
 };
 
-/** Registered by self-lit 3D WebGPU cards (MacBook, DeLorean, ID-1, etc.). */
+/** Registered by self-lit 3D WebGPU cards (DeLorean, ID-1, the badge, etc.). */
 export interface DeskCasterState {
   /** Height of the caster's bottom face above z = 0, in local px. */
   bottomZ: number;

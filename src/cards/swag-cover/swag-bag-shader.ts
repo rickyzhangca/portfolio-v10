@@ -64,6 +64,15 @@ uniform sampler2D uFolds;
 uniform vec2 uFoldGrid;
 uniform float uFoldCell;
 uniform float uFoldScale;
+/**
+ * Baked sealing marks (tools/blender/swag-bag-process-bake.py): the puckers
+ * a cooling weld pulls into the film, the jaw's groove and squeezed-out
+ * bead, the doubled corners and the window's step. Same encoding as uFolds.
+ */
+uniform sampler2D uProcess;
+uniform vec2 uProcessGrid;
+uniform float uProcessCell;
+uniform float uProcessScale;
 
 uniform vec3 uKeyPos;
 uniform vec3 uKeyColor;
@@ -336,6 +345,12 @@ float foldsAt(vec2 p) {
   return (grey * 255.0 - 128.0) / uFoldScale;
 }
 
+/** The baked sealing marks, in px. */
+float processAt(vec2 p) {
+  float grey = bspline(uProcess, p + uProcessCell * 0.5, uProcessCell, uProcessGrid);
+  return (grey * 255.0 - 128.0) / uProcessScale;
+}
+
 /**
  * The zip band across y: a raised strip of welded flange with crisp
  * shoulders, two rounded tracks and the interlock line between them.
@@ -380,9 +395,9 @@ float macroHeight(vec2 p) {
   // A stiff laminate never lies quite flat: long, gentle undulations.
   h += free * gnoise(m * 0.016 + vec2(3.1, 0.7)) * 0.5;
 
-  // The welds end in a pressed crease, and the film rises from it.
-  float depth = filmDepth(m);
-  h -= 0.28 * exp(-sq((depth - 0.4) / 0.5));
+  // How the welds were made: the puckers they pulled into the film, the
+  // jaw's groove and bead where they end, the corners and the window step.
+  h += processAt(m);
 
   if (m.y < bandTop() + 0.5) {
     h += headerHeight(m) * smoothstep(uSeals.y - 0.2, uSeals.y + 0.6, m.y);

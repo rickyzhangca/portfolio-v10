@@ -1,9 +1,6 @@
-import ipadProUrl from "@/assets/moss-world/ipad-pro.webp?url";
 import { buildAsciiGlyphAtlas } from "@/lib/ascii-meadow";
-import { getMipCount } from "./moss-renderer-media";
 import { CLOUD_DETAIL_SIZE, CLOUD_VOL_SIZE } from "./moss-shaders";
 
-const TEX_MIP_RENDER = 0x16;
 const TEX_STORAGE_SAMPLE = 0x0c;
 const TEX_SAMPLE_COPY = 0x06;
 const BUF_STORAGE_COPY = 0x88;
@@ -141,49 +138,3 @@ export const createMipGenerator =
     }
     device.queue.submit([encoder.finish()]);
   };
-
-export const decodeIpadTexture = async () => {
-  const response = await fetch(ipadProUrl);
-  if (!response.ok) {
-    throw new Error(`iPad texture request failed (${response.status})`);
-  }
-  return createImageBitmap(await response.blob(), {
-    colorSpaceConversion: "none",
-    premultiplyAlpha: "none",
-  });
-};
-
-export const loadIpadTexture = async (
-  device: GPUDevice,
-  blankDark: GPUTexture,
-  image: Promise<ImageBitmap>,
-  mips: Promise<(texture: GPUTexture, levels: number) => void>
-) => {
-  let ipadChassisTex = blankDark;
-  let ipadTexReady = 0;
-  let bitmap: ImageBitmap | undefined;
-  try {
-    bitmap = await image;
-    const generateMips = await mips;
-    const levels = getMipCount(bitmap.width, bitmap.height);
-    const texture = device.createTexture({
-      format: "rgba8unorm",
-      mipLevelCount: levels,
-      size: [bitmap.width, bitmap.height],
-      usage: TEX_MIP_RENDER,
-    });
-    device.queue.copyExternalImageToTexture(
-      { source: bitmap },
-      { premultipliedAlpha: false, texture },
-      [bitmap.width, bitmap.height]
-    );
-    generateMips(texture, levels);
-    ipadChassisTex = texture;
-    ipadTexReady = 1;
-  } catch (error) {
-    console.warn("Moss World is using the procedural iPad chassis.", error);
-  } finally {
-    bitmap?.close();
-  }
-  return { ipadChassisTex, ipadTexReady };
-};
