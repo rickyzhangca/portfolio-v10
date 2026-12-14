@@ -4,7 +4,7 @@ import { test as base, expect, type Page } from "@playwright/test";
  * A script bundle's name in a stack frame, without its content hash
  * (`/assets/app-desktop-C66O2hZF.js:2:63742` gives `app-desktop`).
  */
-const BUNDLE_NAME = /\/assets\/([\w.]+(?:-[a-z][\w.]*)*?)(?:-[\w]{8})?\.js:/u;
+const BUNDLE_NAME = /\/assets\/([\w.]+(?:-[a-z][\w.]*)*?)(?:-[\w-]{8})?\.js:/u;
 
 interface E2EOptions {
   enableLamp: boolean;

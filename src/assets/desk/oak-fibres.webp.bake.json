@@ -1,0 +1,19 @@
+{
+  "asset": "oak-fibres.webp",
+  "bake": "tools/blender/oak_fibres.py",
+  "channels": {
+    "b": "orientation coherence",
+    "g": "estimated fibre dive (v - 128) / 1280",
+    "r": "grain heading (v - 128) / 512"
+  },
+  "encoding": "webp-lossless",
+  "frame": {
+    "space": "one sample per 8 x 8 white-oak texels"
+  },
+  "height": 192,
+  "sha256": "1ca21a28db2b350aec155207e6e3f59322e432704c9cf12a906934df3a2f0ca3",
+  "shared": {},
+  "source": null,
+  "version": 1,
+  "width": 384
+}

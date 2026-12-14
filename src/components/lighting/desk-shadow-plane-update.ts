@@ -23,30 +23,34 @@ import {
   PLANE_SCALE,
   readEntranceState,
 } from "./desk-shadow-plane-entrance";
-import type { Gpu } from "./gpu";
-import { drawQuad } from "./gpu";
+import { drawQuad, type Gpu } from "./gpu";
 import { enqueueGpuDraw } from "./lit-surface";
 
 export interface ShadowPlaneUpdateInput {
   abort: AbortController;
-  bindGroup: GPUBindGroup;
   buffer: GPUBuffer;
   canvas: HTMLCanvasElement;
   context: GPUCanvasContext;
   data: Float32Array;
   getCameraOrigin: () => { left: number; top: number };
   getCameraScale: () => number;
+  getSurface: (pass: number) => {
+    prepare: (data: Float32Array) => {
+      bindGroup: GPUBindGroup;
+      pipeline: GPURenderPipeline;
+    };
+    oak: boolean;
+  };
   gpu: Gpu;
   metaCache: WeakMap<Element, EntranceMeta>;
   mountAt: number;
   owner: object;
-  pipeline: GPURenderPipeline;
   reducedMotion: boolean;
 }
 
 export const createShadowPlaneUpdate = ({
   abort,
-  bindGroup,
+  getSurface,
   buffer,
   canvas,
   context,
@@ -57,7 +61,6 @@ export const createShadowPlaneUpdate = ({
   metaCache,
   mountAt,
   owner,
-  pipeline,
   reducedMotion,
 }: ShadowPlaneUpdateInput) => {
   let lastSignature = "";
@@ -92,22 +95,24 @@ export const createShadowPlaneUpdate = ({
     const { nocturneAngleDeg, nocturneGlow } = lampConfig;
     const cameraScale = getCameraScale();
     const cameraOrigin = getCameraOrigin();
-    const pixelWidth = Math.max(
-      1,
-      Math.min(MAX_PLANE_DIM, Math.round(vw * PLANE_SCALE))
-    );
-    const pixelHeight = Math.max(
-      1,
-      Math.min(MAX_PLANE_DIM, Math.round(vh * PLANE_SCALE))
-    );
+    const { prepare, oak } = getSurface(studioRig.renderPass);
+    const density = oak
+      ? Math.min(window.devicePixelRatio, 2, Math.sqrt(6_000_000 / (vw * vh)))
+      : PLANE_SCALE;
+    const limit = oak ? 4096 : MAX_PLANE_DIM;
+    const pixelWidth = Math.max(1, Math.min(limit, Math.round(vw * density)));
+    const pixelHeight = Math.max(1, Math.min(limit, Math.round(vh * density)));
 
     let count = 0;
     const originSig =
-      nocturneMix > 0.001
+      oak || nocturneMix > 0.001
         ? `${Math.round(cameraOrigin.left * 2)},${Math.round(cameraOrigin.top * 2)}|${Math.round(studioRig.horizon.z * 2)}`
         : "";
     let sig = `${pixelWidth}x${pixelHeight}|${Math.round(lamp.x * 2)},${Math.round(lamp.y * 2)},${Math.round(heightPx * 2)}|${Math.round(intensity * 100)}|${Math.round(nocturneMix * 1000)},${Math.round(nocturneGlow * 100)},${Math.round(nocturneAngleDeg * 10)}|${originSig}|${studioRig.renderPass}|${studioRig.stripTint.x.toFixed(3)},${studioRig.stripTint.y.toFixed(3)},${studioRig.stripTint.z.toFixed(3)}|`;
 
+    if (oak) {
+      sig += `oak:${cameraScale}:${data[26]}:${data[27]}|`;
+    }
     let anyEntranceActive = false;
     if (!hidden) {
       for (const proxy of proxies) {
@@ -162,12 +167,12 @@ export const createShadowPlaneUpdate = ({
       lamp,
       nocturneGlow,
       nocturneMix,
+      oak,
       studioRig,
       vh,
       vw,
     });
 
-    const submitCount = count;
     return () => {
       if (abort.signal.aborted) {
         return;
@@ -181,8 +186,9 @@ export const createShadowPlaneUpdate = ({
           0,
           data.buffer,
           0,
-          (HEADER_FLOATS + submitCount * CASTER_FLOATS) * 4
+          (HEADER_FLOATS + count * CASTER_FLOATS) * 4
         );
+        const { pipeline, bindGroup } = prepare(data);
         drawQuad(gpu, canvas, context, pipeline, bindGroup, {
           height: pixelHeight,
           width: pixelWidth,

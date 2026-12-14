@@ -1,4 +1,4 @@
-import { useAtomValue } from "jotai";
+import { useAtomValue, useStore } from "jotai";
 import {
   type RefObject,
   useEffect,
@@ -49,6 +49,7 @@ export const DeskLampRoom = ({
   );
   const planeSettledRef = useRef(!(shadowHostRef?.current ?? null));
   const config = useAtomValue(lampConfigAtom);
+  const store = useStore();
   const lightingMode = useAtomValue(lightingModeAtom);
   const renderPass = useAtomValue(renderPassAtom);
   const renderOverlays = useAtomValue(renderOverlaysAtom);
@@ -75,6 +76,8 @@ export const DeskLampRoom = ({
       root.classList.remove("dark");
       root.dataset.lighting = "off";
       setLightingMode("off");
+      setRenderPass("final");
+      delete root.dataset.renderPass;
     },
     []
   );
@@ -88,14 +91,6 @@ export const DeskLampRoom = ({
       root.dataset.renderPass = renderPass;
     }
   }, [renderPass]);
-
-  useEffect(
-    () => () => {
-      setRenderPass("final");
-      delete document.documentElement.dataset.renderPass;
-    },
-    []
-  );
 
   useEffect(() => {
     setLampConfig(config);
@@ -137,6 +132,7 @@ export const DeskLampRoom = ({
     planeSettledRef.current = false;
     return runDeskShadowPlane(
       canvas,
+      store,
       () => cameraScaleRef.current,
       () => cameraOriginRef.current,
       () => {
@@ -144,7 +140,7 @@ export const DeskLampRoom = ({
         wakeLamp();
       }
     );
-  }, [shadowHost]);
+  }, [shadowHost, store]);
 
   useEffect(() => {
     const { body } = document;

@@ -2,7 +2,7 @@ import type { DeskProxy } from "./desk-proxies";
 
 export const MAX_CASTERS = 64;
 
-export const HEADER_FLOATS = 24;
+export const HEADER_FLOATS = 28;
 
 export const CASTER_FLOATS = 16;
 

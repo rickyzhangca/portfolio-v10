@@ -156,6 +156,12 @@
       - text: More native
       - checkbox "Pointer allowed"
       - text: Pointer allowed
+    - group "Background":
+      - text: ""
+      - checkbox "Laminate" [checked]
+      - text: Laminate
+      - checkbox "White Oak"
+      - text: White Oak
     - button "Reset variants" [disabled]
     - button "Close playground":
       - img

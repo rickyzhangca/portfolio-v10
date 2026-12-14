@@ -32,6 +32,48 @@ test.skip(
   "requires desktop WebGPU"
 );
 
+test("oak continues past the paused viewport on both legs of a flight", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await waitForCanvasEntrance(page);
+  await page.getByRole("button", { name: "Open playground" }).click();
+  await page.getByRole("radio", { name: "Variants" }).click();
+  await page.getByRole("checkbox", { name: "White Oak" }).click();
+  const desk = page.locator('[data-desk-background="white-oak"]');
+  await expect(desk).toBeAttached();
+  await page.getByRole("button", { name: "Close playground" }).click();
+  const flight = page.locator("[data-oak-flight]");
+  const checkExtension = async () => {
+    await expect(flight).toHaveCount(1);
+    expect(
+      await flight.evaluate((el) => {
+        const host = el.parentElement;
+        return (
+          el instanceof HTMLCanvasElement &&
+          host &&
+          el.clientWidth >= host.clientWidth * 4 &&
+          el.clientHeight >= host.clientHeight * 4 &&
+          Math.abs(el.offsetLeft * 2 + el.clientWidth - host.clientWidth) <=
+            1 &&
+          Math.abs(el.offsetTop * 2 + el.clientHeight - host.clientHeight) <=
+            1 &&
+          el.previousElementSibling === null
+        );
+      })
+    ).toBe(true);
+    await expect(flight).toHaveCount(0, { timeout: 10_000 });
+  };
+  await expect(flight).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Toggle fun projects" })
+    .press("Enter");
+  await checkExtension();
+  await page.keyboard.press("Escape");
+  await checkExtension();
+  await expect(desk).toBeVisible();
+});
+
 test("Moss changes only cloud resolution in flight and skips the clear-air march", async ({
   page,
 }) => {

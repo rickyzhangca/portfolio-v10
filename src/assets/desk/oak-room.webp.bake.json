@@ -1,0 +1,19 @@
+{
+  "asset": "oak-room.webp",
+  "bake": "tools/blender/oak-studio.py",
+  "channels": {
+    "b": "day satin reflection",
+    "g": "night diffuse",
+    "r": "day diffuse"
+  },
+  "encoding": "webp-lossless",
+  "frame": {
+    "space": "1.6 m square orthographic probe, peak-normalized linear light"
+  },
+  "height": 256,
+  "sha256": "74fba5427278b6c861991d36c1ab192aaeb5cc2a9061428305471d20b36c3e17",
+  "shared": {},
+  "source": null,
+  "version": 1,
+  "width": 256
+}

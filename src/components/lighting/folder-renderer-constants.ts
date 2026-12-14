@@ -1,8 +1,8 @@
 import { RECEIVER_PROXIES_FLOATS } from "./desk-proxies";
 import { STUDIO_RIG_FLOATS } from "./lighting-rig";
 
-/** Header floats before StudioRig (24 × vec4f = 96 floats). */
-export const FOLDER_HEADER_FLOATS = 96;
+/** Header floats before StudioRig, including the pocket-to-desk transform. */
+export const FOLDER_HEADER_FLOATS = 104;
 export const FOLDER_CARD_INV_OFFSET = 68;
 export const FOLDER_HINGE_OFFSET = 92;
 export const FOLDER_RIG_OFFSET = FOLDER_HEADER_FLOATS;

@@ -1,3 +1,4 @@
+import { oakBindings } from "./desk-oak-map";
 import {
   BAKE_DENSITY,
   FOLDER_FLOATS,
@@ -97,9 +98,12 @@ export const createFolderTargets = ({
     layout: bakePipeline.getBindGroupLayout(0),
   });
 
-  const compositeInnerBindGroup = isTransmissive
-    ? gpu.device.createBindGroup({
-        entries: [
+  const placeholder = outline.createView();
+  const getPocket = isTransmissive
+    ? oakBindings(
+        gpu.device,
+        compositeInnerPipeline,
+        [
           { binding: 0, resource: { buffer } },
           { binding: 2, resource: sampler },
           {
@@ -107,8 +111,9 @@ export const createFolderTargets = ({
             resource: innerCardsTexture.createView({ dimension: "2d-array" }),
           },
         ],
-        layout: compositeInnerPipeline.getBindGroupLayout(0),
-      })
+        placeholder,
+        { stock: 14 }
+      )
     : null;
 
   // The blur passes read the pocket's air gap to set their radius.
@@ -138,8 +143,10 @@ export const createFolderTargets = ({
         })
       : null;
 
-  const bindGroup = gpu.device.createBindGroup({
-    entries: [
+  const getMain = oakBindings(
+    gpu.device,
+    pipeline,
+    [
       { binding: 0, resource: { buffer } },
       { binding: 1, resource: outline.createView() },
       { binding: 2, resource: sampler },
@@ -158,18 +165,19 @@ export const createFolderTargets = ({
       { binding: 12, resource: reliefTexture.createView() },
       { binding: 13, resource: innerBlurView },
     ],
-    layout: pipeline.getBindGroupLayout(0),
-  });
+    placeholder,
+    { room: 15 }
+  );
 
   return {
     bakeBindGroup,
     bakedTexture,
     bakedView,
-    bindGroup,
+    getMain,
     blurHBindGroup,
     blurVBindGroup,
     buffer,
-    compositeInnerBindGroup,
+    getPocket,
     innerBlurTex,
     innerBlurView,
     innerRawTex,

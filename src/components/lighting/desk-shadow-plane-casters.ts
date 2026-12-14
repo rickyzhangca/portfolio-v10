@@ -1,3 +1,4 @@
+import { FOLDER_SHAPE_SIZE } from "@/lib/folder-shape";
 import type { getStudioRig } from "./desk-lamp";
 import { DEFAULT_GLASS_CAUSTIC, type DeskProxy } from "./desk-proxies";
 import {
@@ -8,6 +9,9 @@ import {
   HEADER_FLOATS,
   MAX_CASTERS,
 } from "./desk-shadow-plane-entrance";
+
+// Scale the metre of stock against a 230 mm document folder.
+export const OAK_WIDTH = (1000 * FOLDER_SHAPE_SIZE.width) / 230;
 
 export const writeShadowCaster = (
   data: Float32Array,
@@ -28,7 +32,10 @@ export const writeShadowCaster = (
   const bottomZ = proxy.bottomZ + riseLift;
   const topZ = proxy.topZ + riseLift;
   const extraLift = proxy.extraLift + riseLift;
-  const flags = (proxy.glass ? 1 : 0) + (proxy.shape === "folder" ? 2 : 0);
+  const flags =
+    (proxy.glass ? 1 : 0) +
+    (proxy.shape === "folder" ? 2 : 0) +
+    (proxy.paper ? 4 : 0);
   const hasExplicitCaustic =
     proxy.causticR !== undefined &&
     proxy.causticG !== undefined &&
@@ -103,6 +110,7 @@ export const writeShadowHeader = (
     lamp,
     nocturneGlow,
     nocturneMix,
+    oak,
     studioRig,
     vh,
     vw,
@@ -115,6 +123,7 @@ export const writeShadowHeader = (
     lamp: { x: number; y: number };
     nocturneGlow: number;
     nocturneMix: number;
+    oak: boolean;
     studioRig: ReturnType<typeof getStudioRig>;
     vh: number;
     vw: number;
@@ -143,5 +152,6 @@ export const writeShadowHeader = (
   data[20] = studioRig.horizon.bx;
   data[21] = studioRig.horizon.by;
   data[22] = studioRig.horizon.z;
-  data[23] = 0;
+  // Oak Veneer 04 spans one metre along the grain.
+  data[23] = oak ? OAK_WIDTH : 0;
 };

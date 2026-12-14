@@ -7,7 +7,7 @@
  * shader's decoding shows as a low correlation; the report also gives the
  * error as PSNR over the relief's peak.
  *
- *   node tools/compare-bakes.ts [--light x,y,z] [--min-correlation 0.98]
+ *   node tools/compare-bakes.ts [--oak] [--light x,y,z] [--min-correlation 0.98]
  */
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { OAK_COORDINATES } from "../src/components/lighting/oak-coordinates.ts";
 import { STUDIO_RIG_WGSL } from "../src/components/lighting/studio-rig-wgsl.ts";
 import { readConstant } from "./check-bakes.ts";
 import { compareFields } from "./compare-bakes-metrics.ts";
@@ -29,6 +30,7 @@ const argument = (flag: string, fallback: string) => {
 };
 const light = argument("--light", "-600,256,200").split(",").map(Number);
 const minCorrelation = Number(argument("--min-correlation", "0.98"));
+const oak = process.argv.includes("--oak");
 const out = join(tmpdir(), "compare-bakes");
 // The plane's uniform size, read from its source (that module needs the DOM).
 const layout = readFileSync(
@@ -52,6 +54,7 @@ const blender = spawnSync(
     out,
     "--light",
     light.join(","),
+    ...(oak ? ["--oak"] : []),
   ],
   { encoding: "utf8" }
 );
@@ -76,7 +79,8 @@ try {
     })
   );
   await page.goto(PAGE);
-  const image = readFileSync(join(root, "src/assets/desk/desk-laminate.webp"));
+  const material = oak ? "white-oak" : "desk-laminate";
+  const image = readFileSync(join(root, `src/assets/desk/${material}.webp`));
   const shaderSource = readFileSync(
     join(root, "src/components/lighting/desk-shadow-shader.wgsl"),
     "utf8"
@@ -85,13 +89,14 @@ try {
     albedo: Number(shaderSource.match(ALBEDO)?.[1] ?? Number.NaN),
     image: image.toString("base64"),
     light,
-    shader: `${STUDIO_RIG_WGSL}\n${shaderSource}`,
+    oak,
+    shader: `${STUDIO_RIG_WGSL}\n${OAK_COORDINATES}\n${shaderSource}`,
     totalFloats: TOTAL_FLOATS,
   });
   const result = compareFields(cycles, Float32Array.from(relief));
   console.log(
     [
-      `desk laminate, light ${light.join(", ")} px`,
+      `${material}, light ${light.join(", ")} px`,
       `  relief rms  cycles ${result.rmsA.toFixed(4)}  webgpu ${result.rmsB.toFixed(4)}`,
       `  correlation ${result.correlation.toFixed(4)}  (min ${minCorrelation})`,
       `  rmse ${result.rmse.toFixed(5)}  psnr ${result.psnr.toFixed(1)} dB over the peak`,

@@ -52,6 +52,7 @@ export const expectVisualSnapshot = async (
   {
     mask = [],
     maxDiffPixels,
+    threshold,
   }: {
     mask?: Locator[];
     /**
@@ -59,6 +60,7 @@ export const expectVisualSnapshot = async (
      * with a comment saying why; everything else must match exactly.
      */
     maxDiffPixels?: number;
+    threshold?: number;
   } = {}
 ) => {
   await waitForVisualStability(page);
@@ -68,6 +70,7 @@ export const expectVisualSnapshot = async (
     caret: "hide",
     mask,
     ...(maxDiffPixels === undefined ? {} : { maxDiffPixels }),
+    ...(threshold === undefined ? {} : { threshold }),
   });
   await expect.soft(page.locator("body")).toMatchAriaSnapshot({
     name: name.replace(PNG_EXTENSION, ".aria.yml"),

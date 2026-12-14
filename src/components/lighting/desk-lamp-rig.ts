@@ -19,6 +19,8 @@ export const computeEffectiveHeight = (mix: number) => {
   );
 };
 
+let oakDesk = false;
+
 export const updateStudioRig = () => {
   const vh = typeof window === "undefined" ? 900 : window.innerHeight || 900;
   const vw = typeof window === "undefined" ? 1440 : window.innerWidth || 1440;
@@ -31,6 +33,7 @@ export const updateStudioRig = () => {
       y: lamp.y + ((flare?.y ?? 0) - lamp.y) * weight,
     },
     nocturne: state.nocturneMix,
+    oakDesk,
     renderPass: RENDER_PASS_INDEX[state.renderPass],
     viewportHeight: vh,
     viewportWidth: vw,
@@ -66,6 +69,14 @@ export const getEffectiveLampHeight = (): number => state.effectiveHeightPx;
 export const getStudioRig = (): ScreenStudioRig => state.studioRig;
 export const getLampIntensity = () => state.intensity;
 export const getLampPointer = (): LampPosition => state.lamp;
+
+export const setOakDesk = (active: boolean) => {
+  if (oakDesk !== active) {
+    oakDesk = active;
+    updateStudioRig();
+    state.wake();
+  }
+};
 
 export const setRenderPass = (next: RenderPass) => {
   if (next === state.renderPass) {

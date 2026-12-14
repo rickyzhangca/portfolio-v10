@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import {
   cursorModeAtom,
   DEFAULT_CURSOR_MODE,
+  deskBackgroundAtom,
   paperPlaneVariantAtom,
 } from "@/context/atoms";
 import {
@@ -19,13 +20,20 @@ const CURSOR_OPTIONS = [
   { label: "Pointer allowed", value: "pointer-allowed" },
 ] as const;
 
+const BACKGROUNDS = [
+  { label: "Laminate", value: "laminate" },
+  { label: "White Oak", value: "white-oak" },
+] as const;
+
 export const VariantsPanel = () => {
   const [planeVariant, setPlaneVariant] = useAtom(paperPlaneVariantAtom);
   const [cursorMode, setCursorMode] = useAtom(cursorModeAtom);
+  const [background, setBackground] = useAtom(deskBackgroundAtom);
   const handleReset = useCallback(() => {
+    setBackground("laminate");
     setPlaneVariant(DEFAULT_PAPER_PLANE_VARIANT);
     setCursorMode(DEFAULT_CURSOR_MODE);
-  }, [setCursorMode, setPlaneVariant]);
+  }, [setBackground, setCursorMode, setPlaneVariant]);
 
   return (
     <>
@@ -61,8 +69,27 @@ export const VariantsPanel = () => {
           ))}
         </div>
       </fieldset>
+      <fieldset className={FIELDSET}>
+        <legend
+          className={tw(SECTION_LABEL, "text-foreground1/75 opacity-100")}
+        >
+          Background
+        </legend>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 px-1 [&>div:has([role=checkbox]:focus-visible)_label]:underline">
+          {BACKGROUNDS.map((option) => (
+            <RadioOption
+              isActive={background === option.value}
+              key={option.value}
+              label={option.label}
+              onSelect={setBackground}
+              value={option.value}
+            />
+          ))}
+        </div>
+      </fieldset>
       <CanvasControlActions
         isResetDisabled={
+          background === "laminate" &&
           planeVariant === DEFAULT_PAPER_PLANE_VARIANT &&
           cursorMode === DEFAULT_CURSOR_MODE
         }

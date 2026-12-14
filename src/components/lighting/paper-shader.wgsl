@@ -38,7 +38,7 @@ struct Paper {
   // top height above z = 0 in local px (for neighbor proxy shadows).
   texture: vec4f,
   // x: how glossy the coating is (photo paper); y: 0 for the shading pass,
-  // 1 for the gloss pass (light added over the sheet); zw: unused.
+  // 1 for the gloss pass (light added over the sheet); z: oak desk.
   finish: vec4f,
   // World-consistent StudioRig in surface-local px.
   rig: StudioRig,
@@ -566,9 +566,11 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let darkOnPaper = clamp(1.0 - (1.0 - paperDarkVal) * (1.0 - neighborVal), 0.0, 1.0);
   let lightRgb = clamp(nocturneLight * paper.intensity, vec3f(0.0), vec3f(1.0));
   let lightBright = max(lightRgb.r, max(lightRgb.g, lightRgb.b));
-  let onPaperAlpha = clamp(max(darkOnPaper, lightBright), 0.0, 1.0);
+  let oakBounce = paper.finish.z * (1.0 - nocturne) * paper.intensity
+    * smoothstep(-9.0, 0.0, sd) * (0.018 + 0.028 * (1.0 - n.z));
+  let onPaperAlpha = clamp(max(darkOnPaper, lightBright) + oakBounce, 0.0, 1.0);
   let onPaperRgb = min(
-    lightRgb + rShadow.bounce * paper.intensity + neighborTint * (neighborVal * (1.0 - lightBright)),
+    lightRgb + vec3f(1.0, 0.78, 0.48) * oakBounce + rShadow.bounce * paper.intensity + neighborTint * (neighborVal * (1.0 - lightBright)),
     vec3f(onPaperAlpha),
   );
   let offPaper = (1.0 - coverage) * min(shadow * SHADOW_DEPTH, 1.0);

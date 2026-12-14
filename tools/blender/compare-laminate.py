@@ -27,7 +27,8 @@ import bake_common  # noqa: E402
 
 OUT_DIR = bake_common.opt("--out", "/tmp/compare-bakes")
 LIGHT = [float(v) for v in bake_common.opt("--light", "-600,256,200").split(",")]
-ASSET = bake_common.repo_path("src", "assets", "desk", "desk-laminate.webp")
+OAK = bake_common.has_flag("--oak")
+ASSET = bake_common.repo_path("src", "assets", "desk", "white-oak.webp" if OAK else "desk-laminate.webp")
 TILE = 512
 MAX_SLOPE = 0.08  # as bake_registry and the shader
 
@@ -35,11 +36,21 @@ MAX_SLOPE = 0.08  # as bake_registry and the shader
 def load_normals():
     image = bpy.data.images.load(ASSET)
     image.colorspace_settings.name = "Non-Color"
-    px = np.array(image.pixels[:], np.float32).reshape(TILE, TILE, 4)[::-1]
+    pixels = np.empty(len(image.pixels), np.float32)
+    image.pixels.foreach_get(pixels)
+    px = pixels.reshape(image.size[1], image.size[0], 4)[::-1]
     bpy.data.images.remove(image)
     # The bake's bytes, as the shader reads them (rows top down, y down).
-    sx = (np.round(px[..., 0] * 255.0) - 128.0) / 127.0 * MAX_SLOPE
-    sy = (np.round(px[..., 1] * 255.0) - 128.0) / 127.0 * MAX_SLOPE
+    slopes = (np.round(px[..., :2] * 255.0) - 128.0) * (1 / 1600 if OAK else MAX_SLOPE / 127)
+    if OAK:
+        # Reconstruct the first two cuts at pixel centres with linear filtering.
+        y, x = np.indices((TILE, TILE))
+        cut = ((y // 384 + 17) * 0.618034) % 1
+        u = (x + 0.5) * (1 + 0.18 * (cut - 0.5)) + cut * 3072 - 0.5
+        a = np.floor(u).astype(int)
+        t = (u - a)[..., None]
+        slopes = slopes[y, a % 3072] * (1 - t) + slopes[y, (a + 1) % 3072] * t
+    sx, sy = slopes[..., 0], slopes[..., 1]
     # Blender's y runs up the screen: a slope down the screen is -dh/dY.
     n = np.stack([-sx, sy, np.ones_like(sx)], axis=-1)
     n /= np.linalg.norm(n, axis=-1, keepdims=True)

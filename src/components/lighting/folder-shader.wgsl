@@ -60,11 +60,13 @@ struct Folder {
   //   cardInv[2*k+1] = (invB, invD, invTy, valid)
   cardInv: array<vec4f, 6>,
   // 92..95: x: cover opening angle (rad, free edge lifted toward the viewer),
-  //   yzw: reserved.
+  //   y: oak width, zw: centre in desk coordinates.
   hinge: vec4f,
-  // 96..107: World-consistent StudioRig (stripA, stripB, softbox).
+  deskBasis: vec4f,
+  roomFrame: vec4f,
+  // World-consistent StudioRig.
   rig: StudioRig,
-  // 108..155: Up to 4 elevated neighbor proxies casting soft shadows onto this folder.
+  // Up to 4 elevated neighbor proxies casting soft shadows onto this folder.
   casters: array<ShadowCaster, 4>,
   outlines: ShadowOutlines,
 }
@@ -84,6 +86,8 @@ fn outlinePair(i: u32) -> vec4f { return folder.outlines[i]; }
 @group(0) @binding(11) var frostLightmap: texture_2d<f32>;
 @group(0) @binding(12) var logoRelief: texture_2d<f32>;
 @group(0) @binding(13) var innerBlurMap: texture_2d<f32>;
+@group(0) @binding(14) var oakStock: texture_2d<f32>;
+@group(0) @binding(15) var oakRoom: texture_2d<f32>;
 
 struct VertexOut {
   @builtin(position) position: vec4f,
@@ -415,6 +419,13 @@ fn fsCompositeInner(in: VertexOut) -> @location(0) vec4f {
 
   // 1. Desk background behind the translucent sleeve (#e4e9ee Light / #090b0f Nocturne).
   var col = mix(vec3f(0.894, 0.914, 0.933), vec3f(0.035, 0.043, 0.059), nocturne);
+  if (folder.hinge.y > 0.5) {
+    let world = oakWorld(p - size * 0.5, folder.hinge.zw, folder.deskBasis);
+    let uv = oakCoordinates(world, folder.hinge.y * vec2f(1.0, 0.5), 0.002);
+    let stock = textureSampleLevel(oakStock, shapeSampler, uv.xy, 2.0);
+    let wood = oakAlbedo(stock.b / max(stock.a, 0.01));
+    col = mix(wood, vec3f(0.11, 0.12, 0.14) * (wood.g / 0.805), nocturne);
+  }
 
   // 2. Translucent rear polypropylene cover sheet (`x = 1.5..236.5, rgba(tint, 0.28)`).
   let sdBack = proxySdRoundBox(q - vec2f(119.0, 171.5), vec2f(117.5, 170.0), 3.5);
@@ -918,7 +929,14 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let foldSpec = (pow(nhLamp, 36.0) * 0.30 + pow(nhLamp, 120.0) * 0.22)
       * foldBand * openK * lampFalloff * rShadow.direct * (1.0 - nocturne)
       + sbMask * foldBand * openK * 0.12 * nocturne;
-    let specSheen = mix(vec3f(1.0), tintSrgb, 0.16) * (lampSpec + nocturneSpec + foldSpec) * intensity;
+    var panelSpec = 0.0;
+    if (folder.hinge.y > 0.5) {
+      let world = oakWorld(p - size * 0.5, folder.hinge.zw, folder.deskBasis);
+      let uv = oakRoomUV(world, folder.roomFrame);
+      let room = textureSampleLevel(oakRoom, shapeSampler, uv, 0.0).rgb;
+      panelSpec = mix(room.b * 0.026, room.g * 0.012, nocturne) * rShadow.direct;
+    }
+    let specSheen = mix(vec3f(1.0), tintSrgb, 0.16) * (lampSpec + nocturneSpec + foldSpec + panelSpec) * intensity;
 
     // In the dark studio only the grazing strip pipes light into the rims; at
     // daytime strength every edge glowed near white.

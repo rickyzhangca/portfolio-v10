@@ -13,7 +13,7 @@ export async function uploadMipmappedTextureLayer(
 ) {
   const { width, height } = bitmap;
   const sizes = Array.from(
-    { length: mipLevels(width, height) },
+    { length: texture.mipLevelCount },
     (_, level) =>
       [
         Math.max(1, Math.floor(width / 2 ** level)),
@@ -66,7 +66,8 @@ export async function uploadMipmappedTextureLayer(
 export const createMipmappedTextureArray = async (
   device: GPUDevice,
   bitmaps: ImageBitmap[],
-  layers = bitmaps.length
+  layers = bitmaps.length,
+  levels?: number
 ) => {
   const [first] = bitmaps;
   if (!first) {
@@ -75,7 +76,7 @@ export const createMipmappedTextureArray = async (
   const { width, height } = first;
   const texture = device.createTexture({
     format: "rgba8unorm",
-    mipLevelCount: mipLevels(width, height),
+    mipLevelCount: levels ?? mipLevels(width, height),
     size: [width, height, layers],
     usage: TEXTURE_USAGE,
   });
@@ -92,8 +93,9 @@ export const createMipmappedTextureArray = async (
   return texture;
 };
 
-/** Uploads a bitmap with a full mip chain. */
+/** Uploads a bitmap with a full mip chain unless the sampler only reads level zero. */
 export const createMipmappedTexture = (
   device: GPUDevice,
-  bitmap: ImageBitmap
-) => createMipmappedTextureArray(device, [bitmap]);
+  bitmap: ImageBitmap,
+  levels?: number
+) => createMipmappedTextureArray(device, [bitmap], 1, levels);

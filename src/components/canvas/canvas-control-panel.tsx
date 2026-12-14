@@ -29,7 +29,7 @@ const TAB_OPTIONS = [
  * The playground: a small studio console for the desk behind it. Every
  * control changes the real scene at once, so there is no preview of its own.
  * Lighting tunes the active rig; Render switches what the lit surfaces draw;
- * Variants changes objects on the desk and how the cursor looks.
+ * Variants changes the desk surface, paper airplane and cursor.
  * It exists only under the lamp; the toolbar hides it otherwise.
  */
 export const CanvasControlPanel = () => {

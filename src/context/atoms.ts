@@ -76,6 +76,7 @@ export const lampConfigAtom = atom<LampConfig>({
 
 /** What the lit desk draws, from the playground's Render tab. */
 export const renderPassAtom = atom<RenderPass>("final");
+export const deskBackgroundAtom = atom<"laminate" | "white-oak">("laminate");
 
 /** Selected playground panel, retained across opens for this page session. */
 export const playgroundTabAtom = atom<"lighting" | "render" | "variants">(

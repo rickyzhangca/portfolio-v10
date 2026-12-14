@@ -27,6 +27,7 @@ import {
 } from "./folder-renderer-uniforms";
 import { configureCanvas, getFrameEncoder } from "./gpu";
 import { packStudioRig } from "./lighting-rig";
+import { packOakReceiver } from "./oak-receiver";
 
 /**
  * Prepares the 4-pass separable-Gaussian optical pocket compositor over one
@@ -74,11 +75,11 @@ export const attachFolder = async ({
     bakeBindGroup,
     bakedTexture,
     bakedView,
-    bindGroup,
+    getMain,
     blurHBindGroup,
     blurVBindGroup,
     buffer,
-    compositeInnerBindGroup,
+    getPocket,
     innerBlurTex,
     innerBlurView,
     innerRawTex,
@@ -139,10 +140,12 @@ export const attachFolder = async ({
         getLiveCount()
       );
       data.set(liveMatrices, FOLDER_CARD_INV_OFFSET);
-      data.set(
-        [readCoverOpenAngle(readCoverOpen(stackRootEl)), 0, 0, 0],
-        FOLDER_HINGE_OFFSET
+      const oak = isTransmissive && frame.rig.oakDesk;
+      data[FOLDER_HINGE_OFFSET] = readCoverOpenAngle(
+        readCoverOpen(stackRootEl)
       );
+      packOakReceiver(data, FOLDER_HINGE_OFFSET, canvas.parentElement, oak);
+      const compositeInnerBindGroup = getPocket?.(oak);
       packStudioRig(frame.rig, data, FOLDER_RIG_OFFSET);
       packReceiverProxies(frame.shadows, data, FOLDER_CASTERS_OFFSET);
       gpu.device.queue.writeBuffer(buffer, 0, data);
@@ -183,7 +186,7 @@ export const attachFolder = async ({
         });
       }
 
-      encodeMainPass(encoder, context, pipeline, bindGroup);
+      encodeMainPass(encoder, context, pipeline, getMain(oak));
 
       if (!sharedEncoder) {
         gpu.device.queue.submit([encoder.finish()]);

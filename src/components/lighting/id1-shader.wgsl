@@ -41,8 +41,11 @@ struct Id1 {
   // z: display corner radius, w: 1 to draw own z = 0 desk shadow.
   shape: vec4f,
   // x: how far the top TX-6 copy button has depressed in 3D z,
-  // y: resting proud height (+2.5px), z: 45° button bevel width (1.3px), w: unused.
+  // y: resting proud height (+2.5px), z: 45° button bevel width (1.3px).
   extra: vec4f,
+  desk: vec4f,
+  deskBasis: vec4f,
+  roomFrame: vec4f,
   // World-consistent StudioRig in surface-local px.
   rig: StudioRig,
   // Up to 4 elevated neighbor proxies casting soft shadows onto ID-9.
@@ -56,6 +59,8 @@ fn outlinePair(i: u32) -> vec4f { return id1.outlines[i]; }
 @group(0) @binding(2) var prtTex: texture_2d_array<f32>;
 @group(0) @binding(3) var bakeSampler: sampler;
 @group(0) @binding(4) var studioTex: texture_2d_array<f32>;
+@group(0) @binding(5) var oakStock: texture_2d<f32>;
+@group(0) @binding(6) var oakRoom: texture_2d<f32>;
 
 struct VertexOut {
   @builtin(position) position: vec4f,
@@ -382,7 +387,24 @@ fn shadeMetal(
     let roomProximity = mix(0.78, 1.0, falloff);
     let room = (0.62 + 0.38 * sky) * sky * (1.0 - rShadow.alpha) * roomProximity;
     let diffuse = irradiance * falloff * shadow * 1.12;
-    let envCol = roomReflection(mirrored) * sky * (1.0 - 0.28 * rShadow.alpha) * cyclesMod * roomProximity;
+    var environment = roomReflection(mirrored);
+    if (id1.desk.y > 0.5) {
+      let local = q - id1.size * 0.5;
+      let world = oakWorld(local, id1.desk.zw, id1.deskBasis);
+      let room = textureSampleLevel(oakRoom, bakeSampler, oakRoomUV(world, id1.roomFrame), 0.0);
+      environment *= 0.92 + 0.17 * room.b;
+      if (mirrored.z < 0.15) {
+        // Limit grazing travel to the footprint of the blurred satin reflection.
+        let hit = local + mirrored.xy * z / max(-mirrored.z, 0.16);
+        let point = oakWorld(hit, id1.desk.zw, id1.deskBasis);
+        let uv = oakCoordinates(point, id1.desk.y * vec2f(1.0, 0.5), 0.003);
+        let stock = textureSampleLevel(oakStock, bakeSampler, uv.xy, 2.0);
+        let wood = oakAlbedo(stock.b / max(stock.a, 0.01));
+        let reflected = wood * wood * (0.62 + 0.26 * room.r);
+        environment = mix(environment, reflected, 0.65 * (1.0 - smoothstep(-0.25, 0.15, mirrored.z)));
+      }
+    }
+    let envCol = environment * sky * (1.0 - 0.28 * rShadow.alpha) * cyclesMod * roomProximity;
     // Live directional specular on 45° chamfers, bore rims & 8px paddle hinge rolls.
     let key2D = activeKey2D(q);
     let bevelDir = base.xy / max(length(base.xy), 1e-4);

@@ -58,6 +58,7 @@ export const computeScreenStudioRig = ({
   config,
   lamp,
   nocturne,
+  oakDesk = false,
   renderPass = 0,
   viewportHeight,
   viewportWidth,
@@ -101,6 +102,7 @@ export const computeScreenStudioRig = ({
     },
     nocturne: clamp(nocturne, 0, 1),
     nocturneGlow,
+    oakDesk,
     renderPass,
     softboxDir: { ...STUDIO_SOFTBOX_DIR },
     stripTint: { x: tintR, y: tintG, z: tintB },
@@ -145,6 +147,7 @@ export const projectStudioRigToLocal = ({
   return {
     glow: rig.nocturneGlow,
     nocturne: rig.nocturne,
+    oakDesk: rig.oakDesk,
     pointLamp: projectPoint(rig.lamp.x, rig.lamp.y, rig.lamp.z),
     renderPass: rig.renderPass,
     scale,
@@ -185,11 +188,11 @@ export const packStudioRig = (
   out[offset + 15] = rig.renderPass;
 };
 export type {
-  Vec2,
-  Vec3,
+  ComputeScreenStudioRigInput,
+  LocalStudioRig,
+  ProjectStudioRigInput,
   ScreenHorizonStrip,
   ScreenStudioRig,
-  LocalStudioRig,
-  ComputeScreenStudioRigInput,
-  ProjectStudioRigInput,
+  Vec2,
+  Vec3,
 } from "./lighting-rig-types";

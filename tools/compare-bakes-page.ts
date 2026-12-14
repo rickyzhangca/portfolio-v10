@@ -1,10 +1,11 @@
 export interface LaminateReliefRequest {
   /** The albedo the day output adds light in (LAMINATE_DAY_ALBEDO's red). */
   albedo: number;
-  /** desk-laminate.webp, base64. */
+  /** Packed surface map, base64. */
   image: string;
   /** Screen px over the tile: x right, y down, z up. */
   light: number[];
+  oak: boolean;
   /** STUDIO_RIG_WGSL followed by desk-shadow-shader.wgsl. */
   shader: string;
   totalFloats: number;
@@ -20,13 +21,14 @@ export const renderLaminateRelief = async ({
   albedo,
   image,
   light,
+  oak,
   shader,
   totalFloats,
 }: LaminateReliefRequest) => {
   // Constants live in here: Playwright sends only this function's source.
   const TILE = 512;
   // GPUTextureUsage and friends, summed (Biome forbids bitwise or).
-  const TEXTURE_SOURCE = 0x04 + 0x02; // TEXTURE_BINDING + COPY_DST
+  const TEXTURE_SOURCE = 0x04 + 0x02 + 0x10; // binding, copy, attachment
   const TEXTURE_TARGET = 0x10 + 0x01; // RENDER_ATTACHMENT + COPY_SRC
   const UNIFORM_BUFFER = 0x40 + 0x08; // UNIFORM + COPY_DST
   const READ_BUFFER = 0x08 + 0x01; // COPY_DST + MAP_READ
@@ -41,27 +43,21 @@ export const renderLaminateRelief = async ({
     colorSpaceConversion: "none",
     premultiplyAlpha: "none",
   });
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-  const context = canvas.getContext("2d");
-  if (!context) {
-    throw new Error("No 2D context");
-  }
-  context.drawImage(bitmap, 0, 0);
   const laminate = device.createTexture({
     format: "rgba8unorm",
     size: [bitmap.width, bitmap.height],
     usage: TEXTURE_SOURCE,
   });
-  device.queue.writeTexture(
-    { texture: laminate },
-    context.getImageData(0, 0, bitmap.width, bitmap.height).data,
-    { bytesPerRow: bitmap.width * 4 },
+  device.queue.copyExternalImageToTexture(
+    { source: bitmap },
+    { texture: laminate, premultipliedAlpha: true },
     [bitmap.width, bitmap.height]
   );
 
   const module = device.createShaderModule({ code: shader });
   const pipeline = await device.createRenderPipelineAsync({
     fragment: {
+      constants: { RELIEF_ONLY: 1 },
       entryPoint: "fs",
       module,
       targets: [{ format: "rgba32float" }],
@@ -84,6 +80,8 @@ export const renderLaminateRelief = async ({
     1,
   ]);
   globals.set([0, 0, 1, 1], 12);
+  // Match the Cycles crop at one screen pixel per source texel.
+  globals[23] = oak ? bitmap.width : 0;
   const buffer = device.createBuffer({
     size: globals.byteLength,
     usage: UNIFORM_BUFFER,
@@ -93,6 +91,8 @@ export const renderLaminateRelief = async ({
     entries: [
       { binding: 0, resource: { buffer } },
       { binding: 1, resource: laminate.createView() },
+      // Relief-only mode never evaluates the fibre lobe.
+      { binding: 3, resource: laminate.createView() },
       {
         binding: 2,
         resource: device.createSampler({
@@ -137,7 +137,7 @@ export const renderLaminateRelief = async ({
   device.queue.submit([encoder.finish()]);
   await readback.mapAsync(MAP_READ);
   const rgba = new Float32Array(readback.getMappedRange());
-  // Day output with no shadow: rgb = albedo * brighten, alpha = darken.
+  // The comparison isolates relief before the oak's colour and finish.
   const relief = new Array<number>(TILE * TILE);
   for (let i = 0; i < relief.length; i += 1) {
     relief[i] = (rgba[i * 4] ?? 0) / albedo - (rgba[i * 4 + 3] ?? 0);

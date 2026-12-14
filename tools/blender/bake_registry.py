@@ -128,6 +128,46 @@ ASSETS = dict(
             },
         ),
         (
+            "src/assets/desk/oak-room.webp",
+            {
+                "bake": "tools/blender/oak-studio.py",
+                "encoding": "webp-lossless",
+                "channels": {
+                    "r": "day diffuse", "g": "night diffuse", "b": "day satin reflection",
+                },
+                "frame": {"space": "1.6 m square orthographic probe, peak-normalized linear light"},
+            },
+        ),
+        (
+            "src/assets/desk/oak-fibres.webp",
+            {
+                "bake": "tools/blender/oak_fibres.py",
+                "encoding": "webp-lossless",
+                "channels": {
+                    "r": "grain heading (v - 128) / 512",
+                    "g": "estimated fibre dive (v - 128) / 1280",
+                    "b": "orientation coherence",
+                },
+                "frame": {"space": "one sample per 8 x 8 white-oak texels"},
+            },
+        ),
+        (
+            "src/assets/desk/white-oak.webp",
+            {
+                "bake": "tools/blender/desk-oak-bake.py",
+                "encoding": "webp-lossless",
+                "channels": {
+                    "rg": "finished slopes x/y: (v - 128) / 1600",
+                    "b": "matched diffuse grain",
+                    "a": "satin finish roughness, 159..255",
+                },
+                "frame": {"space": "four horizontal 3072 x 384 oak strips, 1000 x 125 mm each"},
+                "shared": {
+                    "slopeScale": {"value": 1600, "file": "src/components/lighting/desk-shadow-shader.wgsl", "name": "OAK_SLOPE_SCALE"},
+                },
+            },
+        ),
+        (
             "src/assets/desk/desk-laminate.webp",
             {
                 "bake": "tools/blender/desk-laminate-bake.py",

@@ -34,7 +34,7 @@ export const packPaperFrame = (
     frame.receiverZ,
     frame.gloss,
     stage,
-    0,
+    Number(frame.rig.oakDesk),
     0,
   ]);
   packStudioRig(frame.rig, data, PAPER_HEADER_FLOATS);

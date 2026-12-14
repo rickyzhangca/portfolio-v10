@@ -6,11 +6,8 @@ import {
   waitForVisualStability,
 } from "./helpers";
 
-/**
- * The desk as desktop Chromium and Safari show it: lit by the WebGPU lamp, by
- * day and by night. Its shots come from this machine's GPU: another GPU
- * draws differently, so they are retaken there rather than compared.
- */
+// Day and night WebGPU references are specific to this machine's GPU.
+// Retake rather than compare them on a different GPU.
 test.use({ enableLamp: true });
 
 const openLitDesk = async (page: Page, scheme: "light" | "dark") => {
@@ -34,6 +31,9 @@ const openLitDesk = async (page: Page, scheme: "light" | "dark") => {
   );
 };
 
+const openPlayground = (page: Page) =>
+  page.getByRole("button", { name: "Open playground", exact: true }).click();
+
 const expandByKeyboard = async (page: Page, name: string) => {
   const toggle = page.getByRole("button", { name, exact: true });
   await toggle.press("Enter");
@@ -43,6 +43,32 @@ const expandByKeyboard = async (page: Page, name: string) => {
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme} desk`, () => {
+    test("captures white oak", async ({ page }) => {
+      await openLitDesk(page, scheme);
+      await openPlayground(page);
+      await page.getByRole("radio", { name: "Variants" }).click();
+      await page.getByRole("checkbox", { name: "White Oak" }).click();
+      await expect(
+        page.locator('[data-desk-background="white-oak"]')
+      ).toBeAttached();
+      await page.getByRole("button", { name: "Close playground" }).click();
+      await page.mouse.move(0, 0);
+      // The usual lamp tolerance misses even a threefold change in grain scale.
+      await expectVisualSnapshot(page, `lamp-${scheme}-oak.png`, {
+        threshold: scheme === "light" ? 0.055 : 0.035,
+      });
+      if (scheme === "light") {
+        // Isolate the bare oak between Mintlify and RBC from the covers'
+        // stochastic frost. The blue return at the right is only 3/255.
+        await page.mouse.move(913, 495);
+        await waitForVisualStability(page);
+        await expect.soft(page).toHaveScreenshot("oak-contact.png", {
+          clip: { height: 284, width: 38, x: 897, y: 320 },
+          threshold: 0.004,
+        });
+      }
+    });
+
     test("captures the lit desk", async ({ page }) => {
       await openLitDesk(page, scheme);
       await expectVisualSnapshot(page, `lamp-${scheme}-desk.png`);
@@ -113,9 +139,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("captures the playground", async ({ page }) => {
       await openLitDesk(page, scheme);
-      await page
-        .getByRole("button", { name: "Open playground", exact: true })
-        .click();
+      await openPlayground(page);
       await expect(
         page.getByRole("button", { name: "Close playground" })
       ).toBeVisible();
@@ -126,9 +150,7 @@ for (const scheme of ["light", "dark"] as const) {
 
 test("captures the cursor variants", async ({ page }) => {
   await openLitDesk(page, "light");
-  await page
-    .getByRole("button", { name: "Open playground", exact: true })
-    .click();
+  await openPlayground(page);
   await page.getByRole("radio", { name: "Variants", exact: true }).click();
   await expect(
     page.getByRole("checkbox", { name: "More native" })
@@ -143,9 +165,7 @@ test("captures the cursor variants", async ({ page }) => {
 test.describe("render passes", () => {
   const openRenderPanel = async (page: Page) => {
     await openLitDesk(page, "light");
-    await page
-      .getByRole("button", { name: "Open playground", exact: true })
-      .click();
+    await openPlayground(page);
     await page.getByRole("radio", { name: "Render", exact: true }).click();
     await expect(
       page.getByRole("checkbox", { name: "Final", exact: true })

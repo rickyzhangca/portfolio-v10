@@ -34,6 +34,7 @@ export interface ScreenStudioRig {
   nocturne: number;
   /** Backlight / subsurface intensity multiplier (0..2). */
   nocturneGlow: number;
+  oakDesk: boolean;
   /** `RENDER_PASS_INDEX` of what the lit surfaces draw (0 = final picture). */
   renderPass: number;
   /** Unit 3D studio softbox direction in screen space. */
@@ -48,6 +49,7 @@ export interface LocalStudioRig {
   glow: number;
   /** Smooth 0..1 mode blend (0 = Desk Lamp, 1 = Nocturne Backlit). */
   nocturne: number;
+  oakDesk: boolean;
   /** Handheld point lamp in surface-local CSS px (always tracks pointer/resting lamp even during transition). */
   pointLamp: Vec3;
   /** `RENDER_PASS_INDEX` of what the lit surfaces draw (0 = final picture). */
@@ -66,10 +68,11 @@ export interface LocalStudioRig {
 
 export interface ComputeScreenStudioRigInput {
   config: Partial<LampConfig>;
-  /** `RENDER_PASS_INDEX` of what the lit surfaces draw; 0 when omitted. */
-  renderPass?: number;
   lamp: Vec2;
   nocturne: number;
+  oakDesk?: boolean;
+  /** `RENDER_PASS_INDEX` of what the lit surfaces draw; 0 when omitted. */
+  renderPass?: number;
   viewportHeight: number;
   viewportWidth: number;
 }

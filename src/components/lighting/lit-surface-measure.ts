@@ -32,7 +32,7 @@ import type { SurfaceView } from "./lit-surface-types";
  * in any mode, and at night the strip's place and colour temperature.
  */
 const screenRigSignature = (rig: ScreenStudioRig): string => {
-  const pass = `${rig.renderPass}`;
+  const pass = `${rig.renderPass}${rig.oakDesk ? ":oak" : ""}`;
   if (rig.nocturne <= 0.001) {
     return pass;
   }

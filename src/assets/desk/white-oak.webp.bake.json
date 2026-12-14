@@ -1,0 +1,25 @@
+{
+  "asset": "white-oak.webp",
+  "bake": "tools/blender/desk-oak-bake.py",
+  "channels": {
+    "a": "satin finish roughness, 159..255",
+    "b": "matched diffuse grain",
+    "rg": "finished slopes x/y: (v - 128) / 1600"
+  },
+  "encoding": "webp-lossless",
+  "frame": {
+    "space": "four horizontal 3072 x 384 oak strips, 1000 x 125 mm each"
+  },
+  "height": 1536,
+  "sha256": "eb2d68f09a77ee003b9968ad59ad646a969d183b57dc4a5f06e68bf9a1892f87",
+  "shared": {
+    "slopeScale": {
+      "file": "src/components/lighting/desk-shadow-shader.wgsl",
+      "name": "OAK_SLOPE_SCALE",
+      "value": 1600
+    }
+  },
+  "source": null,
+  "version": 1,
+  "width": 3072
+}
