@@ -30,9 +30,11 @@ struct Badge {
   rig: StudioRig,
   // Up to 4 elevated neighbor proxies casting soft shadows onto the badge.
   casters: array<ShadowCaster, 4>,
+  outlines: ShadowOutlines,
 }
 
 @group(0) @binding(0) var<uniform> badge: Badge;
+fn outlinePair(i: u32) -> vec4f { return badge.outlines[i]; }
 @group(0) @binding(1) var photos: texture_2d_array<f32>;
 @group(0) @binding(2) var photoSampler: sampler;
 

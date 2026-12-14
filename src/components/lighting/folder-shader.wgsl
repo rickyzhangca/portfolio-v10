@@ -66,9 +66,11 @@ struct Folder {
   rig: StudioRig,
   // 108..155: Up to 4 elevated neighbor proxies casting soft shadows onto this folder.
   casters: array<ShadowCaster, 4>,
+  outlines: ShadowOutlines,
 }
 
 @group(0) @binding(0) var<uniform> folder: Folder;
+fn outlinePair(i: u32) -> vec4f { return folder.outlines[i]; }
 @group(0) @binding(1) var shape: texture_2d<f32>;
 @group(0) @binding(2) var shapeSampler: sampler;
 @group(0) @binding(3) var logo: texture_2d<f32>;

@@ -4,6 +4,8 @@ Read this before changing `src/cards/timecar/`, the car's charge and departure e
 
 ## Placement and assets
 
+`car-outline.ts` samples the unpadded photo before the bitmap closes. A neighbouring item painted over the car can receive that silhouette; items below it see the car canvas's own shadow only, never a second rounded rectangle.
+
 The bake corrects three source-model materials before rendering: the body's
 ~0.19-linear grey texture is multiplied by 3 to give stainless steel its
 reflectance, the leather/plastic interior is non-metallic (rather than the

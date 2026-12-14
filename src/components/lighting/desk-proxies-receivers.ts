@@ -90,6 +90,7 @@ export const queryReceiverProxies = (
   // A released receiver can still be settling under a stationary neighbour.
   let key = `${qHundred(receiverTopZLocal)}:`;
   for (const p of selected) {
+    key += `${p.shapeCode}:${p.outline?.key ?? ""}:`;
     key += `${p.material},${qHalf(p.cx)},${qHalf(p.cy)},${qHalf(p.halfW)},${qHalf(p.halfH)},${qHundred(p.cosA)},${qHundred(p.sinA)},${qHalf(p.bottomZ)},${qHalf(p.topZ)},${qHundred(p.depthOpacity)};`;
   }
 

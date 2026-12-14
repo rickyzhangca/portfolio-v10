@@ -120,22 +120,26 @@ export const collectRegisteredCasters = (
     const casterCaustic =
       parseCausticColor(caster.caustic) ??
       (caster.glass ? DEFAULT_GLASS_CAUSTIC : null);
+    const { outline } = caster;
+    const x = outline?.cx ?? 0;
+    const y = outline?.cy ?? 0;
     proxies.push({
       bottomZ: (caster.bottomZ + dragLift) * screenScale,
       causticB: casterCaustic?.[2],
       causticG: casterCaustic?.[1],
       causticR: casterCaustic?.[0],
       cosA: linear.a / scaleX,
-      cx: rect.left + rect.width / 2,
-      cy: rect.top + rect.height / 2,
+      cx: rect.left + rect.width / 2 + linear.a * x + linear.c * y,
+      cy: rect.top + rect.height / 2 + linear.b * x + linear.d * y,
       depth: getShadowDepth(caster.depth ?? 1, intensity),
       element,
       extraLift: Math.max(0, caster.topZ + dragLift - restZ) * screenScale,
       glass: caster.glass ?? false,
-      halfH,
-      halfW,
+      halfH: outline?.halfH ? outline.halfH * scaleY : halfH,
+      halfW: outline?.halfW ? outline.halfW * scaleX : halfW,
       itemRoot,
-      opacity,
+      opacity: opacity * (caster.shadowOpacity ?? 1),
+      outline,
       planeOwned: planeActive && caster.planeOwned && !aboveDof,
       radius: caster.radius * screenScale,
       shape: caster.shape,

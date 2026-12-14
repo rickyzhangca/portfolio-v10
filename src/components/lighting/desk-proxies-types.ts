@@ -1,10 +1,22 @@
 /** Up to four elevated neighbor proxies cast onto any single lit surface. */
 export const MAX_RECEIVER_PROXIES = 4;
 
-/** Each packed ShadowCaster occupies 3 vec4f (12 floats). */
+export const OUTLINE_SLICES = 32;
 export const PROXY_FLOATS = 12;
 
-export const RECEIVER_PROXIES_FLOATS = MAX_RECEIVER_PROXIES * PROXY_FLOATS;
+/** Normalized lower/upper edges along successive slices of the tight box. */
+export interface ShadowOutline {
+  cx: number;
+  cy: number;
+  /** Omit for a silhouette sampled across the entire element. */
+  halfH?: number;
+  halfW?: number;
+  key: string;
+  spans: Float32Array;
+}
+
+export const RECEIVER_PROXIES_FLOATS =
+  MAX_RECEIVER_PROXIES * (PROXY_FLOATS + OUTLINE_SLICES * 2);
 
 /**
  * Optional hex colour attribute on DOM casters (e.g. `data-lamp-caustic="#10b981"`)
@@ -64,12 +76,14 @@ export const parseCausticColor = (
   return null;
 };
 
-export type DeskCasterKind = "box" | "circle" | "folder";
+export type DeskCasterKind = "box" | "circle" | "folder" | "car" | "plane";
 
 export const SHAPE_CODE: Record<DeskCasterKind, number> = {
   box: 0,
+  car: 2,
   circle: 0,
   folder: 1,
+  plane: 3,
 };
 
 /** Registered by self-lit 3D WebGPU cards (DeLorean, ID-1, the badge, etc.). */
@@ -85,12 +99,15 @@ export interface DeskCasterState {
   /** Optional symmetric inset inside the element bounds, in local px. */
   insetX?: number;
   insetY?: number;
+  outline?: ShadowOutline;
   /** True when DeskShadowPlane should draw this caster's z = 0 shadow. */
   planeOwned: boolean;
   /** Corner radius in local px (use half width for circles). */
   radius: number;
   /** Resting topZ in local px (used for contact shadow spread). */
   restZ?: number;
+  /** Independent of the lamp flare multiplier, e.g. a plane lifting away. */
+  shadowOpacity?: number;
   shape: DeskCasterKind;
   /** Height of the caster's top surface above z = 0, in local px. */
   topZ: number;
@@ -118,6 +135,7 @@ export interface DeskProxy {
   halfW: number;
   itemRoot: Element | null;
   opacity: number;
+  outline?: ShadowOutline;
   paper?: boolean;
   /** A desk-plane copy of another proxy's shadow; receivers skip it. */
   planeOnly?: boolean;
@@ -140,6 +158,7 @@ export interface LocalShadowProxy {
   halfH: number;
   halfW: number;
   material: "glass" | "opaque" | "paper";
+  outline?: ShadowOutline;
   radius: number;
   shapeCode: number;
   sinA: number;

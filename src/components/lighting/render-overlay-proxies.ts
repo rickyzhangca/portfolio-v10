@@ -8,15 +8,38 @@ const RAY = "rgb(245 158 11 / 0.35)";
 
 type Point = readonly [number, number];
 
-/** The proxy's corners at its own place on screen (as seen from above). */
+/** Trace both edges in opposite directions to close the silhouette. */
+const localOutline = (proxy: DeskProxy): Point[] => {
+  const { halfH, halfW, outline } = proxy;
+  if (!outline) {
+    return [
+      [-halfW, -halfH],
+      [halfW, -halfH],
+      [halfW, halfH],
+      [-halfW, halfH],
+    ];
+  }
+  const { spans } = outline;
+  const count = spans.length / 2;
+  const points: Point[] = [];
+  for (const side of [0, 1]) {
+    for (let i = 0; i < count; i += 1) {
+      const index = side === 0 ? i : count - 1 - i;
+      const across = (2 * index + 1) / count - 1;
+      const edge = spans[2 * index + side];
+      points.push(
+        proxy.shape === "plane"
+          ? [edge * halfW, across * halfH]
+          : [across * halfW, edge * halfH]
+      );
+    }
+  }
+  return points;
+};
+
 const cornersOf = (proxy: DeskProxy): Point[] => {
-  const { cosA, cx, cy, halfH, halfW, sinA } = proxy;
-  return [
-    [-halfW, -halfH],
-    [halfW, -halfH],
-    [halfW, halfH],
-    [-halfW, halfH],
-  ].map(([x = 0, y = 0]) => [
+  const { cosA, cx, cy, sinA } = proxy;
+  return localOutline(proxy).map(([x, y]) => [
     cx + x * cosA - y * sinA,
     cy + x * sinA + y * cosA,
   ]);
@@ -82,7 +105,7 @@ export const drawProxy = (
   context.beginPath();
   top.forEach((corner, index) => {
     const end = shadowTop[index];
-    if (end) {
+    if (end && (!proxy.outline || index % 8 === 0)) {
       context.moveTo(...corner);
       context.lineTo(...end);
     }

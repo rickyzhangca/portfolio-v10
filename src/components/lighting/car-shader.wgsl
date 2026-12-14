@@ -28,9 +28,11 @@ struct Globals {
   rig: StudioRig,
   // Up to 4 elevated neighbor proxies casting soft shadows onto the car.
   casters: array<ShadowCaster, 4>,
+  outlines: ShadowOutlines,
 }
 
 @group(0) @binding(0) var<uniform> g: Globals;
+fn outlinePair(i: u32) -> vec4f { return g.outlines[i]; }
 @group(0) @binding(1) var linearSampler: sampler;
 // Layers: 0 the photo, 1 normals, 2 surface. All premultiplied by coverage.
 @group(0) @binding(2) var maps: texture_2d_array<f32>;

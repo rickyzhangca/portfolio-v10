@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { PaperPlaneVariant } from "@/lib/origami-plane";
 import { buildPlaneMatrix } from "@/lib/plane-flight";
 import { wakeLamp } from "./desk-lamp";
+import { registerDeskCaster } from "./desk-proxies";
 import { createPlaneMotion } from "./lit-plane-motion";
 import {
   type LitPaperPlaneProps,
@@ -11,6 +12,7 @@ import {
 } from "./lit-plane-support";
 import { runLitSurface } from "./lit-surface";
 import { attachPaperPlane } from "./plane-renderer";
+import { planeShadowCaster } from "./plane-shadow-outline";
 
 export type { PlaneInteractionState } from "./lit-plane-support";
 
@@ -64,13 +66,11 @@ export const LitPaperPlane = ({
     const targetVariant = { current: selectedVariantRef.current };
     const motion = createPlaneMotion(interactionRef, targetVariant);
 
-    // Note: Do NOT register a rectangular `DeskCaster` box proxy here!
-    // `desk-proxies` only supports box/circle/folder shapes, which would cast a
-    // giant 416 x 232 tilted rectangle onto neighboring lower-z cards (RBC,
-    // Mintlify). Instead, `LitPaperPlane`'s own 16-sample 3D mesh
-    // shadow canvas (`zIndex: 6`) already casts the exact triangular origami
-    // silhouette naturally onto both the desk and lower-z items underneath it,
-    // while `receiverHeight` still receives shadows from higher-z items above.
+    const caster = planeShadowCaster(motion);
+    let ready = false;
+    const unregister = registerDeskCaster(element, () =>
+      ready && !interactionRef.current.away ? caster() : null
+    );
     const stop = runLitSurface({
       attach: async (signal) => {
         const surface = await attachPaperPlane(
@@ -139,7 +139,11 @@ export const LitPaperPlane = ({
       element,
       holdsEntrance: true,
       label: "Paper plane lighting",
-      onReady: () => onReadyRef.current(),
+      onReady: () => {
+        ready = true;
+        onReadyRef.current();
+        wakeLamp();
+      },
       overhang: PLANE_SHADOW_MARGIN,
       receiverHeight: () =>
         Math.max(0, motion.pose.lift) + 28 * motion.foldProgress,
@@ -148,6 +152,7 @@ export const LitPaperPlane = ({
     });
 
     return () => {
+      unregister();
       prepareVariantRef.current = null;
       stop();
     };

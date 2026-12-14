@@ -39,10 +39,12 @@ struct PlaneUniforms {
   rig: StudioRig,
   // Up to 4 elevated neighbor proxies casting soft shadows onto the plane.
   casters: array<ShadowCaster, 4>,
+  outlines: ShadowOutlines,
   room: RoomTint,
 }
 
 @group(0) @binding(0) var<uniform> u: PlaneUniforms;
+fn outlinePair(i: u32) -> vec4f { return u.outlines[i]; }
 // Single physical 8.5 x 11 sheet: Layer 0 = front (with fixed handwriting), Layer 1 = back.
 @group(0) @binding(1) var sheetTex: texture_2d_array<f32>;
 @group(0) @binding(2) var sheetSampler: sampler;

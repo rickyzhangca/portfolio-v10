@@ -3,6 +3,7 @@ import { type CarGlow, createCarGlow } from "./car-glow";
 import { attachCar, type CarMaps } from "./car-renderer";
 import { wakeLamp } from "./desk-lamp";
 import { registerDeskCaster } from "./desk-proxies";
+import type { ShadowOutline } from "./desk-proxies-types";
 import { runNearDeskSurface } from "./near-desk-surface";
 
 /** Room around the car for its shadow, in local px (covers extended Nocturne reach). */
@@ -61,26 +62,30 @@ export const LitCar = ({
         callbacksRef.current.onFail();
       }
     };
+    let outline: ShadowOutline | undefined;
     const unregisterCaster = registerDeskCaster(element, () =>
-      parkedRef.current
+      parkedRef.current && outline
         ? {
             bottomZ: 0,
             depth: 1.1,
-            insetX: 6,
-            insetY: 12,
+            outline,
             // Keep the car's own pixel-accurate alpha silhouette shadow in
             // car-shader.wgsl instead of a rectangular box proxy on DeskShadowPlane.
             planeOwned: false,
-            radius: 22,
+            radius: 0,
             restZ: SURFACE_HEIGHT,
-            shape: "box",
+            shape: "car",
             topZ: SURFACE_HEIGHT,
           }
         : null
     );
 
     const stop = runNearDeskSurface({
-      attach: (signal) => attachCar(canvas, maps, signal),
+      attach: async (signal) => {
+        const surface = await attachCar(canvas, maps, signal);
+        ({ outline } = surface);
+        return surface;
+      },
       draw: (
         surface,
         { height, intensity, light, pixelScale, rig, shadows, width }

@@ -1,6 +1,7 @@
 import {
   type LocalShadowProxy,
   MAX_RECEIVER_PROXIES,
+  OUTLINE_SLICES,
   PROXY_FLOATS,
 } from "./desk-proxies-types";
 
@@ -8,7 +9,7 @@ const MATERIAL_CODE = { glass: 1, opaque: 0, paper: -1 };
 
 /**
  * Packs up to `MAX_RECEIVER_PROXIES` local proxies into a Float32Array uniform
- * buffer starting at `floatOffset` (each entry = 12 floats = 3 vec4f).
+ * buffer starting at `floatOffset` (all headers, then the outline table).
  * Unused slots are zero-filled so the shader exits early on `axes.w <= 0`.
  */
 export const packReceiverProxies = (
@@ -31,11 +32,19 @@ export const packReceiverProxies = (
     target[base + 3] = p.halfH;
     target[base + 4] = p.cosA;
     target[base + 5] = p.sinA;
-    target[base + 6] = p.radius;
+    target[base + 6] = p.outline ? i * (OUTLINE_SLICES / 2) : p.radius;
     target[base + 7] = p.depthOpacity;
     target[base + 8] = p.bottomZ;
     target[base + 9] = p.topZ;
     target[base + 10] = p.shapeCode;
     target[base + 11] = MATERIAL_CODE[p.material];
+    if (p.outline) {
+      target.set(
+        p.outline.spans,
+        floatOffset +
+          MAX_RECEIVER_PROXIES * PROXY_FLOATS +
+          i * OUTLINE_SLICES * 2
+      );
+    }
   }
 };

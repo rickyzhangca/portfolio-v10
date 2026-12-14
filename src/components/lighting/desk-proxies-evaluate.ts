@@ -2,6 +2,7 @@ import type { Linear2D } from "@/lib/lamp-shadow";
 import {
   footprintsOverlap,
   isPaintedAbove,
+  outlineOverlaps,
   readStackFrame,
 } from "./desk-proxies-order";
 import {
@@ -78,6 +79,16 @@ export const evaluateReceiverProxy = (
     ) {
       return null;
     }
+  } else if (proxy.outline) {
+    // Above the receiver, the object's own canvas already paints its exact
+    // shadow over it. Only a neighbouring surface in front needs a replica.
+    if (
+      isPaintedAbove(proxy.itemRoot, proxy.zIndex, itemRoot, receiverZIndex) ||
+      proxy.topZ <= receiverTopZ + 0.5 * screenScale ||
+      (overlaps && outlineOverlaps(ctx, proxy, proxy.outline))
+    ) {
+      return null;
+    }
   } else if (
     overlaps
       ? !isPaintedAbove(proxy.itemRoot, proxy.zIndex, itemRoot, receiverZIndex)
@@ -90,7 +101,7 @@ export const evaluateReceiverProxy = (
   const thickness = proxy.paper ? 0.8 : 2;
   let effectiveBottomZ = proxy.bottomZ;
   let effectiveTopZ = proxy.topZ;
-  if (overlaps) {
+  if (overlaps && !proxy.outline) {
     const base = receiverTopZ + gap * screenScale;
     effectiveBottomZ =
       isIntraStack && proxy.shape === "folder"
@@ -167,6 +178,7 @@ export const evaluateReceiverProxy = (
       halfH: proxy.halfH * invScale,
       halfW: proxy.halfW * invScale,
       material: proxy.glass ? "glass" : stock,
+      outline: proxy.outline,
       radius: proxy.radius * invScale,
       shapeCode: SHAPE_CODE[proxy.shape],
       sinA: uy / uLen,

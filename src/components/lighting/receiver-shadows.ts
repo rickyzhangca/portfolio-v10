@@ -1,3 +1,4 @@
+import { MAX_RECEIVER_PROXIES, OUTLINE_SLICES } from "./desk-proxies-types";
 import { STUDIO_RIG_WGSL } from "./studio-rig-wgsl";
 
 export { STUDIO_RIG_WGSL } from "./studio-rig-wgsl";
@@ -13,11 +14,14 @@ export const RECEIVER_SHADOW_WGSL = /* wgsl */ `
 struct ShadowCaster {
   // xy: center in receiver local px, zw: oriented half-size in local px.
   box: vec4f,
-  // xy: local orientation (cosA, sinA), z: corner radius, w: opacity * depth (0 = unused).
+  // xy: local orientation, z: corner radius or outline offset, w: opacity * depth.
   axes: vec4f,
-  // xy: bottomZ, topZ in local px; z: folder; w: paper -1, opaque 0, glass 1.
+  // xy: bottomZ, topZ; z: box 0, folder 1, car 2, plane 3; w: material.
   heights: vec4f,
 }
+// Read in place. Passing this array by value with each caster spills it
+// into per-fragment storage even on surfaces that never see a silhouette.
+alias ShadowOutlines = array<vec4f, ${(MAX_RECEIVER_PROXIES * OUTLINE_SLICES) / 2}>;
 
 fn proxyErf(x: f32) -> f32 {
   let s = select(-1.0, 1.0, x >= 0.0);
@@ -32,6 +36,32 @@ fn proxySdRoundBox(p: vec2f, halfSize: vec2f, radius: f32) -> f32 {
   return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - r;
 }
 
+fn outlineSpan(caster: ShadowCaster, i: u32) -> vec2f {
+  let pair = outlinePair(u32(caster.axes.z) + i / 2u);
+  return select(pair.xy, pair.zw, i % 2u == 1u);
+}
+
+// Integrate the Gaussian exactly along each span. Across the spans, sample
+// five bands weighted by their Gaussian mass inside the footprint.
+fn outlineCoverage(caster: ShadowCaster, p: vec2f, size: vec2f, k: f32) -> f32 {
+  let count = ${OUTLINE_SLICES}.0;
+  let x0 = max(-size.x, p.x - 2.25 / k);
+  let x1 = min(size.x, p.x + 2.25 / k);
+  if (x1 <= x0 || abs(p.y) > size.y + 2.25 / k) { return 0.0; }
+  var sum = 0.0;
+  var start = proxyErf((x0 - p.x) * k);
+  for (var i = 0; i < 5; i++) {
+    let x = mix(x0, x1, (f32(i) + 0.5) / 5.0);
+    let u = clamp((x / size.x + 1.0) * (count * 0.5) - 0.5, 0.0, count - 1.0);
+    let a = u32(u);
+    let span = mix(outlineSpan(caster, a), outlineSpan(caster, min(a + 1u, ${OUTLINE_SLICES - 1}u)), fract(u)) * size.y;
+    let end = proxyErf((mix(x0, x1, f32(i + 1) / 5.0) - p.x) * k);
+    sum += (end - start) * max(0.0, proxyErf((span.y - p.y) * k) - proxyErf((span.x - p.y) * k));
+    start = end;
+  }
+  return clamp(sum * 0.25, 0.0, 1.0);
+}
+
 // Gaussian-penumbra occlusion, matching DeskShadowPlane's casterCoverage: box
 // casters use the exact separable convolution of their rectangle (a corner
 // hides a quarter of the light, so it fades round), round casters erf of
@@ -44,6 +74,10 @@ fn proxyCoverage(point: vec2f, caster: ShadowCaster, sigma: f32) -> f32 {
   );
   let half = caster.box.zw;
   let k = 0.70710678 / max(sigma, 0.5);
+  if (caster.heights.z > 1.5) {
+    let plane = caster.heights.z > 2.5;
+    return outlineCoverage(caster, select(local, local.yx, plane), select(half, half.yx, plane), k);
+  }
   let rect = 0.25
     * (proxyErf((half.x - local.x) * k) + proxyErf((half.x + local.x) * k))
     * (proxyErf((half.y - local.y) * k) + proxyErf((half.y + local.y) * k));

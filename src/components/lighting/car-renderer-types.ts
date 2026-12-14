@@ -1,5 +1,6 @@
 import type { CarGlow } from "./car-glow";
 import type { LocalShadowProxy } from "./desk-proxies";
+import type { ShadowOutline } from "./desk-proxies-types";
 import type { LocalStudioRig } from "./lighting-rig";
 
 /** The car's photo and the maps the lamp reads, all the same size. */
@@ -32,5 +33,6 @@ export interface CarFrame {
 
 export interface CarSurface {
   destroy: () => void;
+  outline: ShadowOutline;
   render: (frame: CarFrame) => void;
 }

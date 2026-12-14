@@ -47,9 +47,11 @@ struct Id1 {
   rig: StudioRig,
   // Up to 4 elevated neighbor proxies casting soft shadows onto ID-9.
   casters: array<ShadowCaster, 4>,
+  outlines: ShadowOutlines,
 }
 
 @group(0) @binding(0) var<uniform> id1: Id1;
+fn outlinePair(i: u32) -> vec4f { return id1.outlines[i]; }
 @group(0) @binding(1) var mapsTex: texture_2d_array<f32>;
 @group(0) @binding(2) var prtTex: texture_2d_array<f32>;
 @group(0) @binding(3) var bakeSampler: sampler;

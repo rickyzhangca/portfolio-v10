@@ -44,9 +44,11 @@ struct Paper {
   rig: StudioRig,
   // Up to 4 elevated neighbor proxies casting soft shadows onto this sheet.
   casters: array<ShadowCaster, 4>,
+  outlines: ShadowOutlines,
 }
 
 @group(0) @binding(0) var<uniform> paper: Paper;
+fn outlinePair(i: u32) -> vec4f { return paper.outlines[i]; }
 @group(0) @binding(1) var reliefMap: texture_2d<f32>;
 @group(0) @binding(2) var reliefSampler: sampler;
 // How paper lies on the desk, settled by Blender's cloth solver

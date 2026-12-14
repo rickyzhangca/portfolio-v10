@@ -1,3 +1,4 @@
+import { carOutline } from "./car-outline";
 import { createPrtTexture, padBitmap } from "./car-renderer-textures";
 import type { CarMaps, CarSurface } from "./car-renderer-types";
 import shaderSource from "./car-shader.wgsl?raw";
@@ -50,6 +51,7 @@ export const attachCar = async (
     throw new Error("No car photo");
   }
   const imageWidth = photo.width;
+  const outline = carOutline(photo);
   const pad = Math.ceil(Math.max(photo.width, photo.height) * 0.15) + 8;
   const bitmaps = await Promise.all(
     images.map((image) => padBitmap(image, pad))
@@ -112,6 +114,7 @@ export const attachCar = async (
       texture.destroy();
       prtTexture.destroy();
     },
+    outline,
     render: (frame) => {
       // The shader sees the whole padded texture as the photo's rect.
       const [x, y, width, height] = frame.rect;

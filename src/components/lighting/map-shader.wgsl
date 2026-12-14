@@ -18,9 +18,11 @@ struct MapUniforms {
   rig: StudioRig,
   // Up to 4 elevated neighbor proxies casting soft shadows onto the map.
   casters: array<ShadowCaster, 4>,
+  outlines: ShadowOutlines,
 }
 
 @group(0) @binding(0) var<uniform> map: MapUniforms;
+fn outlinePair(i: u32) -> vec4f { return map.outlines[i]; }
 
 // How far in from the cut the paper's edge rolls over (local px).
 const EDGE_ROLL_PX: f32 = 1.6;
