@@ -102,7 +102,8 @@ export function StackContents({
           </motion.div>
         </motion.div>
       ) : null}
-      {coverWithSize ? (
+      {coverWithSize && !(isWritingFolder && cover.isTransmissiveLitReady) ? (
+        // Lit article sheets already receive the cover's shadow.
         // The lifted free edge overhangs the papers it lets out, and they
         // lie in its shadow: between the cover and the papers. The shadow
         // follows that edge as the cover turns; pinned to the flat edge,

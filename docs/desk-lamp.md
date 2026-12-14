@@ -4,6 +4,8 @@ Read this before changing the desk lamp (`desk-lamp.ts`, `DeskLampRoom`), lit su
 
 ## Current state
 
+When the Thoughts cover is lit, its article sheets receive the cover's shadow directly. The 44px hover gradient would shade the same strip twice, so it only runs for the fallback Thoughts cover and the company folders.
+
 Folder covers rest 4px above the desk (7px at the top) and lift to 28px when dragged. Their shadow multiplier is 0.85. On the desk, only folders use a 1.2px contact blur and 0.12 contact opacity so neighbouring covers leave clean gaps. The desk plane packs glass (1) and folder (2) flags together in `DeskCaster.heights.w`, independently of the receiver material code.
 
 `runLitSurface` loads `lit-surface-measure` alongside renderer attachment so phones skip the receiver geometry. Neighbour shadows use the oriented footprints of the caster and receiver. Across a gap only height matters, even if the receiver was dragged last. Overlapping objects still respect paint order; a folder and its own cards keep their stack order. A resting sheet gets 0.2px clearance and 0.8px thickness on its support. `ShadowCaster.heights.w` carries the material (paper -1, opaque 0, glass 1): paper has a narrower contact shadow, and glass transmits 20% of the blocked light with the desk's daylight tint. The tint fades out at night.
