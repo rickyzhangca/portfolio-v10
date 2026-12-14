@@ -81,7 +81,7 @@ describe("Canvas interaction contracts", () => {
 
     it("offers a close button, since touch has no Escape key", () => {
       render(<Canvas initialItems={[stack()]} />);
-      expect(screen.queryByText("Close")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
       pan();
       fireEvent.click(screen.getByText("stack"));
       settle();
@@ -89,17 +89,17 @@ describe("Canvas interaction contracts", () => {
       act(() => {
         vi.advanceTimersByTime(400);
       });
-      fireEvent.click(screen.getByText("Close"));
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
       settle();
       expect(screen.getByTestId("stack").dataset.expanded).toBe("false");
       // The camera returns to where the visitor left it.
       expect(transform.current).toEqual(changedViewport);
     });
 
-    it("ignores the tap's replayed click landing on the Close pill as it appears", () => {
+    it("ignores the tap's replayed click landing on the Close button as it appears", () => {
       render(<Canvas initialItems={[stack()]} />);
       fireEvent.click(screen.getByText("stack"));
-      fireEvent.click(screen.getByText("Close"));
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
       expect(screen.getByTestId("stack").dataset.expanded).toBe("true");
     });
 

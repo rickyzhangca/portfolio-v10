@@ -31,6 +31,7 @@ const CanvasItemRendererComponent = (props: CanvasItemRendererProps) => {
     >
       <motion.div
         animate={{ opacity: dimmed ? 0.22 : 1 }}
+        data-reader-dimmed={dimmed ? "" : undefined}
         initial={false}
         transition={READER_DIM_TRANSITION}
       >

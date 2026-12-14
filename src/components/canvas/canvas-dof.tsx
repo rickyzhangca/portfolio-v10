@@ -6,6 +6,7 @@ import type { ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import { syncLampTransform } from "@/components/lighting/desk-lamp";
 import type { useCanvasViewport } from "@/hooks/use-canvas-viewport";
 import type { LightingMode } from "@/lib/lamp-config";
+import { tw } from "@/lib/utils";
 import type { CanvasItem, ViewportState } from "@/types/canvas";
 
 /** Subtle dark peripheral lens vignetting only (zero milky frosted-glass tint). */
@@ -76,6 +77,13 @@ export const useDofBackdrops = (
 };
 
 interface DofOverlaysOptions {
+  /**
+   * Phones keep the vignette but blur nothing: an opened stack fills the
+   * screen, so the blur showed only at its edges, while a viewport-sized
+   * backdrop filter that follows the camera was blurred again every frame of
+   * the opening and closing, and stayed under the reader's opaque backdrop.
+   */
+  compact: boolean;
   focusedItemId: string | null;
   isLampOn: boolean;
   items: ReadonlyMap<string, CanvasItem>;
@@ -89,6 +97,7 @@ interface DofOverlaysOptions {
 
 /** One optical DOF layer per open folder or focused item. */
 export const renderDofOverlays = ({
+  compact,
   focusedItemId,
   isLampOn,
   items,
@@ -124,7 +133,12 @@ export const renderDofOverlays = ({
     return (
       <motion.div
         animate={{ opacity: 1 }}
-        className="pointer-events-auto absolute top-0 left-0 cursor-pointer will-change-[backdrop-filter,opacity]"
+        className={tw(
+          "pointer-events-auto absolute top-0 left-0 cursor-pointer",
+          compact
+            ? "will-change-[opacity]"
+            : "will-change-[backdrop-filter,opacity]"
+        )}
         data-dof-backdrop
         exit={{
           opacity: 0,
@@ -134,7 +148,9 @@ export const renderDofOverlays = ({
         key={`dof-${id}`}
         ref={registerDofBackdrop}
         style={{
-          backdropFilter: `blur(${blurPx}px) contrast(1.02) saturate(1.03)`,
+          backdropFilter: compact
+            ? undefined
+            : `blur(${blurPx}px) contrast(1.02) saturate(1.03)`,
           background: vignette,
           height: viewport.dimensions.height / (viewport.scale || 1) + 4,
           translate: `${-viewport.viewportRef.current.positionX / (viewport.viewportRef.current.scale || 1) - 2}px ${-viewport.viewportRef.current.positionY / (viewport.viewportRef.current.scale || 1) - 2}px`,

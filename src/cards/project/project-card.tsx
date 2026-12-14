@@ -77,7 +77,7 @@ const ProjectCardComponent = ({
         className={tw(
           "relative isolate flex flex-col items-start",
           !(isExpanded || isLampOn) &&
-            "drop-shadow-[0_2px_6px_rgba(0,0,0,0.14)]"
+            "print-drop-shadow drop-shadow-[0_2px_6px_rgba(0,0,0,0.14)]"
         )}
         // No contact shadow: the lamp draws it as a box-shadow of the
         // border box, which here spans the blank corner beside the label.

@@ -1,0 +1,63 @@
+/*
+ * Phones (`data-compact` on the canvas): cheaper ways to draw what the desk
+ * draws with filters. Phones never run the lamp, so nothing rewrites these
+ * shadows there.
+ *
+ * Papers are opaque rounded rectangles, where a box-shadow casts the same
+ * shadow as the drop-shadow filter without an offscreen filter pass:
+ * browsers draw a rounded rectangle's shadow analytically. A drop-shadow's
+ * blur is the Gaussian's standard deviation, a box-shadow's twice it, so the
+ * blurs here are doubled. Lifted papers (`data-lamp-shadow` 2) and papers
+ * tucked in a folder (1) keep their two shadows. In Chromium with software
+ * compositing, the filters took half the raster time of opening a folder.
+ */
+[data-compact] [data-paper-surface] {
+  box-shadow: 0 16px 32px rgb(0 0 0 / 0.12);
+  filter: none;
+  transition-property: box-shadow, background-color;
+}
+[data-compact] [data-paper-surface][data-lamp-shadow="1"] {
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.06);
+}
+
+/*
+ * A folder's cover turns in 3D inside its drop-shadow, which blurred the
+ * whole cover again on every frame of opening and closing (in Chromium with
+ * software compositing, ~40% of the draw time of closing). Here the cover
+ * casts a box-shadow from a shadow-only box under its front sheet (235 of the
+ * outline's 240 units, with its 2.5px spine and 4.5px die-cut corners; see
+ * `folder-shape.ts`) that turns with it.
+ */
+[data-compact] [data-lamp-shape="folder"] {
+  filter: none;
+}
+[data-compact] [data-folder-open]::before {
+  position: absolute;
+  inset: 0 calc(100% * 5 / 240) 0 0;
+  pointer-events: none;
+  content: "";
+  border-radius: 2.5px 4.5px 4.5px 2.5px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.16);
+}
+
+/*
+ * A collapsed print and its label tab cast one drop-shadow. WebKit draws
+ * that filter on the CPU whenever the layer repaints, which was most of the
+ * lost frames of opening and closing a stack (Playwright WebKit, iPhone 14:
+ * ~300ms lost per close, ~15ms without it). As the expanded prints do
+ * (`PRINT_SHADOW` in `project-card.tsx`), each body casts a box-shadow from
+ * a pseudo-element under both, in the print's isolated group.
+ */
+[data-compact] .print-drop-shadow {
+  filter: none;
+}
+[data-compact] .print-drop-shadow > * > .no-pan::before,
+[data-compact] .print-drop-shadow > .no-pan::before {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  content: "";
+  border-radius: inherit;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.14);
+}

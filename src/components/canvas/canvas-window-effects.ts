@@ -45,16 +45,22 @@ export const useCanvasWindowEffects = ({
       return () => pauseLamp(false, "canvas");
     }
     // Keep the lamp running while cards repel outward and the reader backdrop
-    // fades in, then pause once the opaque white sheet covers the desk.
+    // fades in, then pause once the opaque white sheet covers the desk. The
+    // dimmed items behind it are hidden then too (`data-desk-covered`), so
+    // phones stop compositing a desk no one can see while the reader scrolls;
+    // they come back in the commit that starts closing the reader.
     wakeLamp();
+    const container = containerRef.current;
     const timer = window.setTimeout(() => {
       pauseLamp(true, "canvas");
+      container?.setAttribute("data-desk-covered", "");
     }, 450);
     return () => {
       window.clearTimeout(timer);
       pauseLamp(false, "canvas");
+      container?.removeAttribute("data-desk-covered");
     };
-  }, [canvasVisible, readerOpen]);
+  }, [canvasVisible, containerRef, readerOpen]);
 
   useEffect(() => {
     const container = containerRef.current;

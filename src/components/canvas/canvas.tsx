@@ -1,5 +1,5 @@
 import { AnimatePresence, LayoutGroup } from "framer-motion";
-import { type HTMLAttributes, Suspense, useMemo } from "react";
+import { type HTMLAttributes, useMemo } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import {
   LampDeskContext,
@@ -11,12 +11,9 @@ import {
 } from "@/context/canvas-layout";
 import { useCoarsePointer } from "@/hooks/use-touch-input";
 import { type CanvasLayout, DESKTOP_CANVAS_LAYOUT } from "@/lib/canvas-layout";
-import { tw } from "@/lib/utils";
 import type { CanvasItem } from "@/types/canvas";
-import { renderCloseButton } from "./canvas-close-button";
+import { renderCanvasChrome } from "./canvas-chrome";
 import { renderDofOverlays } from "./canvas-dof";
-import { CanvasExperienceNotice } from "./canvas-experience-notice";
-import { CanvasControls } from "./canvas-lazy";
 import { useCanvasScene } from "./canvas-scene";
 import { renderCanvasItems } from "./canvas-scene-view";
 
@@ -55,14 +52,11 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
   const desk = useLampDesk(scene.isLampOn);
   const {
     activeItem,
-    controlsHidden,
     DocumentModals,
     entrance,
-    handleCloseClick,
     handleLampShadowsCast,
     handleTransform,
     interaction,
-    isContentOpen,
     isCoarsePointer,
     isDragging,
     isLampOn,
@@ -71,17 +65,15 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
     lockAxisX,
     overlays,
     registerDofBackdrop,
-    session,
     shadowHostRef,
-    showCloseButton,
     state,
-    toolbarHiddenBy,
     viewport,
   } = scene;
   return (
     <LayoutGroup>
       <div
         className="relative h-full w-full overflow-clip"
+        data-compact={layout.compact ? "" : undefined}
         data-entrance={entrance === "done" ? undefined : entrance}
         onPointerDownCapture={interaction.cancelPendingPan}
         onWheelCapture={interaction.cancelPendingPan}
@@ -133,6 +125,7 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
                 </CanvasEntranceSettledContext.Provider>
                 <AnimatePresence>
                   {renderDofOverlays({
+                    compact: layout.compact,
                     focusedItemId: state.focusedItemId,
                     isLampOn,
                     items: state.items,
@@ -149,38 +142,7 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
                   shadowHostRef={shadowHostRef}
                 />
               ) : null}
-              {layout.compact ? null : (
-                <div
-                  className={tw(
-                    "canvas-entrance-chrome relative z-50",
-                    controlsHidden && "pointer-events-none",
-                    session.timeMachineOpen && "invisible"
-                  )}
-                  data-controls-hidden={controlsHidden ? "" : undefined}
-                  data-controls-map-return={
-                    !controlsHidden && toolbarHiddenBy === "map"
-                      ? ""
-                      : undefined
-                  }
-                  inert={
-                    entrance === "waiting" ||
-                    isContentOpen ||
-                    session.timeMachineOpen ||
-                    session.mossWorldOpen
-                  }
-                >
-                  <Suspense fallback={null}>
-                    <CanvasControls />
-                  </Suspense>
-                </div>
-              )}
-              <CanvasExperienceNotice
-                compact={layout.compact}
-                entrance={entrance}
-                hidden={controlsHidden || session.timeMachineOpen === true}
-                lightingMode={lightingMode}
-              />
-              {renderCloseButton(showCloseButton, handleCloseClick)}
+              {renderCanvasChrome(scene)}
             </>
           )}
         </TransformWrapper>

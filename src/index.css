@@ -8,6 +8,7 @@
 @import "./styles/reader.css";
 @import "./styles/render-passes.css";
 @import "./styles/experience-notice.css";
+@import "./styles/compact-effects.css";
 
 /* Playpen Sans v22 (OFL), subset for handwritten canvas labels at weight 400. */
 @font-face {

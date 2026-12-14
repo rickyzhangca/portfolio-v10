@@ -1,11 +1,18 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   READER_BACK_BUTTON_CLASS,
   READER_GLASS_MATERIAL,
 } from "@/components/documents/reader-toolbar";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { whenPageIdle } from "@/hooks/page-idle";
 import { tw } from "@/lib/utils";
 
 /**
@@ -35,34 +42,79 @@ export const useCloseButton = (
   return handleCloseClick;
 };
 
+const CLOSE_SHOWN = { opacity: 1, y: 0 } as const;
+const CLOSE_HIDDEN = { opacity: 0, y: 16 } as const;
+
+interface CanvasCloseButtonProps {
+  /** Touch screens only, once the scene's entrance has finished. */
+  available: boolean;
+  onClick: () => void;
+  show: boolean;
+}
+
 /**
  * The phone's Close button, shown while a stack or a focused card is open:
  * the readers' round glass back button, in the same place at the foot.
+ *
+ * It mounts once the page is idle and then stays, hidden and inert: the
+ * glass builds its WebGL context and compiles its shader when it first
+ * mounts, and doing that as a folder opened cost a long frame in the middle
+ * of the opening on phones.
  */
-export const renderCloseButton = (
-  showCloseButton: boolean,
-  onClick: () => void
-) => (
-  <AnimatePresence>
-    {showCloseButton ? (
-      <motion.div
-        animate={{ opacity: 1, y: 0 }}
-        className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center"
-        exit={{ opacity: 0, y: 16 }}
-        initial={{ opacity: 0, y: 16 }}
-        key="close"
+export function CanvasCloseButton({
+  available,
+  onClick,
+  show,
+}: CanvasCloseButtonProps) {
+  const [idle, setIdle] = useState(false);
+  // Hidden (`invisible`) only once the closing fade has finished.
+  const [faded, setFaded] = useState(!show);
+  if (show && faded) {
+    setFaded(false);
+  }
+  const handleAnimationComplete = useCallback(() => {
+    if (!show) {
+      setFaded(true);
+    }
+  }, [show]);
+  useEffect(() => {
+    if (!available) {
+      return;
+    }
+    let cancelled = false;
+    whenPageIdle().then(() => {
+      if (!cancelled) {
+        setIdle(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [available]);
+  if (!(show || (available && idle))) {
+    return null;
+  }
+  return (
+    <motion.div
+      animate={show ? CLOSE_SHOWN : CLOSE_HIDDEN}
+      className={tw(
+        "pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center",
+        faded && "invisible"
+      )}
+      inert={!show}
+      initial={CLOSE_HIDDEN}
+      onAnimationComplete={handleAnimationComplete}
+    >
+      <GlassButton
+        aria-label="Close"
+        className={tw("pointer-events-auto", READER_BACK_BUTTON_CLASS)}
+        data-no-collapse
+        material={READER_GLASS_MATERIAL}
+        onClick={onClick}
+        type="button"
       >
-        <GlassButton
-          aria-label="Close"
-          className={tw("pointer-events-auto", READER_BACK_BUTTON_CLASS)}
-          data-no-collapse
-          material={READER_GLASS_MATERIAL}
-          onClick={onClick}
-          type="button"
-        >
-          <ArrowLeftIcon weight="bold" />
-        </GlassButton>
-      </motion.div>
-    ) : null}
-  </AnimatePresence>
-);
+        <ArrowLeftIcon weight="bold" />
+      </GlassButton>
+    </motion.div>
+  );
+}
