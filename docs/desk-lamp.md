@@ -54,7 +54,7 @@ On release, freeze the desk plane at its launch pose until the flight overlay su
 
 The playground retains its Lighting/Render/Variants selection across panel unmounts and day/night changes in `playgroundTabAtom`. This is page-session state only: a reload starts on Lighting again, without writing to browser storage.
 
-The settings themselves save to `localStorage` under `playground-settings`. Only differences from defaults are saved. The badge on the upper-right of the Playground button counts each changed lighting setting across both rigs, the shading pass, each enabled overlay, and each variant separately; it hides at zero and while the button unfolds. Reset clears only the settings it already owns. The badge uses `speed={0}`, a local addition to the pinned kit: the glass draws normally, but the label is static DOM text even without WebGL2.
+The settings themselves save to `localStorage` under `playground-settings`. Only differences from defaults are saved. The badge on the upper-right of the Playground button counts the overrides that take effect now: each changed lighting setting of the rig showing (day or night; the other rig's stay saved but uncounted), the shading pass, each enabled overlay, and each variant separately; it hides at zero and while the button unfolds. Reset clears only the settings it already owns. The badge uses `speed={0}`, a local addition to the pinned kit: the glass draws normally, but the label is static DOM text even without WebGL2.
 
 The day/night sweep captures only the active tab's controls. Inactive panels stay mounted to reserve height, so the snapshot's custom number and dial painters must stay inside the active, non-inert panel.
 

@@ -3,7 +3,7 @@ import { useAtomValue } from "jotai";
 import { useId } from "react";
 import { GlassBadge } from "@/components/liquid-glass/glass-badge";
 import { GlassPopoverTrigger } from "@/components/liquid-glass/glass-popover";
-import { playgroundOverrideCountAtom } from "@/context/playground-settings";
+import { playgroundOverrideCountAtom } from "@/context/atoms";
 import { ICON_BUTTON } from "./canvas-controls-styles";
 
 export const PlaygroundTrigger = ({ preload }: { preload: () => void }) => {

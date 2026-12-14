@@ -1,12 +1,12 @@
 import { createStore } from "jotai";
 import { afterEach, expect, it, vi } from "vitest";
 import { DEFAULT_LAMP_CONFIG } from "@/lib/lamp-config";
+import { lightingModeAtom, playgroundOverrideCountAtom } from "./atoms";
 import {
   cursorModeAtom,
   deskBackgroundAtom,
   lampConfigAtom,
   paperPlaneVariantAtom,
-  playgroundOverrideCountAtom,
   renderOverlaysAtom,
   renderPassAtom,
 } from "./playground-settings";
@@ -41,7 +41,7 @@ it("restores both rigs and all override groups into a fresh store", () => {
     playgroundOverrideCountAtom,
     () => undefined
   );
-  expect(restored.get(playgroundOverrideCountAtom)).toBe(8);
+  expect(restored.get(playgroundOverrideCountAtom)).toBe(7);
   expect(restored.get(lampConfigAtom)).toEqual(config);
   expect(restored.get(renderPassAtom)).toBe("clay");
   expect(restored.get(renderOverlaysAtom)).toMatchObject({
@@ -52,6 +52,21 @@ it("restores both rigs and all override groups into a fresh store", () => {
   expect(restored.get(paperPlaneVariantAtom)).toBe("basic-dart");
   expect(restored.get(deskBackgroundAtom)).toBe("white-oak");
   unsubscribe();
+});
+
+it("counts only the showing rig's lighting overrides", () => {
+  const store = createStore();
+  store.set(lampConfigAtom, {
+    ...DEFAULT_LAMP_CONFIG,
+    heightPx: 300,
+    kelvin: 3000,
+    nocturneGlow: 2,
+  });
+  store.set(renderPassAtom, "clay");
+  store.set(lightingModeAtom, "lamp");
+  expect(store.get(playgroundOverrideCountAtom)).toBe(3);
+  store.set(lightingModeAtom, "nocturne");
+  expect(store.get(playgroundOverrideCountAtom)).toBe(2);
 });
 
 it("keeps valid saved fields while falling back for out-of-range or unknown values", () => {

@@ -6,12 +6,17 @@ import {
   isColorScheme,
 } from "@/lib/color-scheme";
 import { DEFAULT_FAN_CONFIG, type FanConfig } from "@/lib/fan";
-import type { LightingMode } from "@/lib/lamp-config";
+import {
+  DAY_LAMP_SETTINGS,
+  type LightingMode,
+  NIGHT_LAMP_SETTINGS,
+} from "@/lib/lamp-config";
 import {
   DEFAULT_REPULSION_CONFIG,
   type RepulsionConfig,
 } from "@/lib/repulsion";
 import type { Position } from "@/types/canvas";
+import { playgroundOverridesAtom } from "./playground-settings";
 
 export {
   cursorModeAtom,
@@ -55,6 +60,20 @@ export const colorSchemeAtom = atomWithStorage<ColorScheme>(
 
 /** Active WebGPU lighting mode: plain daylight ("off"), cursor desk lamp ("lamp"), or Nocturne backlit dark mode ("nocturne"). */
 export const lightingModeAtom = atom<LightingMode>("off");
+
+/** Playground overrides in effect: shared ones plus the showing rig's lighting. */
+export const playgroundOverrideCountAtom = atom((get) => {
+  const { lamp, overlays, ...choices } = get(playgroundOverridesAtom);
+  const rig =
+    get(lightingModeAtom) === "nocturne"
+      ? NIGHT_LAMP_SETTINGS
+      : DAY_LAMP_SETTINGS;
+  return (
+    Object.keys(choices).length +
+    Object.keys(overlays).length +
+    rig.filter((key) => key in lamp).length
+  );
+});
 
 /** Whether WebGPU studio lighting (Desk Lamp or Nocturne) is switched on. */
 export const deskLampAtom = atom(

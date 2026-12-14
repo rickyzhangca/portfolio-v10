@@ -194,6 +194,7 @@ export const paperPlaneVariantAtom = settingAtom("plane");
 export const renderOverlaysAtom = settingAtom("overlays");
 export const renderPassAtom = settingAtom("shading");
 
-export const playgroundOverrideCountAtom = atom((get) =>
-  countOverrides(getOverrides(get(settingsAtom)))
+/** Saved differences from the defaults, per group. */
+export const playgroundOverridesAtom = atom((get) =>
+  getOverrides(get(settingsAtom))
 );
