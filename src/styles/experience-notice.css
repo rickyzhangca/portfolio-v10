@@ -1,0 +1,48 @@
+/*
+ * The notice above a desk that is missing something (a phone, no WebGPU):
+ * the desk's own colour at the top, eased to nothing below the text so the
+ * wash has no edge. The stops follow a smootherstep curve; a straight
+ * two-stop gradient leaves a visible band where it ends.
+ */
+.experience-notice {
+  --notice-fill: var(--background1);
+  padding: max(env(safe-area-inset-top), 14px) 24px 128px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: color-mix(in oklab, var(--foreground1) 55%, transparent);
+  text-align: center;
+  letter-spacing: 0.01em;
+  background: linear-gradient(
+    to bottom,
+    var(--notice-fill) 0%,
+    var(--notice-fill) 12%,
+    color-mix(in oklab, var(--notice-fill) 94%, transparent) 24%,
+    color-mix(in oklab, var(--notice-fill) 80%, transparent) 36%,
+    color-mix(in oklab, var(--notice-fill) 61%, transparent) 48%,
+    color-mix(in oklab, var(--notice-fill) 40%, transparent) 60%,
+    color-mix(in oklab, var(--notice-fill) 22%, transparent) 72%,
+    color-mix(in oklab, var(--notice-fill) 9%, transparent) 84%,
+    color-mix(in oklab, var(--notice-fill) 2%, transparent) 93%,
+    transparent 100%
+  );
+  transition: opacity 300ms ease;
+  animation: experience-notice-in 600ms ease-out backwards;
+}
+
+.experience-notice-hidden {
+  opacity: 0;
+}
+
+@keyframes experience-notice-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-notice {
+    transition: none;
+    animation: none;
+  }
+}

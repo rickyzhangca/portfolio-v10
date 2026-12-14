@@ -15,6 +15,7 @@ import { tw } from "@/lib/utils";
 import type { CanvasItem } from "@/types/canvas";
 import { renderCloseButton } from "./canvas-close-button";
 import { renderDofOverlays } from "./canvas-dof";
+import { CanvasExperienceNotice } from "./canvas-experience-notice";
 import { CanvasControls } from "./canvas-lazy";
 import { useCanvasScene } from "./canvas-scene";
 import { renderCanvasItems } from "./canvas-scene-view";
@@ -173,6 +174,12 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
                   </Suspense>
                 </div>
               )}
+              <CanvasExperienceNotice
+                compact={layout.compact}
+                entrance={entrance}
+                hidden={controlsHidden || session.timeMachineOpen === true}
+                lightingMode={lightingMode}
+              />
               {renderCloseButton(showCloseButton, handleCloseClick)}
             </>
           )}
