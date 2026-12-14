@@ -36,16 +36,20 @@ export const emptySlot = (): SlideSlot => ({
   width: 0,
 });
 
+export const getMossMediaElement = (source: MossSlideSource | null) => {
+  const video = source?.video;
+  return video && video.readyState >= 2 && video.videoWidth > 0
+    ? video
+    : (source?.image ?? null);
+};
+
 export const syncSlot = (
   device: GPUDevice,
   generateMips: (texture: GPUTexture, levels: number) => void,
   slot: SlideSlot,
   source: MossSlideSource | null
 ): boolean => {
-  const video = source?.video ?? null;
-  const playable =
-    video && video.readyState >= 2 && video.videoWidth > 0 ? video : null;
-  const element = playable ?? source?.image ?? null;
+  const element = getMossMediaElement(source);
   if (!element) {
     if (slot.texture) {
       slot.texture.destroy();
@@ -61,7 +65,8 @@ export const syncSlot = (
   if (width === 0 || height === 0) {
     return false;
   }
-  const isVideo = element === playable;
+  const playable = element === source?.video ? source.video : null;
+  const isVideo = Boolean(playable);
   const sameElement = slot.key === element;
   if (
     sameElement &&
@@ -74,6 +79,7 @@ export const syncSlot = (
     slot.texture?.destroy();
     slot.texture = device.createTexture({
       format: "rgba8unorm",
+      label: "Moss project media",
       mipLevelCount: isVideo ? 1 : getMipCount(width, height),
       size: [width, height],
       usage: TEX_MIP_RENDER,

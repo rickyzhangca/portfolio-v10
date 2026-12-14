@@ -1,5 +1,9 @@
 import type { SharedMossGpu } from "./moss-renderer-gpu-types";
-import { emptySlot, syncSlot } from "./moss-renderer-media";
+import {
+  emptySlot,
+  getMossMediaElement,
+  syncSlot,
+} from "./moss-renderer-media";
 import type { MossSlideSource } from "./moss-renderer-types";
 
 export const createMossScreen = (
@@ -7,8 +11,8 @@ export const createMossScreen = (
   frameBuffer: GPUBuffer
 ) => {
   const { device } = shared;
-  const curSlot = emptySlot();
-  const prevSlot = emptySlot();
+  let curSlot = emptySlot();
+  let prevSlot = emptySlot();
   let curSource: MossSlideSource | null = null;
   let prevSource: MossSlideSource | null = null;
   let dirty = true;
@@ -42,8 +46,12 @@ export const createMossScreen = (
   };
   rebuild();
   return {
-    curSlot,
-    prevSlot,
+    get curSlot() {
+      return curSlot;
+    },
+    get prevSlot() {
+      return prevSlot;
+    },
     get curSource() {
       return curSource;
     },
@@ -63,6 +71,15 @@ export const createMossScreen = (
       dirty = true;
     },
     sync: (cloudView: GPUTextureView) => {
+      const current = getMossMediaElement(curSource);
+      const previous = getMossMediaElement(prevSource);
+      if (
+        (previous && previous === curSlot.key && current !== curSlot.key) ||
+        (current && current === prevSlot.key && previous !== prevSlot.key)
+      ) {
+        [curSlot, prevSlot] = [prevSlot, curSlot];
+        dirty = true;
+      }
       if (syncSlot(device, shared.generateMips, curSlot, curSource)) {
         dirty = true;
       }

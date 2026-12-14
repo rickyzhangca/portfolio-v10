@@ -33,6 +33,9 @@ import { MossWorld } from "./moss-world";
 
 describe("MossWorld", () => {
   beforeEach(() => {
+    vi.spyOn(window, "fetch").mockImplementation(
+      () => new Promise<Response>(() => undefined)
+    );
     pauseLampMock.mockReset();
     captureDeskSnapshotMock.mockClear();
     createMossRendererMock.mockResolvedValue(null);
@@ -43,10 +46,8 @@ describe("MossWorld", () => {
   });
 
   it("zooms in place, swipes between projects and never pans the camera", async () => {
-    vi.spyOn(HTMLImageElement.prototype, "src", "set").mockImplementation(
-      function (this: HTMLImageElement) {
-        queueMicrotask(() => this.dispatchEvent(new Event("load")));
-      }
+    vi.spyOn(window, "fetch").mockImplementation(
+      async () => new Response(new Blob(["image"]))
     );
     const renderedStates: MossRenderFrameState[] = [];
     const mockRenderer: MossRenderer = {

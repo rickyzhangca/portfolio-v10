@@ -94,11 +94,11 @@ export const useMossMediaPreload = ({
         return;
       }
       pending.add(src);
-      loadMossStill(src, priority).then(async (image) => {
+      loadMossStill(src, priority).then(async (blob) => {
         if (lifetime.aborted) {
           return;
         }
-        const decoded = image ? await decodeMossStill(image) : null;
+        const decoded = blob ? await decodeMossStill(blob) : null;
         if (lifetime.aborted) {
           if (decoded && "close" in decoded) {
             decoded.close();

@@ -29,6 +29,9 @@ import {
 
 describe("MossWorld", () => {
   beforeEach(() => {
+    vi.spyOn(window, "fetch").mockImplementation(
+      () => new Promise<Response>(() => undefined)
+    );
     pauseLampMock.mockReset();
     captureDeskSnapshotMock.mockClear();
     createMossRendererMock.mockResolvedValue(null);

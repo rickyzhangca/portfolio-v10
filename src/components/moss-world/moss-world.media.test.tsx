@@ -34,18 +34,30 @@ afterEach(() => {
 
 it("warms one still, idles one more, and holds the GPU screen until the selected media is ready", async () => {
   const { renderer } = mockAnimatedRenderer(rendererMocks.createMossRenderer);
-  const requests = new Map<string, HTMLImageElement>();
-  const projectIcons = new Set(mossProjects.map((project) => project.icon));
-  const imageSrc = vi.spyOn(HTMLImageElement.prototype, "src", "set");
-  imageSrc.mockImplementation(function (this: HTMLImageElement, src: string) {
-    if (!projectIcons.has(src)) {
-      requests.set(src, this);
+  const requests = new Map<string, (response: Response) => void>();
+  const fetchStill = vi.fn(
+    (src: string) =>
+      new Promise<Response>((resolve) => requests.set(src, resolve))
+  );
+  vi.stubGlobal("fetch", fetchStill);
+  const decode = vi.fn(
+    async (_blob: Blob): Promise<ImageBitmap> => ({
+      close: vi.fn(),
+      height: 1800,
+      width: 2664,
+    })
+  );
+  vi.stubGlobal("createImageBitmap", decode);
+  const resolveStill = async (src: string) => {
+    const resolve = requests.get(src);
+    if (!resolve) {
+      throw new Error(`Missing still request: ${src}`);
     }
-  });
-  const stillRequests = () =>
-    imageSrc.mock.calls
-      .map(([src]) => src)
-      .filter((src) => !projectIcons.has(src));
+    await act(async () => resolve(new Response(new Blob(["image"]))));
+    expect(decode).toHaveBeenLastCalledWith(expect.any(Blob));
+    return await decode.mock.results.at(-1)?.value;
+  };
+  const stillRequests = () => fetchStill.mock.calls.map(([src]) => src);
   const videoSrc = vi
     .spyOn(HTMLMediaElement.prototype, "src", "set")
     .mockImplementation(() => undefined);
@@ -71,8 +83,7 @@ it("warms one still, idles one more, and holds the GPU screen until the selected
   render(<MossWorld initialIndex={0} onRequestClose={vi.fn()} />);
   await waitFor(() => expect(renderer.resize).toHaveBeenCalled());
   expect(stillRequests()).toEqual([fpsr]);
-  const firstFrame = requests.get(fpsr);
-  await act(async () => firstFrame?.dispatchEvent(new Event("load")));
+  const firstFrame = await resolveStill(fpsr);
   expect(renderer.setActiveMedia).toHaveBeenLastCalledWith(
     expect.objectContaining({ image: firstFrame }),
     null
@@ -94,8 +105,7 @@ it("warms one still, idles one more, and holds the GPU screen until the selected
   expect(slidesButton.getAttribute("aria-current")).toBe("true");
   expect(renderer.setActiveMedia).not.toHaveBeenCalled();
 
-  const poster = requests.get(slides.poster);
-  await act(async () => poster?.dispatchEvent(new Event("load")));
+  const poster = await resolveStill(slides.poster);
   expect(renderer.setActiveMedia).toHaveBeenLastCalledWith(
     expect.objectContaining({ image: poster }),
     expect.objectContaining({ image: firstFrame })

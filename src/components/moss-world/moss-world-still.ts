@@ -32,23 +32,26 @@ export const getNextMossStill = (
 };
 
 const firstStill = getMossStill(mossProjects[0].slides[0]);
-let warmStill: Promise<HTMLImageElement | null> | null = null;
+let warmStill: Promise<Blob | null> | null = null;
 
 export const loadMossStill = (
   src: string,
   priority: "auto" | "low"
-): Promise<HTMLImageElement | null> => {
+): Promise<Blob | null> => {
   if (src === firstStill && warmStill) {
     return warmStill;
   }
-  const image = new Image();
-  image.decoding = "async";
-  image.fetchPriority = priority;
-  const ready = new Promise<HTMLImageElement | null>((resolve) => {
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = src;
-  });
+  const ready = fetch(src, { priority })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Project image request failed: ${response.status}`);
+      }
+      return response.blob();
+    })
+    .catch((error: unknown) => {
+      console.warn("Moss World could not load a project image.", error);
+      return null;
+    });
   if (src === firstStill) {
     warmStill = ready;
     ready.then((loaded) => {
@@ -66,9 +69,28 @@ export const warmFirstMossStill = () => {
   }
 };
 
-export const decodeMossStill = async (image: HTMLImageElement) => {
-  if (typeof createImageBitmap === "function") {
-    return await createImageBitmap(image).catch(() => image);
+export const decodeMossStill = async (
+  blob: Blob
+): Promise<ImageBitmap | HTMLImageElement | null> => {
+  let url: string | undefined;
+  try {
+    // The Blob overload decodes asynchronously; the HTMLImageElement overload
+    // can synchronously materialize the full pixel buffer even after decode().
+    if (typeof createImageBitmap === "function") {
+      return await createImageBitmap(blob);
+    }
+    const image = new Image();
+    image.decoding = "async";
+    url = URL.createObjectURL(blob);
+    image.src = url;
+    await image.decode();
+    return image;
+  } catch (error) {
+    console.warn("Moss World could not decode a project image.", error);
+    return null;
+  } finally {
+    if (url) {
+      URL.revokeObjectURL(url);
+    }
   }
-  return image;
 };
