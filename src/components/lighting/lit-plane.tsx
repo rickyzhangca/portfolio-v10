@@ -24,18 +24,24 @@ export type { PlaneInteractionState } from "./lit-plane-support";
  */
 export const LitPaperPlane = ({
   interactionRef,
+  onMorphChange,
   onReady,
   onSettledOnDesk,
   variant,
   wakeSignal,
 }: LitPaperPlaneProps) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onMorphChangeRef = useRef(onMorphChange);
   const onReadyRef = useRef(onReady);
   const onSettledOnDeskRef = useRef(onSettledOnDesk);
   const selectedVariantRef = useRef(variant);
   const prepareVariantRef = useRef<
     ((variant: PaperPlaneVariant) => void) | null
   >(null);
+
+  useEffect(() => {
+    onMorphChangeRef.current = onMorphChange;
+  }, [onMorphChange]);
 
   useEffect(() => {
     onReadyRef.current = onReady;
@@ -64,7 +70,11 @@ export const LitPaperPlane = ({
     }
 
     const targetVariant = { current: selectedVariantRef.current };
-    const motion = createPlaneMotion(interactionRef, targetVariant);
+    const motion = createPlaneMotion(
+      interactionRef,
+      targetVariant,
+      (morphing) => onMorphChangeRef.current?.(morphing)
+    );
 
     const caster = planeShadowCaster(motion);
     let ready = false;

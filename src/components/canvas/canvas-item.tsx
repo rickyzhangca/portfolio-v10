@@ -13,6 +13,7 @@ const CanvasItemRendererComponent = (props: CanvasItemRendererProps) => {
     // the item's own drag, repulsion and focus transforms.
     <div
       className="canvas-entrance-item"
+      data-canvas-item-id={item.id}
       data-reader-background={readerBackground ? "" : undefined}
       style={
         {

@@ -1,11 +1,15 @@
 "use no memo";
 
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlaneInteractionState } from "@/components/lighting/lit-plane";
 import { VARIANT_BAKE_URLS } from "@/components/lighting/plane-bake-urls";
 import { preloadLampTexture } from "@/components/lighting/use-lamp-desk";
-import { deskLampAtom, paperPlaneVariantAtom } from "@/context/atoms";
+import {
+  deskLampAtom,
+  paperPlaneVariantAtom,
+  planeClearanceAtom,
+} from "@/context/atoms";
 import { useCanvasSession } from "@/context/canvas-session";
 import {
   type LocalPlanePose,
@@ -32,6 +36,7 @@ export const usePaperPlaneCore = (
   const overlayRootRef = useRef<HTMLDivElement>(null);
   const isLampOn = useAtomValue(deskLampAtom);
   const variant = useAtomValue(paperPlaneVariantAtom);
+  const setPlaneClearance = useSetAtom(planeClearanceAtom);
   useEffect(() => {
     if (isLampOn) {
       const { maps, prt } = VARIANT_BAKE_URLS[variant];
@@ -53,6 +58,7 @@ export const usePaperPlaneCore = (
 
   const interactionRef = useRef<PlaneInteractionState>({
     away: false,
+    hoverDelaySec: 0,
     hovered: false,
     livePose: REST_LOCAL_POSE,
     pressedPose: null,
@@ -72,13 +78,18 @@ export const usePaperPlaneCore = (
     setWakeSignal((count) => count + 1);
   }, []);
 
+  const clearHoverClearance = useCallback(() => {
+    setPlaneClearance((current) =>
+      current?.kind === "hover" ? null : current
+    );
+  }, [setPlaneClearance]);
+
   const clearLandingTimer = useCallback(() => {
     if (landingTimerRef.current !== null) {
       clearTimeout(landingTimerRef.current);
       landingTimerRef.current = null;
     }
   }, []);
-
   const clearHandoffSafetyTimer = useCallback(() => {
     if (handoffSafetyTimerRef.current !== null) {
       clearTimeout(handoffSafetyTimerRef.current);
@@ -88,10 +99,11 @@ export const usePaperPlaneCore = (
 
   useEffect(
     () => () => {
+      clearHoverClearance();
       clearLandingTimer();
       clearHandoffSafetyTimer();
     },
-    [clearHandoffSafetyTimer, clearLandingTimer]
+    [clearHandoffSafetyTimer, clearHoverClearance, clearLandingTimer]
   );
 
   const finalizeLandingHandoff = useCallback(() => {
@@ -150,6 +162,7 @@ export const usePaperPlaneCore = (
     away,
     awaitingDeskHandoffRef,
     clearHandoffSafetyTimer,
+    clearHoverClearance,
     clearLandingTimer,
     finalizeLandingHandoff,
     flight,
@@ -174,6 +187,7 @@ export const usePaperPlaneCore = (
     setAway,
     setFlight,
     setHovered,
+    setPlaneClearance,
     setPressed,
     variant,
     wake,

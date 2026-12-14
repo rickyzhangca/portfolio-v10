@@ -1,9 +1,9 @@
-import type { Transition } from "framer-motion";
+import { useAtomValue } from "jotai";
 import { useMemo, useRef } from "react";
+import { planeClearanceAtom } from "@/context/atoms";
 import type { useCanvasSession } from "@/context/canvas-session";
 import type { ActiveDocument } from "@/hooks/use-canvas-interactions";
 import { useViewportConfig } from "@/hooks/use-viewport-config";
-import { REPULSION_TRANSITION, SPRING_PRESETS } from "@/lib/animation";
 import type { CanvasLayout } from "@/lib/canvas-layout";
 import type { FanConfig } from "@/lib/fan";
 import {
@@ -13,13 +13,11 @@ import {
 } from "@/lib/repulsion";
 import type { ArticleSource } from "@/types/article";
 import type { CanvasState, Position } from "@/types/canvas";
-
-const DOCUMENT_RETURN_TRANSITION: Transition = {
-  ...SPRING_PRESETS.smooth,
-  // Hold items at their repelled positions until BACKDROP_SPREAD_CLOSE (~110ms)
-  // pulls the white sheet off the outer desk, so they visibly glide back in.
-  delay: 0.12,
-};
+import {
+  computePlaneClearanceOffsets,
+  getRepulsionTransition,
+  type RepulsionKind,
+} from "./canvas-repulsion-plane";
 
 interface CanvasRepulsionOptions {
   activeDocument: ActiveDocument;
@@ -49,6 +47,7 @@ export const useCanvasRepulsion = ({
     baseRepulsionConfig: repulsionConfig,
     viewportDimensions: dimensions,
   });
+  const planeClearance = useAtomValue(planeClearanceAtom);
   const isReaderOpen = activeDocument !== null || session.articleOpen;
   const documentSource =
     activeDocument ??
@@ -56,33 +55,37 @@ export const useCanvasRepulsion = ({
   const documentItemId = documentSource?.itemId ?? null;
   const sceneSourceId = state.expandedStackId ?? state.focusedItemId;
   const sourceId = documentItemId ?? sceneSourceId;
-  // Document open/close has no camera pan, so use the same smooth spring as the
-  // paper instead of the camera-synced easeOutCubic curve. On reader close,
-  // delay the return until the shrinking white backdrop reveals the desk.
-  const repulsionKindRef = useRef<"document-close" | "document-open" | "scene">(
-    "scene"
-  );
+  const activePlaneClearance = sourceId ? null : planeClearance;
+  // Document open/close and plane hover/morph have no camera pan, so use the
+  // smooth spring instead of the camera-synced easeOutCubic curve.
+  const repulsionKindRef = useRef<RepulsionKind>("scene");
   const wasReaderOpenRef = useRef<boolean>(false);
+  const wasPlaneHoverRef = useRef<boolean>(false);
   const lastSceneSourceRef = useRef<string | null>(sceneSourceId);
   if (isReaderOpen) {
     repulsionKindRef.current = "document-open";
     wasReaderOpenRef.current = true;
+    wasPlaneHoverRef.current = false;
   } else if (pendingSource) {
     repulsionKindRef.current = "document-open";
     wasReaderOpenRef.current = false;
+    wasPlaneHoverRef.current = false;
   } else if (wasReaderOpenRef.current) {
     repulsionKindRef.current = "document-close";
     wasReaderOpenRef.current = false;
+    wasPlaneHoverRef.current = false;
   } else if (sceneSourceId !== lastSceneSourceRef.current) {
     repulsionKindRef.current = "scene";
+    wasPlaneHoverRef.current = false;
+  } else if (activePlaneClearance) {
+    repulsionKindRef.current = "plane";
+    wasPlaneHoverRef.current = activePlaneClearance.kind === "hover";
+  } else if (wasPlaneHoverRef.current) {
+    repulsionKindRef.current = "plane-hover-close";
+    wasPlaneHoverRef.current = false;
   }
   lastSceneSourceRef.current = sceneSourceId;
-  let transition: Transition = REPULSION_TRANSITION;
-  if (repulsionKindRef.current === "document-open") {
-    transition = SPRING_PRESETS.smooth;
-  } else if (repulsionKindRef.current === "document-close") {
-    transition = DOCUMENT_RETURN_TRANSITION;
-  }
+  const transition = getRepulsionTransition(repulsionKindRef.current);
   // Preserve unchanged {x, y} offset references across unrelated state.items
   // updates (e.g. newly mounted folder cards measuring their height) so
   // React.memo(CanvasItemRenderer) does not re-render every sibling mid-flight.
@@ -103,11 +106,13 @@ export const useCanvasRepulsion = ({
             stack: sourceItem,
           })
         : null;
-    const rawItems = computeRepulsionOffsets(
-      state.items,
-      stackRepulsion?.source ?? sourceId,
-      config
-    );
+    const rawItems = sourceId
+      ? computeRepulsionOffsets(
+          state.items,
+          stackRepulsion?.source ?? sourceId,
+          config
+        )
+      : computePlaneClearanceOffsets(state.items, activePlaneClearance);
     const previous = stableRepulsionRef.current;
     const items = new Map<string, Position>();
     for (const [id, next] of rawItems) {
@@ -129,6 +134,7 @@ export const useCanvasRepulsion = ({
     sourceId,
     documentItemId,
     documentSource,
+    activePlaneClearance,
     fanConfig,
     layout.stackColumns,
     stackPages,

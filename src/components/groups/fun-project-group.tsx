@@ -2,9 +2,11 @@
 "use no memo";
 
 import { motion } from "framer-motion";
+import { useSetAtom } from "jotai";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { RenderCard } from "@/cards/render-card";
 import { warmMossWorld } from "@/components/moss-world/load-moss-world";
+import { planeClearanceAtom } from "@/context/atoms";
 import { useDraggable } from "@/hooks/use-draggable";
 import { useTogglePress } from "@/hooks/use-toggle-press";
 import {
@@ -16,6 +18,7 @@ import {
 import { tw } from "@/lib/utils";
 import { usePlaneLaunch } from "./fun-project-group-launch";
 import type { FunProjectGroupProps } from "./fun-project-group-types";
+import { usePlaneVariantMorph } from "./use-plane-variant-morph";
 
 export const FunProjectGroup = ({
   item,
@@ -34,7 +37,22 @@ export const FunProjectGroup = ({
   const [measuredHeight, setMeasuredHeight] = useState<number | undefined>(
     item.card.size.height
   );
-  const { openFirstStation, planeLaunchTick } = usePlaneLaunch(cardButtonRef);
+  const setPlaneClearance = useSetAtom(planeClearanceAtom);
+  const { openFirstStation, planeLaunchTick } = usePlaneLaunch(
+    cardButtonRef,
+    onBringToFront
+  );
+  const handleMorphChange = usePlaneVariantMorph(
+    item.id,
+    cardButtonRef,
+    onBringToFront
+  );
+  const handleDragThreshold = useCallback(() => {
+    setPlaneClearance((current) =>
+      current?.kind === "hover" ? null : current
+    );
+    onBringToFront();
+  }, [onBringToFront, setPlaneClearance]);
 
   const cardWithSize = useMemo(
     () => ({
@@ -53,10 +71,8 @@ export const FunProjectGroup = ({
       position: item.position,
       scale,
       disabled: dragDisabled,
-      onDragStart: () => {
-        onBringToFront();
-        onDragStart?.();
-      },
+      onDragStart,
+      onDragThreshold: handleDragThreshold,
       onDragEnd: (finalPosition) => {
         onPositionUpdate(finalPosition);
         onDragEnd?.();
@@ -129,6 +145,7 @@ export const FunProjectGroup = ({
             card={cardWithSize}
             launchTick={planeLaunchTick}
             onMeasure={handleCardMeasure}
+            onMorphChange={handleMorphChange}
             onWarmProjects={warmMossWorld}
           />
         </motion.div>

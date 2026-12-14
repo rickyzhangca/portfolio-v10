@@ -14,6 +14,7 @@ export const usePaperPlaneFlight = (
     away,
     awaitingDeskHandoffRef,
     clearHandoffSafetyTimer,
+    clearHoverClearance,
     clearLandingTimer,
     finalizeLandingHandoff,
     flight,
@@ -94,17 +95,12 @@ export const usePaperPlaneFlight = (
     if (!interactionRef.current.away) {
       interactionRef.current.away = true;
       interactionRef.current.takeoffPose = null;
+      clearHoverClearance();
       setHovered(false);
       setAway(true);
       wake();
     }
-  }, [
-    wake,
-    setHovered,
-    interactionRef.current.away,
-    setAway,
-    interactionRef.current,
-  ]);
+  }, [clearHoverClearance, wake, setHovered, setAway, interactionRef]);
 
   const handleFlightComplete = useCallback(() => {
     setFlight((current) => {

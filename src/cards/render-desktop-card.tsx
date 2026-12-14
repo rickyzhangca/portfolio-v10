@@ -19,6 +19,7 @@ export function renderDesktopCard({
   launchTick,
   obscured = false,
   onMeasure,
+  onMorphChange,
   onWarmProjects,
 }: DesktopCardProps) {
   switch (card.kind) {
@@ -28,6 +29,7 @@ export function renderDesktopCard({
           canvasScale={canvasScale}
           launchTick={launchTick}
           onMeasure={onMeasure}
+          onMorphChange={onMorphChange}
           onWarmProjects={onWarmProjects}
           size={card.size}
         />

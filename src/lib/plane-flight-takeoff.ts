@@ -1,3 +1,4 @@
+import type { Waypoint3D } from "./plane-flight-math";
 import {
   angleDelta,
   clamp,
@@ -5,7 +6,6 @@ import {
   REST_YAW_RAD,
   smoothstep,
 } from "./plane-flight-math";
-import type { Waypoint3D } from "./plane-flight-math";
 import {
   HOVER_LOCAL_POSE,
   PLANE_TAKEOFF_DURATION_MS,

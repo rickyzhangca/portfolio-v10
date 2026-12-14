@@ -5,6 +5,8 @@ import type { LocalPlanePose } from "@/lib/plane-flight";
 export interface PlaneInteractionState {
   /** True from the instant takeoff starts until landing finishes back on the desk. */
   away: boolean;
+  /** Optional head start (seconds) so nudged blockers part before the plane rises. */
+  hoverDelaySec?: number;
   hovered: boolean;
   /** Snapshot of the live eased pose read on click so flight starts seamlessly. */
   livePose: LocalPlanePose;
@@ -15,6 +17,8 @@ export interface PlaneInteractionState {
 
 export interface LitPaperPlaneProps {
   interactionRef: RefObject<PlaneInteractionState>;
+  /** Fired whenever the unfold -> flat sheet -> refold morph starts or settles. */
+  onMorphChange?: (morphing: boolean) => void;
   onReady: () => void;
   /** Fired right after a visible (`!away`) desk frame is submitted to WebGPU. */
   onSettledOnDesk?: () => void;

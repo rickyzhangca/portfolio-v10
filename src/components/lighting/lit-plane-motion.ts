@@ -25,16 +25,27 @@ import {
  */
 export const createPlaneMotion = (
   interactionRef: RefObject<PlaneInteractionState>,
-  targetVariantRef: MutableRefObject<PaperPlaneVariant>
+  targetVariantRef: MutableRefObject<PaperPlaneVariant>,
+  onMorphChange?: (morphing: boolean) => void
 ) => {
   let pose: LocalPlanePose = REST_LOCAL_POSE;
   let hoverAgeSec = 0;
+  let wasHovered = false;
+  let wasMorphing = false;
 
   // Live unfold -> refold state machine.
   let activeVariant: PaperPlaneVariant = targetVariantRef.current;
   let foldProgress = 1;
   let morphPhase: "idle" | "unfolding" | "flat-hold" | "refolding" = "idle";
   let flatHoldElapsed = 0;
+
+  const notifyMorph = () => {
+    const morphing = morphPhase !== "idle";
+    if (morphing !== wasMorphing) {
+      wasMorphing = morphing;
+      onMorphChange?.(morphing);
+    }
+  };
 
   const step = (elapsed: number) => {
     const dt = Math.min(Math.max(elapsed, 0), 0.05);
@@ -43,9 +54,11 @@ export const createPlaneMotion = (
 
     if (state.away) {
       hoverAgeSec = 0;
+      wasHovered = false;
       activeVariant = desired;
       foldProgress = 1;
       morphPhase = "idle";
+      notifyMorph();
       pose = REST_LOCAL_POSE;
       state.livePose = pose;
       return [0, 0, 0, 0, 0, 0, 1, activeVariant === "arrowhead" ? 1 : 0, 1];
@@ -64,6 +77,7 @@ export const createPlaneMotion = (
 
     if (morphPhase !== "idle") {
       hoverAgeSec = 0;
+      wasHovered = false;
       if (morphPhase === "unfolding") {
         foldProgress = clamp01(foldProgress - dt / UNFOLD_DURATION_S);
         if (foldProgress <= 0) {
@@ -89,6 +103,8 @@ export const createPlaneMotion = (
           morphPhase = "unfolding";
         }
       }
+
+      notifyMorph();
 
       // Flat steps (0..0.50) happen level on the desk; as the fuselage folds
       // in half (0.50..1.00), lean naturally onto its side (like real hands
@@ -121,6 +137,8 @@ export const createPlaneMotion = (
       ];
     }
 
+    notifyMorph();
+
     let target = REST_LOCAL_POSE;
     let easeRate = 12;
     if (state.takeoffPose) {
@@ -129,11 +147,16 @@ export const createPlaneMotion = (
       target = state.pressedPose;
       easeRate = 18;
     } else if (state.hovered) {
+      if (!wasHovered) {
+        wasHovered = true;
+        hoverAgeSec = -(state.hoverDelaySec ?? 0);
+      }
       hoverAgeSec += dt;
-      target = sampleHoverChargePose(hoverAgeSec);
+      target = sampleHoverChargePose(Math.max(0, hoverAgeSec));
       easeRate = 11;
       wakeLamp();
     } else {
+      wasHovered = false;
       hoverAgeSec = 0;
       easeRate = 9.5;
     }

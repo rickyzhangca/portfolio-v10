@@ -24,6 +24,7 @@ import {
   DEFAULT_REPULSION_CONFIG,
   type RepulsionConfig,
 } from "@/lib/repulsion";
+import type { Position } from "@/types/canvas";
 
 export const repulsionConfigAtom = atom<RepulsionConfig>({
   ...DEFAULT_REPULSION_CONFIG,
@@ -85,6 +86,22 @@ export const playgroundTabAtom = atom<"lighting" | "render" | "variants">(
 export const paperPlaneVariantAtom = atom<PaperPlaneVariant>(
   DEFAULT_PAPER_PLANE_VARIANT
 );
+
+export type PlaneClearance =
+  | {
+      kind: "hover";
+      offsets: ReadonlyMap<string, Position>;
+    }
+  | {
+      centerOffset: Position;
+      itemId: string;
+      kind: "morph";
+      offsets: ReadonlyMap<string, Position>;
+    }
+  | null;
+
+/** Temporary desk clearance driven by paper-plane hover (blockers only) or variant refold. */
+export const planeClearanceAtom = atom<PlaneClearance>(null);
 
 /** What the playground's Render tab draws over the desk, any together. */
 export const renderOverlaysAtom = atom<RenderOverlays>(NO_RENDER_OVERLAYS);

@@ -23,6 +23,7 @@ export interface RenderCardProps {
   launchTick?: number;
   obscured?: boolean;
   onMeasure?: (height: number) => void;
+  onMorphChange?: (morphing: boolean) => void;
   onWarmProjects?: () => void;
   priority?: boolean;
 }

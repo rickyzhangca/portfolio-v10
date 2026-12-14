@@ -27,6 +27,8 @@ interface PaperPlaneCardProps {
   /** Incremented by FunProjectGroup each time the user clicks to take off. */
   launchTick?: number;
   onMeasure?: (height: number) => void;
+  /** Notifies FunProjectGroup when variant unfold/refold starts or settles. */
+  onMorphChange?: (morphing: boolean) => void;
   onWarmProjects?: () => void;
   /** Optional responsive card size (narrows cleanly on compact phone screens). */
   size?: { height?: number; width?: number };
@@ -36,6 +38,7 @@ export const PaperPlaneCard = ({
   canvasScale = 1,
   launchTick = 0,
   onMeasure,
+  onMorphChange,
   onWarmProjects,
   size,
 }: PaperPlaneCardProps) => {
@@ -90,7 +93,6 @@ export const PaperPlaneCard = ({
   };
 
   const domElevated = hovered && !away;
-
   const domBodyAnimate = getDomBodyAnimate(isLit, away, domElevated, pressed);
   const domShadowAnimate = getDomShadowAnimate(
     isLit,
@@ -166,6 +168,7 @@ export const PaperPlaneCard = ({
           {desk ? (
             <desk.LitPaperPlane
               interactionRef={interactionRef}
+              onMorphChange={onMorphChange}
               onReady={handleLitReady}
               onSettledOnDesk={handleLitSettledOnDesk}
               variant={variant}
