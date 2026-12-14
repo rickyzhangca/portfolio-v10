@@ -4,6 +4,8 @@ import {
   PROXY_FLOATS,
 } from "./desk-proxies-types";
 
+const MATERIAL_CODE = { glass: 1, opaque: 0, paper: -1 };
+
 /**
  * Packs up to `MAX_RECEIVER_PROXIES` local proxies into a Float32Array uniform
  * buffer starting at `floatOffset` (each entry = 12 floats = 3 vec4f).
@@ -34,6 +36,6 @@ export const packReceiverProxies = (
     target[base + 8] = p.bottomZ;
     target[base + 9] = p.topZ;
     target[base + 10] = p.shapeCode;
-    target[base + 11] = 0;
+    target[base + 11] = MATERIAL_CODE[p.material];
   }
 };

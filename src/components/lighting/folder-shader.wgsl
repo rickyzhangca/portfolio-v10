@@ -1120,7 +1120,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let grainDelta = (intHash(pxCoord) - 0.5) * 0.044;
     rgb = clamp(rgb + vec3f(grainDelta), vec3f(0.0), vec3f(1.0));
 
-    return vec4f(rgb * coverCov, coverCov);
+    return vec4f(transmittedLight(rgb, rShadow) * coverCov, coverCov);
   }
 
   // =========================================================================
@@ -1386,7 +1386,8 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let lightRgb = clamp(totalAddedSrgb * intensity * coverCov, vec3f(0.0), vec3f(1.0));
   let bright = max(lightRgb.r, max(lightRgb.g, lightRgb.b));
   let alpha = clamp(max(darken, bright), 0.0, 1.0);
-  return vec4f(min(lightRgb, vec3f(alpha)), alpha);
+  let transmitted = receiverTint(vec3f(0.0), rShadow) * rShadow.y * intensity * coverCov;
+  return vec4f(min(lightRgb + transmitted, vec3f(alpha)), alpha);
 }
 
 

@@ -30,6 +30,7 @@ interface CasterMetadata {
   isCustomShadow: boolean;
   isDragged: boolean;
   isGlass: boolean;
+  isPaper: boolean;
   isRounded: boolean;
   isStackCard: boolean;
   isTucked: boolean;
@@ -53,6 +54,7 @@ export const readCasterMetadata = (element: HTMLElement): CasterMetadata => {
     isCustomShadow: element.hasAttribute(LAMP_CUSTOM_SHADOW_ATTRIBUTE),
     isDragged: element.closest(`[${LAMP_DRAGGING_ATTRIBUTE}]`) !== null,
     isGlass,
+    isPaper: element.hasAttribute("data-paper-surface"),
     isRounded: element.hasAttribute(LAMP_CONTACT_ATTRIBUTE),
     isStackCard,
     isTucked: element.closest(`[${LAMP_TUCKED_ATTRIBUTE}]`) !== null,

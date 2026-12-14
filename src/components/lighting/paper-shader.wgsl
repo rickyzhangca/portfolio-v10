@@ -342,7 +342,7 @@ fn fsBake(in: VertexOut) -> @location(0) vec4f {
 
 // Albedo, occlusion, height. The page under this canvas is the sheet's
 // albedo (this shader only lights it), so the albedo pass draws nothing.
-fn paperDebug(rShadow: vec2f, height: f32, coverage: f32) -> vec4f {
+fn paperDebug(rShadow: vec3f, height: f32, coverage: f32) -> vec4f {
   if (rigPassIs(paper.rig, 3.0)) {
     return vec4f(0.0);
   }
@@ -364,10 +364,8 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let falloff = 1.0 / (1.0 + pow(lampDistance / max(falloffSpan, 1.0), 2.0));
   let sd = roundedBox(p);
   let coverage = clamp(0.5 - sd, 0.0, 1.0);
-  // Neighbours shade the sheet at its flat height, not its curl's: a card
-  // lying on this one rests 3.5px above it (queryReceiverProxies), so a
-  // corner curling 8-14px rose through it and the card's shadow vanished
-  // across the curl (About lying on the resume).
+  // Receive at the flat height so a curled corner cannot rise through the
+  // sheet lying on top and erase its shadow.
   let rShadow = evalReceiverShadowNocturne(
     p,
     paper.texture.w,
@@ -376,6 +374,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     nocturne,
   );
   let shadowTint = mix(SHADOW_TINT, NOCTURNE_SHADOW_TINT, nocturne);
+  let neighborTint = receiverTint(shadowTint, rShadow);
   let v = vec3f(0.0, 0.0, 1.0);
 
   // Crisp ~1px single-sided cut-paper edge glint strictly on horizon-facing
@@ -452,7 +451,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let shadowDarken = clamp(rShadow.y * paper.intensity * coverage, 0.0, 1.0);
     let bright = max(gloss.r, max(gloss.g, gloss.b));
     let alpha = clamp(max(bright, min(shadowDarken * SHADOW_DEPTH, 1.0)), 0.0, 1.0);
-    let rgb = min(gloss + shadowTint * (shadowDarken * SHADOW_DEPTH * (1.0 - bright)), vec3f(alpha));
+    let rgb = min(gloss + neighborTint * (shadowDarken * SHADOW_DEPTH * (1.0 - bright)), vec3f(alpha));
     return vec4f(rgb, alpha);
   }
 
@@ -566,7 +565,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let lightBright = max(lightRgb.r, max(lightRgb.g, lightRgb.b));
   let onPaperAlpha = clamp(max(darkOnPaper, lightBright), 0.0, 1.0);
   let onPaperRgb = min(
-    lightRgb + shadowTint * (neighborVal * (1.0 - lightBright)),
+    lightRgb + neighborTint * (neighborVal * (1.0 - lightBright)),
     vec3f(onPaperAlpha),
   );
   let offPaper = (1.0 - coverage) * min(shadow * SHADOW_DEPTH, 1.0);

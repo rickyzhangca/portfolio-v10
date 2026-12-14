@@ -87,9 +87,10 @@ export const queryReceiverProxies = (
     .slice(0, MAX_RECEIVER_PROXIES)
     .map((entry) => entry.proxy);
 
-  let key = "";
+  // A released receiver can still be settling under a stationary neighbour.
+  let key = `${qHundred(receiverTopZLocal)}:`;
   for (const p of selected) {
-    key += `${qHalf(p.cx)},${qHalf(p.cy)},${qHalf(p.halfW)},${qHalf(p.halfH)},${qHundred(p.cosA)},${qHundred(p.sinA)},${qHalf(p.bottomZ)},${qHalf(p.topZ)},${qHundred(p.depthOpacity)};`;
+    key += `${p.material},${qHalf(p.cx)},${qHalf(p.cy)},${qHalf(p.halfW)},${qHalf(p.halfH)},${qHundred(p.cosA)},${qHundred(p.sinA)},${qHalf(p.bottomZ)},${qHalf(p.topZ)},${qHundred(p.depthOpacity)};`;
   }
 
   return ctx.entrancePending

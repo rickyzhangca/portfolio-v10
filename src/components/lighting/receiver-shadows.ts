@@ -15,7 +15,7 @@ struct ShadowCaster {
   box: vec4f,
   // xy: local orientation (cosA, sinA), z: corner radius, w: opacity * depth (0 = unused).
   axes: vec4f,
-  // x: bottomZ, y: topZ (in local px), z: shape (0 = rounded box/circle, 1 = folder), w: unused.
+  // xy: bottomZ, topZ in local px; z: folder; w: paper -1, opaque 0, glass 1.
   heights: vec4f,
 }
 
@@ -74,8 +74,27 @@ fn proxyCoverageAt(
   return proxyCoverage(q, caster, sigma);
 }
 
-// Evaluates combined receiver occlusion from up to 4 elevated neighbor proxies.
-// Returns vec2f(directVis, shadowAlpha):
+// Match the desk's glass transmission. Only directional shadows carry colour.
+fn receiverTransmission(caster: ShadowCaster) -> f32 {
+  return select(1.0, 0.80, caster.heights.w > 0.5);
+}
+
+fn receiverContact(p: vec2f, caster: ShadowCaster, gap: f32, nocturne: f32) -> f32 {
+  let sheet = caster.heights.w < -0.5;
+  let sigma = select(2.0, 0.8, sheet) + gap * 0.55;
+  let strength = select(0.18, 0.13, sheet) * (1.0 + nocturne);
+  return proxyCoverage(p, caster, sigma) * strength * exp(-gap * 0.15) * min(caster.axes.w, 1.0);
+}
+
+fn receiverTint(base: vec3f, shadow: vec3f) -> vec3f {
+  return mix(base, vec3f(0.04, 0.25, 0.19), shadow.z / max(shadow.y, 0.0001));
+}
+
+fn transmittedLight(color: vec3f, shadow: vec3f) -> vec3f {
+  return color * (1.0 + vec3f(-0.07, 0.11, -0.04) * shadow.z);
+}
+
+// Returns (direct visibility, shadow alpha, glass contribution to alpha).
 // - directVis (0..1): direct lamp visibility (cuts specular, sheen, and lamp diffuse).
 // - shadowAlpha (0..1): physical cool-tinted shadow opacity calibrated to match
 //   DeskShadowPlane seamlessly across a card's edge.
@@ -84,11 +103,12 @@ fn evalReceiverShadow(
   zr: f32,
   lamp: vec3f,
   casters: array<ShadowCaster, 4>,
-) -> vec2f {
+) -> vec3f {
   let lampDist = length(lamp - vec3f(p, zr));
   let falloff = 1.0 / (1.0 + pow(lampDist / (lamp.z * 1.9), 2.0));
   var directTrans = 1.0;
   var surfaceTrans = 1.0;
+  var glass = 0.0;
 
   for (var i = 0; i < 4; i++) {
     let caster = casters[i];
@@ -110,6 +130,7 @@ fn evalReceiverShadow(
         cov = max(cov, proxyCoverageAt(p, zr, lamp, caster, 1.5));
       }
     }
+    cov *= receiverTransmission(caster);
     // Strong direct-light occlusion cuts metallic/glass specular cleanly.
     let directBlock = clamp(cov * (0.55 + 0.35 * falloff) * min(caster.axes.w, 1.2) / (1.0 + hBottom * 0.015), 0.0, 0.92);
     directTrans *= 1.0 - directBlock;
@@ -119,15 +140,17 @@ fn evalReceiverShadow(
     let dirShadow = clamp(cov * dirOpacity, 0.0, 0.85);
 
     // Subtle contact darkening right under a resting/low-hovering card.
-    let aoSigma = max(3.0 + hBottom * 0.55, 3.0);
-    let aoCov = proxyCoverage(p, caster, aoSigma);
-    let aoShadow = clamp(aoCov * 0.18 * exp(-hBottom * 0.12) * min(caster.axes.w, 1.0), 0.0, 0.5);
+    let aoShadow = receiverContact(p, caster, hBottom, 0.0);
+    if (caster.heights.w > 0.5) {
+      glass += dirShadow * (0.45 + 0.55 * falloff);
+    }
 
     let combined = 1.0 - (1.0 - dirShadow) * (1.0 - aoShadow);
     surfaceTrans *= 1.0 - combined;
   }
 
-  return vec2f(clamp(directTrans, 0.0, 1.0), clamp(1.0 - surfaceTrans, 0.0, 0.85));
+  let alpha = clamp(1.0 - surfaceTrans, 0.0, 0.85);
+  return vec3f(clamp(directTrans, 0.0, 1.0), alpha, min(alpha, glass));
 }
 
 // Nocturne-aware receiver shadow helper with extended low-angle shadow reach.
@@ -137,7 +160,7 @@ fn evalReceiverShadowNocturne(
   lamp: vec3f,
   casters: array<ShadowCaster, 4>,
   nocturne: f32,
-) -> vec2f {
+) -> vec3f {
   if (nocturne <= 0.001) {
     return evalReceiverShadow(p, zr, lamp, casters);
   }
@@ -147,6 +170,7 @@ fn evalReceiverShadowNocturne(
   let falloff = 1.0 / (1.0 + pow(lampDist / max(falloffSpan, 1.0), 2.0));
   var directTrans = 1.0;
   var surfaceTrans = 1.0;
+  var glass = 0.0;
 
   for (var i = 0; i < 4; i++) {
     let caster = casters[i];
@@ -175,21 +199,24 @@ fn evalReceiverShadowNocturne(
       cov = max(cov, proxyCoverage(q, caster, sigma));
     }
 
+    cov *= receiverTransmission(caster);
     let directBlock = clamp(cov * (0.62 + 0.32 * falloff) * min(caster.axes.w, 1.2) / (1.0 + hBottom * 0.015), 0.0, 0.94);
     directTrans *= 1.0 - directBlock;
 
     let dirOpacity = (0.10 + 0.16 * falloff) * mix(1.0, 2.2, nocturne) / (1.0 + hTop * 0.008) * caster.axes.w;
     let dirShadow = clamp(cov * dirOpacity, 0.0, 0.90);
 
-    let aoSigma = max(3.0 + hBottom * 0.55, 3.0);
-    let aoCov = proxyCoverage(p, caster, aoSigma);
-    let aoShadow = clamp(aoCov * (0.18 + 0.20 * nocturne) * exp(-hBottom * 0.12) * min(caster.axes.w, 1.0), 0.0, 0.65);
+    let aoShadow = receiverContact(p, caster, hBottom, nocturne);
+    if (caster.heights.w > 0.5) {
+      glass += dirShadow * (0.45 + 0.55 * falloff) * (1.0 - nocturne);
+    }
 
     let combined = 1.0 - (1.0 - dirShadow) * (1.0 - aoShadow);
     surfaceTrans *= 1.0 - combined;
   }
 
-  return vec2f(clamp(directTrans, 0.0, 1.0), clamp(1.0 - surfaceTrans, 0.0, 0.92));
+  let alpha = clamp(1.0 - surfaceTrans, 0.0, 0.92);
+  return vec3f(clamp(directTrans, 0.0, 1.0), alpha, min(alpha, glass));
 }
 
 // Analytic 45° diagonal overhead rectangular dark-studio softbox reflection.

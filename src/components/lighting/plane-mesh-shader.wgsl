@@ -601,6 +601,6 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     lit = mix(lampLit, nocturneLit, nocturne);
   }
 
-  let color = mix(baseAlbedo, lit, u.planePos.w);
+  let color = mix(baseAlbedo, transmittedLight(lit, rShadow), u.planePos.w);
   return applyRoom(vec4f(color * alpha, alpha), in.position.xy);
 }

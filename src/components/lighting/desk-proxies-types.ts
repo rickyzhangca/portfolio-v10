@@ -118,6 +118,7 @@ export interface DeskProxy {
   halfW: number;
   itemRoot: Element | null;
   opacity: number;
+  paper?: boolean;
   /** A desk-plane copy of another proxy's shadow; receivers skip it. */
   planeOnly?: boolean;
   planeOwned: boolean;
@@ -125,7 +126,7 @@ export interface DeskProxy {
   shape: DeskCasterKind;
   sinA: number;
   topZ: number;
-  /** Canvas item stacking z-index, used to enforce visual paint order. */
+  /** Only overlapping footprints need visual paint order. */
   zIndex: number;
 }
 
@@ -138,6 +139,7 @@ export interface LocalShadowProxy {
   depthOpacity: number;
   halfH: number;
   halfW: number;
+  material: "glass" | "opaque" | "paper";
   radius: number;
   shapeCode: number;
   sinA: number;

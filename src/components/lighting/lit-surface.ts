@@ -6,7 +6,6 @@ import {
 } from "./desk-lamp";
 import { holdFolderReadiness } from "./folder-readiness";
 import { FADE_IN_MS } from "./lit-surface-constants";
-import { measure } from "./lit-surface-measure";
 import {
   cancelPendingDraw,
   isLampMovingFastAt,
@@ -16,10 +15,10 @@ import {
 import {
   allocatesBacking,
   computeStaleness,
+  createDrawnState,
   drawCost,
   drawPriority,
   hasNocturneChanged,
-  createDrawnState,
   recordDrawn,
   skipKind,
 } from "./lit-surface-plan";
@@ -31,10 +30,7 @@ export { cancelGpuDraw, enqueueGpuDraw } from "./lit-surface-pacing";
 export { lightStaleness } from "./lit-surface-staleness";
 export type { SurfaceView } from "./lit-surface-types";
 
-/**
- * Attaches a WebGPU surface and redraws it whenever the lamp, the element's
- * size or its zoom changes. Returns the cleanup for an effect.
- */
+/** Redraw a WebGPU surface when the lamp, size or zoom changes. */
 export const runLitSurface = <Surface extends { destroy: () => void }>({
   attach,
   canvases = 1,
@@ -71,9 +67,19 @@ export const runLitSurface = <Surface extends { destroy: () => void }>({
   };
 
   const start = async () => {
-    const attached = await attach(abort.signal);
-    if (abort.signal.aborted) {
+    const [renderer, geometry] = await Promise.allSettled([
+      attach(abort.signal),
+      import("./lit-surface-measure"),
+    ]);
+    if (renderer.status === "rejected") {
+      throw renderer.reason;
+    }
+    const attached = renderer.value;
+    if (abort.signal.aborted || geometry.status === "rejected") {
       attached.destroy();
+      if (geometry.status === "rejected") {
+        throw geometry.reason;
+      }
       return;
     }
     surface = attached;
@@ -83,8 +89,7 @@ export const runLitSurface = <Surface extends { destroy: () => void }>({
     let previousOwn = "";
 
     unsubscribe = subscribeLamp((lamp, time, elapsed) => {
-      // Paced by the hand's lamp in Desk Lamp mode, or stationary horizon rig
-      // in Nocturne mode so pointer motion never trips motion resolution drops.
+      // Pointer motion should not drop the resolution of the stationary night rig.
       paceFrame(time, getNocturneMix() >= 1 ? lamp : getLampPointer());
       const now = performance.now();
       const own = step?.(elapsed) ?? [];
@@ -93,8 +98,7 @@ export const runLitSurface = <Surface extends { destroy: () => void }>({
         typeof receiverHeight === "function"
           ? receiverHeight()
           : receiverHeight;
-      // A hidden surface would only redraw to change resolution and back.
-      const measured = measure(
+      const measured = geometry.value.measure(
         element,
         lamp,
         fadeStart,
@@ -152,7 +156,6 @@ export const runLitSurface = <Surface extends { destroy: () => void }>({
         return;
       }
       const allocates = allocatesBacking(last.view, view, staleness);
-      // Queued with this frame's view; a later frame replaces it.
       requestDraw(
         owner,
         () => {

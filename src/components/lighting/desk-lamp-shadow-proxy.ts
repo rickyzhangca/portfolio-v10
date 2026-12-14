@@ -76,6 +76,7 @@ export const collectCasterProxy = ({
     halfW: (element.offsetWidth * scaleX) / 2,
     itemRoot,
     opacity,
+    paper: state.isPaper,
     planeOwned: isPlaneOwned,
     radius,
     shape,

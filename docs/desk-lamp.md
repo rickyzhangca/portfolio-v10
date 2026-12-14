@@ -4,6 +4,8 @@ Read this before changing the desk lamp (`desk-lamp.ts`, `DeskLampRoom`), lit su
 
 ## Current state
 
+`runLitSurface` loads `lit-surface-measure` alongside renderer attachment so phones skip the receiver geometry. Neighbour shadows use the oriented footprints of the caster and receiver. Across a gap only height matters, even if the receiver was dragged last. Overlapping objects still respect paint order; a folder and its own cards keep their stack order. A resting sheet gets 0.2px clearance and 0.8px thickness on its support. `ShadowCaster.heights.w` carries the material (paper -1, opaque 0, glass 1): paper has a narrower contact shadow, and glass transmits 20% of the blocked light with the desk's daylight tint. The tint fades out at night.
+
 Resume, About and article cards cast at 46% strength on the desk and on one another. The flat sheet sits 2px above the desk (1px tucked); only the corner lifts 2–4px and casts its own local shadow. Raising the whole sheet to match the curl gave the edges a heavy grey halo. Drag lift stays independent.
 
 The MacBook is gone (2026-12-13): the card, its stickers and notes, `macbook-renderer`, `macbook-shader.wgsl`, `lit-macbook` and the lid-normals bake were removed. Notes below that mention it (its shared GPU device, lid shading, sticker finishes) are history.

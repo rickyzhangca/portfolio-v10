@@ -1,3 +1,30 @@
+import type { ReceiverQueryContext } from "./desk-proxies-evaluate";
+import type { DeskProxy } from "./desk-proxies-types";
+
+/** Test both pairs of edge normals: a rotated sheet's screen bounds can
+ * overlap a neighbour even when there is daylight between the two. */
+export const footprintsOverlap = (ctx: ReceiverQueryContext, p: DeskProxy) => {
+  const { a, b, c, d } = ctx.linear;
+  const dx = p.cx - ctx.rcx;
+  const dy = p.cy - ctx.rcy;
+  const overlaps = (x: number, y: number) => {
+    const receiver =
+      (Math.abs(a * x + b * y) * ctx.localWidth +
+        Math.abs(c * x + d * y) * ctx.localHeight) /
+      2;
+    const caster =
+      Math.abs(p.cosA * x + p.sinA * y) * p.halfW +
+      Math.abs(p.cosA * y - p.sinA * x) * p.halfH;
+    return Math.abs(dx * x + dy * y) < receiver + caster;
+  };
+  return (
+    overlaps(d, -c) &&
+    overlaps(-b, a) &&
+    overlaps(p.cosA, p.sinA) &&
+    overlaps(-p.sinA, p.cosA)
+  );
+};
+
 /** Reads the inline stacking z-index of a canvas item wrapper. */
 export const readItemZIndex = (itemRoot: Element | null) => {
   if (!itemRoot) {

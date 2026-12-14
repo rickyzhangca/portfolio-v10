@@ -220,7 +220,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
 
   let tone = mix(lampTone, nocturneTone, nocturne);
   let litAdded = mix(lampLightRgb, nocturneSpec, nocturne);
-  let shadowTint = mix(SHADOW_TINT, NOCTURNE_SHADOW_TINT, nocturne);
+  let shadowTint = receiverTint(mix(SHADOW_TINT, NOCTURNE_SHADOW_TINT, nocturne), rShadow);
 
   let paperDark = (1.0 - tone) * intensity;
   let neighborDark = min(rShadow.y * intensity * SHADOW_DEPTH, 1.0);

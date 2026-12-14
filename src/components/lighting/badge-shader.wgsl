@@ -289,7 +289,7 @@ fn shade(world: vec3f, eye: vec3f, footprint: f32) -> vec3f {
     let nocturneLit = rigToneMapLinearToSrgb(hdr);
     lit = mix(lampLit, nocturneLit, nocturne);
   }
-  return mix(baseAlbedo, lit, badge.intensity);
+  return mix(baseAlbedo, transmittedLight(lit, rShadow), badge.intensity);
 }
 
 // How much of the lamp the badge hides from a point on the desk, softened by

@@ -419,7 +419,7 @@ fn shadeMetal(
   }
 
   let lit = mix(lampLit, nocturneLit, nocturne);
-  return mix(albedoIn, lit, id1.intensity);
+  return mix(albedoIn, transmittedLight(lit, rShadow), id1.intensity);
 }
 
 // Analytical TX-6 1.55px 45° CNC outer perimeter chamfer: luminous silver-white
@@ -583,7 +583,7 @@ fn shadeGlass(q: vec2f, surface: Surface, footprint: f32) -> vec3f {
   }
 
   let lit = mix(lampLit, nocturneLit, nocturne);
-  return mix(toSrgb(substrate + ground + cyanGlint * 0.45 + glassBand), lit, id1.intensity);
+  return mix(toSrgb(substrate + ground + cyanGlint * 0.45 + glassBand), transmittedLight(lit, rShadow), id1.intensity);
 }
 
 // Live directional cast shadow thrown onto the silver chassis by a proud TX-6

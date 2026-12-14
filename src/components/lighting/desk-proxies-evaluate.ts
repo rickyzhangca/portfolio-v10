@@ -1,5 +1,9 @@
 import type { Linear2D } from "@/lib/lamp-shadow";
-import { isPaintedAbove, readStackFrame } from "./desk-proxies-order";
+import {
+  footprintsOverlap,
+  isPaintedAbove,
+  readStackFrame,
+} from "./desk-proxies-order";
 import {
   type DeskProxy,
   type LocalShadowProxy,
@@ -58,6 +62,7 @@ export const evaluateReceiverProxy = (
     return null;
   }
   const isIntraStack = itemRoot !== null && proxy.itemRoot === itemRoot;
+  const overlaps = isIntraStack || footprintsOverlap(ctx, proxy);
   if (isIntraStack) {
     if (ctx.receiverStackFrame === undefined) {
       ctx.receiverStackFrame = readStackFrame(element);
@@ -74,24 +79,25 @@ export const evaluateReceiverProxy = (
       return null;
     }
   } else if (
-    // Lower-z cards painted underneath a higher-z card must never cast shadows
-    // upward through it. Only cards painted above this receiver cast onto it.
-    !isPaintedAbove(proxy.itemRoot, proxy.zIndex, itemRoot, receiverZIndex)
+    overlaps
+      ? !isPaintedAbove(proxy.itemRoot, proxy.zIndex, itemRoot, receiverZIndex)
+      : proxy.topZ <= receiverTopZ + 0.5 * screenScale
   ) {
     return null;
   }
-  // A card painted above a taller resting object (e.g. About dropped on top
-  // of ID-9) physically rests on its surface rather than sinking into it.
-  // A folder cover resting over its own tucked cards sits tightly on top of
-  // them, so its bottom clings close for crisp edge occlusion while its top
-  // keeps the cover's full directional shadow reach.
-  const minBottomZ = receiverTopZ + 1.5 * screenScale;
-  const minTopZ = receiverTopZ + 3.5 * screenScale;
-  const effectiveBottomZ =
-    isIntraStack && proxy.shape === "folder"
-      ? minBottomZ
-      : Math.max(proxy.bottomZ, minBottomZ);
-  const effectiveTopZ = Math.max(proxy.topZ, minTopZ);
+  // Only a sheet actually lying on a surface inherits its elevation.
+  const gap = proxy.paper ? 0.2 : 1.5;
+  const thickness = proxy.paper ? 0.8 : 2;
+  let effectiveBottomZ = proxy.bottomZ;
+  let effectiveTopZ = proxy.topZ;
+  if (overlaps) {
+    const base = receiverTopZ + gap * screenScale;
+    effectiveBottomZ =
+      isIntraStack && proxy.shape === "folder"
+        ? base
+        : Math.max(proxy.bottomZ, base);
+    effectiveTopZ = Math.max(proxy.topZ, base + thickness * screenScale);
+  }
   const dz = effectiveTopZ - receiverTopZ;
 
   const awayX = proxy.cx - lamp.x;
@@ -149,6 +155,7 @@ export const evaluateReceiverProxy = (
   const overlapH = Math.min(maxY, rect.bottom) - Math.max(minY, rect.top);
   const effectiveOpacity = proxy.opacity * alphaScale;
   const score = overlapW * overlapH * effectiveOpacity * proxy.depth;
+  const stock = proxy.paper ? "paper" : "opaque";
 
   return {
     proxy: {
@@ -159,6 +166,7 @@ export const evaluateReceiverProxy = (
       depthOpacity: effectiveOpacity * proxy.depth,
       halfH: proxy.halfH * invScale,
       halfW: proxy.halfW * invScale,
+      material: proxy.glass ? "glass" : stock,
       radius: proxy.radius * invScale,
       shapeCode: SHAPE_CODE[proxy.shape],
       sinA: uy / uLen,

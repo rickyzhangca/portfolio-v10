@@ -33,7 +33,10 @@ export const fanConfigAtom = atom<FanConfig>({
   ...DEFAULT_FAN_CONFIG,
 });
 
-const colorSchemeStorage = createJSONStorage<ColorScheme>(() => localStorage);
+// jotai's default reads `window.localStorage` inside a try, so prerendering on
+// a Node without a global `localStorage` (22, as Cloudflare Pages builds use)
+// falls back to the initial value instead of throwing at module load.
+const colorSchemeStorage = createJSONStorage<ColorScheme>();
 
 /**
  * Auto, light or dark, kept across visits. Under the lamp, light is the lit

@@ -603,7 +603,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   }
 
   let lit = mix(lampLit, nocturneLit, nocturne);
-  let rgb = min(mix(base, lit, g.intensity), vec3f(1.0));
+  let rgb = min(mix(base, transmittedLight(lit, rShadow), g.intensity), vec3f(1.0));
 
   // A tight contact shadow under the wheels and sills; the wide body shadow is
   // drawn by DeskShadowPlane when active (`g.light.w == 0`).

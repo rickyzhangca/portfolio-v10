@@ -69,7 +69,12 @@ export const startSurface = ({
   return { draw, onReady, stop };
 };
 
-export const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+export const settle = async () => {
+  await vi.dynamicImportSettled();
+  await nextTask();
+};
 
 export const frame = async (
   position: LampPosition,
@@ -81,7 +86,7 @@ export const frame = async (
   for (const listener of lamp.listeners) {
     listener(position, time, 1 / 60);
   }
-  await settle();
+  await nextTask();
 };
 
 // Frames this far apart are pauses, which leave the draw budget alone.
