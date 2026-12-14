@@ -1,12 +1,14 @@
 import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 import type { ColorScheme } from "@/lib/color-scheme";
 
-/** 40px glass circles, grown to 44px touch targets on coarse pointers. */
+/** 48px glass circles, as wide as the scheme tabs below them. */
 export const ICON_BUTTON =
-  "canvas-control canvas-control-face canvas-control-button glass-press !h-10 !w-10 !px-0 pointer-coarse:!h-11 pointer-coarse:!w-11";
+  "canvas-control canvas-control-face canvas-control-button glass-press !h-12 !w-12 !px-0";
 /**
- * The kit's tabs stood upright with square 32px items (36px on coarse
- * pointers). Their grey well stays: on the card's white glass it is what
+ * The kit's tabs stood upright with square 40px items in a 3px well, so
+ * with the card's 1px border the column is 48px wide, as the buttons are,
+ * and the pill stays concentric with the card. Their grey well stays: on
+ * the card's white glass it is what
  * sets off the white lens. At the kit's 16px the sun (its disc ringed by
  * thin rays) and the 13px "A" read smaller than the moon and the playground
  * icon beside them, so they are drawn at 17px and 15px. At night the well
@@ -14,11 +16,11 @@ export const ICON_BUTTON =
  * contrast without making the whole control lighter than the button below.
  */
 export const SCHEME_TABS =
-  "relative isolate inline-flex touch-none! flex-col items-center gap-1 rounded-full bg-black/[0.05] p-1 [--scheme-highlight:rgb(255_255_255/0.75)] dark:bg-white/[0.03] dark:[--scheme-highlight:rgb(105_105_105/0.62)]";
+  "relative isolate inline-flex touch-none! flex-col items-center rounded-full bg-black/[0.05] p-[3px] [--scheme-highlight:rgb(255_255_255/0.75)] dark:bg-white/[0.03] dark:[--scheme-highlight:rgb(105_105_105/0.62)]";
 // The glass snapshots computed icon colours. A CSS colour transition here
 // would bake its first (old theme) frame into the whole landing animation.
 export const SCHEME_OPTION =
-  "relative inline-flex size-8 cursor-pointer select-none items-center justify-center rounded-full text-[15px] font-semibold outline-none pointer-coarse:size-9";
+  "relative inline-flex size-10 cursor-pointer select-none items-center justify-center rounded-full text-[15px] font-semibold outline-none";
 export const RESTING_PILL =
   "pointer-events-none absolute inset-0 rounded-full bg-(--scheme-highlight) shadow-[0_1px_3px_rgb(0_0_0/0.08),inset_0_0.5px_0_rgb(255_255_255/0.85)] dark:shadow-[0_1px_3px_rgb(0_0_0/0.28),inset_0_0.5px_0_rgb(255_255_255/0.2)] [[data-glass-traveling]_&]:opacity-0";
 export const SCHEME_CARD =
@@ -37,7 +39,7 @@ export const SCHEME_SURFACE =
  * the page's own background glides with the lamp.
  */
 export const TOOLBAR =
-  "no-pan fixed right-3 bottom-3 z-50 flex flex-col items-center gap-2 bg-white/[0.01] dark:bg-black/[0.01]";
+  "no-pan fixed right-3 bottom-3 z-50 flex flex-col items-center gap-1.5 bg-white/[0.01] dark:bg-black/[0.01]";
 /**
  * When a press changes the selection, the kit moves the flat highlight to
  * the new option at once and hides it only once the lens has drawn its first

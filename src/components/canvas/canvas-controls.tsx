@@ -1,4 +1,4 @@
-import { LampIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
+import { LampIcon, MagicWandIcon } from "@phosphor-icons/react";
 import { useAtom, useAtomValue } from "jotai";
 import {
   type ComponentType,
@@ -163,7 +163,7 @@ export const CanvasControls = () => {
             onFocus={preloadPanel}
             onPointerEnter={preloadPanel}
           >
-            <SlidersHorizontalIcon size={16} weight="bold" />
+            <MagicWandIcon size={16} weight="bold" />
           </GlassPopoverTrigger>
           <GlassPopoverContent
             align="end"
