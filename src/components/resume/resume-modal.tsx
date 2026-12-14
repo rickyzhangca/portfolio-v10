@@ -8,6 +8,7 @@ import {
   READER_GLASS_MATERIAL,
 } from "@/components/documents/reader-toolbar";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { AnalyticsEvents, track } from "@/lib/analytics";
 import { SPRING_PRESETS } from "@/lib/animation";
 import { getDocumentContentLayoutId } from "@/lib/document-motion";
@@ -28,6 +29,8 @@ export function ResumeModal({
   layoutId = "resume-card",
   data,
 }: ResumeModalProps) {
+  // Phones read the resume on the page; a PDF download has no use there.
+  const { compact } = useCanvasEnvironment().layout;
   const close = useCallback(
     (method: "button" | "keyboard" | "outside_click" = "button") => {
       track(AnalyticsEvents.MODAL_CLOSE, {
@@ -41,20 +44,22 @@ export function ResumeModal({
   return (
     <ReaderShell
       actions={
-        <GlassButton
-          asChild
-          className={READER_ACTION_BUTTON_CLASS}
-          material={READER_GLASS_MATERIAL}
-        >
-          <a
-            download="RickyZhang_Resume.pdf"
-            href="/RickyZhang_Resume.pdf"
-            onClick={trackResumeDownload}
+        compact ? null : (
+          <GlassButton
+            asChild
+            className={READER_ACTION_BUTTON_CLASS}
+            material={READER_GLASS_MATERIAL}
           >
-            <FileIcon weight="bold" />
-            Download PDF
-          </a>
-        </GlassButton>
+            <a
+              download="RickyZhang_Resume.pdf"
+              href="/RickyZhang_Resume.pdf"
+              onClick={trackResumeDownload}
+            >
+              <FileIcon weight="bold" />
+              Download PDF
+            </a>
+          </GlassButton>
+        )
       }
       backdropExitDelay={0.2}
       backdropTransition={SPRING_PRESETS.smooth}
