@@ -4,10 +4,6 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CanvasEntrancePhase } from "@/hooks/use-canvas-entrance";
 
-vi.mock("@/components/lighting/desk-lamp", () => ({
-  isDeskLampSupported: () => true,
-}));
-
 const wrapper = ({ children }: { children: ReactNode }) => (
   <Provider>{children}</Provider>
 );
@@ -18,6 +14,7 @@ const renderLamp = async (adapter: Promise<unknown>) => {
   vi.stubGlobal("navigator", {
     ...navigator,
     gpu: { requestAdapter: () => adapter },
+    userAgent: "Mozilla/5.0 Gecko/20100101 Firefox/145.0",
   });
   const { useDefaultDeskLamp, useDeskLampProbe } = await import(
     "./use-default-desk-lamp"
@@ -38,7 +35,7 @@ describe("useDefaultDeskLamp", () => {
     vi.unstubAllGlobals();
   });
 
-  it("switches on while the scene is still hidden, so cards rise lit", async () => {
+  it("lights the hidden scene in Firefox when an adapter is available", async () => {
     const { result } = await renderLamp(Promise.resolve({}));
     await act(async () => {
       await Promise.resolve();

@@ -49,7 +49,10 @@ afterEach(() => {
 /** A local dev host whose browser exposes WebGPU. */
 const asLocalWebGpu = () => {
   devHost.isLocal = true;
-  Object.defineProperty(navigator, "gpu", { configurable: true, value: {} });
+  Object.defineProperty(navigator, "gpu", {
+    configurable: true,
+    value: { requestAdapter: async () => null },
+  });
 };
 
 describe("CanvasControls", () => {
@@ -95,7 +98,7 @@ describe("CanvasControls", () => {
     it("is absent on deployed hosts", () => {
       Object.defineProperty(navigator, "gpu", {
         configurable: true,
-        value: {},
+        value: { requestAdapter: async () => null },
       });
       renderLit("lamp");
       expect(screen.queryByRole("button", { name: toggleName })).toBeNull();

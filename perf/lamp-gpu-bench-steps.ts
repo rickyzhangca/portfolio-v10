@@ -45,7 +45,7 @@ export const checkPsnr = async (page: Page) => {
         return seed / 0x1_00_00_00_00;
       };
     });
-    await page.goto(`${ORIGIN}/?lamp=force`, { waitUntil: "networkidle" });
+    await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
     await page.waitForTimeout(2600);
     await page.mouse.move(WIDTH * 0.45, HEIGHT * 0.42);
     await page.waitForTimeout(450);

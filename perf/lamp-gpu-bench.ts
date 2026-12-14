@@ -49,7 +49,7 @@ try {
 
     await installGpuStats(page);
 
-    await page.goto(`${ORIGIN}/?lamp=force`, { waitUntil: "networkidle" });
+    await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
     await page.waitForTimeout(2600);
 
     console.log(

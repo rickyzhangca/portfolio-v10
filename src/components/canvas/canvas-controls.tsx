@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { isDeskLampSupported } from "@/components/lighting/desk-lamp-support";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import {
   GlassPopover,
@@ -31,8 +32,7 @@ const loadControlPanel = () =>
 /**
  * Debugging aid, on local hosts only: switches the lamp on (in the chosen
  * scheme) or off, so the plain DOM rendering that browsers without the lamp
- * get can be checked beside the lit one. Shown only where WebGPU exists;
- * Firefox can still use `?lamp=force` with WebGPU enabled.
+ * get can be checked beside the lit one. Shown only where WebGPU exists.
  */
 const LampDebugToggle = () => {
   const [lightingMode, setLightingMode] = useAtom(lightingModeAtom);
@@ -58,7 +58,7 @@ const LampDebugToggle = () => {
 const canDebugLamp = () =>
   typeof window !== "undefined" &&
   isLocalDevHost(window.location.hostname) &&
-  "gpu" in navigator;
+  isDeskLampSupported();
 
 export const CanvasControls = () => {
   const { mossWorldOpen } = useCanvasSession();

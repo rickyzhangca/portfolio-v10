@@ -14,8 +14,8 @@ const NOTICES: Record<ExperienceGap, string> = {
 };
 
 /**
- * Phones get the compact desk; desktops whose lamp stayed off either run a
- * browser the lamp skips, or one whose WebGPU found no adapter (or stalled).
+ * The compact desk skips lighting. Elsewhere distinguish a missing WebGPU
+ * API from an adapter or device that didn't start.
  */
 export const getExperienceGap = (
   compact: boolean,

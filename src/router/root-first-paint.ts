@@ -12,7 +12,7 @@ export const CSS_LAYER_ORDER = "@layer theme, base, components, utilities;";
 export const NOCTURNE_FIRST_PAINT = `(() => {
   const path = location.pathname.replace(/\\/$/, "");
   if ((path !== "" && path !== "/toronto") ||
-      innerWidth < ${COMPACT_VIEWPORT_MAX_WIDTH_PX} || !("gpu" in navigator)) return;
+      innerWidth < ${COMPACT_VIEWPORT_MAX_WIDTH_PX} || typeof navigator.gpu?.requestAdapter !== "function") return;
   let scheme;
   try {
     scheme = JSON.parse(localStorage.getItem(${JSON.stringify(COLOR_SCHEME_STORAGE_KEY)}));

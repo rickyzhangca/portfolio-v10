@@ -25,7 +25,7 @@ const getRequestedLightingMode = (scheme: ColorScheme): LightingMode => {
 };
 
 /**
- * Asks desktop Chromium for a WebGPU adapter that can actually draw.
+ * Asks the browser for a WebGPU adapter that can actually draw.
  * `navigator.gpu` alone is not enough: browsers without a usable GPU expose
  * it and then return no adapter, and the lamp would flick on and off again.
  */
