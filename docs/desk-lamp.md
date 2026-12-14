@@ -54,11 +54,13 @@ On release, freeze the desk plane at its launch pose until the flight overlay su
 
 The playground retains its Lighting/Render/Variants selection across panel unmounts and day/night changes in `playgroundTabAtom`. This is page-session state only: a reload starts on Lighting again, without writing to browser storage.
 
+The settings themselves save to `localStorage` under `playground-settings`. Only differences from defaults are saved. The badge on the upper-right of the Playground button counts each changed lighting setting across both rigs, the shading pass, each enabled overlay, and each variant separately; it hides at zero and while the button unfolds. Reset clears only the settings it already owns. The badge uses `speed={0}`, a local addition to the pinned kit: the glass draws normally, but the label is static DOM text even without WebGL2.
+
 The day/night sweep captures only the active tab's controls. Inactive panels stay mounted to reserve height, so the snapshot's custom number and dial painters must stay inside the active, non-inert panel.
 
 Render and Variants checkbox labels include the 8px gap beside the checkbox in their click target. Each option remains content-width, so the space to the right of its text does not select it. This is a panel-level style override; the vendored checkbox is unchanged.
 
-Variants sets the page-session cursor mode with two mutually exclusive checkboxes. **More native** is the default: controls, links and drag surfaces keep the arrow, while selectable reader text can show an I-beam. **Pointer allowed** restores the existing cursors without changing interactions. Reset variants restores the cursor, paper airplane and background defaults.
+Variants sets the cursor mode with two mutually exclusive checkboxes. **More native** is the default: controls, links and drag surfaces keep the arrow, while selectable reader text can show an I-beam. **Pointer allowed** restores the existing cursors without changing interactions. Reset variants restores the cursor, paper airplane and background defaults.
 
 Background starts on **Laminate**. **White Oak** loads stock, fibres and room on first selection and swaps the shadow plane's pipeline without restarting the lamp. The plane retains the maps until teardown and checks the current choice after upload. `stripB.w` carries the scan width; the camera scale and origin invalidate its daylight frame even on an empty patch of desk. The pale finish uses straight cuts from [Poly Haven's Oak Veneer 04](https://polyhaven.com/a/oak_veneer_04) (CC0). RG stores slopes, B matched grain, A independent finish roughness. Undo premultiplication after sampling the mip chain. Albedo and Normals show the oak; Clay binds the neutral desk. `pnpm compare:bakes --oak` compares the first two cuts' diffuse relief against Cycles, not the artistic tint or finish.
 

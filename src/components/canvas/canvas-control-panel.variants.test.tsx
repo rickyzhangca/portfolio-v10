@@ -26,6 +26,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  localStorage.removeItem("playground-settings");
   vi.restoreAllMocks();
 });
 

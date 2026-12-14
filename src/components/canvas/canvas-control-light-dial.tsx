@@ -7,6 +7,7 @@ import {
   useRef,
 } from "react";
 import { lampConfigAtom } from "@/context/atoms";
+import { LAMP_SETTING_BOUNDS } from "@/lib/lamp-config";
 import { SNAPSHOT_TWIN } from "./canvas-control-slider";
 
 /**
@@ -58,7 +59,7 @@ export const LightDirectionDial = () => {
     (angleDeg: number) =>
       setConfig((current) => ({
         ...current,
-        nocturneAngleDeg: Math.round(((angleDeg % 360) + 360) % 360),
+        nocturneAngleDeg: ((Math.round(angleDeg) % 360) + 360) % 360,
       })),
     [setConfig]
   );
@@ -106,8 +107,8 @@ export const LightDirectionDial = () => {
     <div className={WELL} data-testid="light-direction">
       <div
         aria-label="Light direction"
-        aria-valuemax={359}
-        aria-valuemin={0}
+        aria-valuemax={LAMP_SETTING_BOUNDS.nocturneAngleDeg.max}
+        aria-valuemin={LAMP_SETTING_BOUNDS.nocturneAngleDeg.min}
         aria-valuenow={nocturneAngleDeg}
         aria-valuetext={`${nocturneAngleDeg}°`}
         className="relative cursor-crosshair rounded-full bg-current/[0.04] outline outline-current/15"

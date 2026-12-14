@@ -10,11 +10,9 @@ import {
 import { CanvasControlActions } from "./canvas-control-actions";
 import { LightDirectionDial } from "./canvas-control-light-dial";
 import {
-  DAY_KELVIN,
   DAY_KELVIN_SCALE,
   type LampSetting,
   LightSlider,
-  NIGHT_KELVIN,
   NIGHT_KELVIN_SCALE,
   PERCENT,
   PLAIN,
@@ -56,8 +54,6 @@ export const LightingPanel = () => {
             <LightSlider
               format={PLAIN}
               label="Height"
-              max={180}
-              min={36}
               onChange={handleChange}
               setting="nocturneElevationPx"
               step={6}
@@ -67,8 +63,6 @@ export const LightingPanel = () => {
             <LightSlider
               format={PLAIN}
               label="Colour temperature"
-              max={NIGHT_KELVIN.max}
-              min={NIGHT_KELVIN.min}
               onChange={handleChange}
               setting="nocturneKelvin"
               step={100}
@@ -79,8 +73,6 @@ export const LightingPanel = () => {
             <LightSlider
               format={PERCENT}
               label="Backlight glow"
-              max={2}
-              min={0}
               onChange={handleChange}
               setting="nocturneGlow"
               step={0.05}
@@ -93,8 +85,6 @@ export const LightingPanel = () => {
               <LightSlider
                 format={PLAIN}
                 label="Height"
-                max={480}
-                min={120}
                 onChange={handleChange}
                 setting="heightPx"
                 step={20}
@@ -105,8 +95,6 @@ export const LightingPanel = () => {
             <LightSlider
               format={PLAIN}
               label="Pool size"
-              max={1600}
-              min={400}
               onChange={handleChange}
               setting="poolRadiusPx"
               step={50}
@@ -116,8 +104,6 @@ export const LightingPanel = () => {
             <LightSlider
               format={PLAIN}
               label="Colour temperature"
-              max={DAY_KELVIN.max}
-              min={DAY_KELVIN.min}
               onChange={handleChange}
               setting="kelvin"
               step={100}
@@ -128,8 +114,6 @@ export const LightingPanel = () => {
             <LightSlider
               format={PERCENT}
               label="Room dim"
-              max={2.5}
-              min={0}
               onChange={handleChange}
               setting="roomDim"
               step={0.1}

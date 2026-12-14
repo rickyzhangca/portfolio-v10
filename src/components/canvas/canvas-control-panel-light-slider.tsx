@@ -5,6 +5,7 @@ import {
   type KelvinScaleStop,
 } from "@/lib/color-temperature";
 import {
+  LAMP_SETTING_BOUNDS,
   type LampConfig,
   NEUTRAL_LAMP_KELVIN,
   NEUTRAL_NOCTURNE_KELVIN,
@@ -16,8 +17,6 @@ export type LampSetting = keyof LampConfig;
 interface LightSliderProps {
   format?: Format;
   label: string;
-  max: number;
-  min: number;
   onChange: (setting: LampSetting, value: number) => void;
   setting: LampSetting;
   step: number;
@@ -35,15 +34,21 @@ export const LightSlider = ({
     (next: number) => onChange(setting, next),
     [onChange, setting]
   );
-  return <CanvasControlSlider onChange={handleChange} {...props} />;
+  return (
+    <CanvasControlSlider
+      onChange={handleChange}
+      {...LAMP_SETTING_BOUNDS[setting]}
+      {...props}
+    />
+  );
 };
 
 /** Plain integers: `10000K`, not `10,000K`. */
 export const PLAIN: Format = { useGrouping: false };
 export const PERCENT: Format = { maximumFractionDigits: 0, style: "percent" };
 
-export const DAY_KELVIN = { max: 6500, min: 2700 } as const;
-export const NIGHT_KELVIN = { max: 10_000, min: 2700 } as const;
+const { kelvin: DAY_KELVIN, nocturneKelvin: NIGHT_KELVIN } =
+  LAMP_SETTING_BOUNDS;
 
 /** Each colour temperature track, cream at its light's designed temperature. */
 export const DAY_KELVIN_SCALE = getKelvinScaleStops(

@@ -71,6 +71,17 @@ export const DEFAULT_LAMP_CONFIG: LampConfig = {
   roomDim: 0.8,
 };
 
+export const LAMP_SETTING_BOUNDS = {
+  heightPx: { min: 120, max: 480 },
+  kelvin: { min: 2700, max: 6500 },
+  nocturneAngleDeg: { min: 0, max: 359 },
+  nocturneElevationPx: { min: 36, max: 180 },
+  nocturneGlow: { min: 0, max: 2 },
+  nocturneKelvin: { min: 2700, max: 10_000 },
+  poolRadiusPx: { min: 400, max: 1600 },
+  roomDim: { min: 0, max: 2.5 },
+} satisfies Record<keyof LampConfig, { min: number; max: number }>;
+
 /**
  * Computes the stationary Nocturne horizon strip anchor in client px for a
  * viewport of size `(viewportWidth, viewportHeight)`.

@@ -1,4 +1,4 @@
-import { LampIcon, MagicWandIcon } from "@phosphor-icons/react";
+import { LampIcon } from "@phosphor-icons/react";
 import { useAtom, useAtomValue } from "jotai";
 import {
   type ComponentType,
@@ -14,13 +14,13 @@ import {
   GlassPopover,
   GlassPopoverContent,
   type GlassPopoverProps,
-  GlassPopoverTrigger,
 } from "@/components/liquid-glass/glass-popover";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
 import { useCanvasSession } from "@/context/canvas-session";
 import { resolveLightingMode } from "@/hooks/use-color-scheme";
 import { isLocalDevHost } from "@/lib/dev-host";
 import { tw } from "@/lib/utils";
+import { PlaygroundTrigger } from "./canvas-control-playground-trigger";
 import { ColorSchemeControl } from "./canvas-controls-scheme";
 import { ICON_BUTTON, TOOLBAR } from "./canvas-controls-styles";
 import { setGlassNight } from "./playground-glass";
@@ -157,14 +157,7 @@ export const CanvasControls = () => {
           onOpenChange={handlePlaygroundOpenChange}
           tempo="quick"
         >
-          <GlassPopoverTrigger
-            aria-label="Open playground"
-            className={ICON_BUTTON}
-            onFocus={preloadPanel}
-            onPointerEnter={preloadPanel}
-          >
-            <MagicWandIcon size={16} weight="bold" />
-          </GlassPopoverTrigger>
+          <PlaygroundTrigger preload={preloadPanel} />
           <GlassPopoverContent
             align="end"
             aria-label="Playground"
