@@ -19,7 +19,7 @@ const DEFAULT_CARD_HEIGHT = 360;
 const DEFAULT_CARD_WIDTH = 240;
 const PROJECT_CARD_MAX_WIDTH = 350;
 const FUN_COVER_MAX_WIDTH = 360;
-const SIDE_MARGIN_PX = 16;
+const SIDE_MARGIN_PX = 32;
 const TOP_MARGIN_PX = 32;
 const ROW_GAP_PX = 40;
 /** Small header cards sit closer together than the large folders below. */
@@ -34,7 +34,6 @@ const HIDDEN_ON_PHONE_ITEMS: ReadonlySet<string> = new Set([
 ]);
 /** How far alternating cards drift off the centre line. */
 const MAX_SWAY_PX = 20;
-const PROFILE_INSET_PX = 24;
 
 interface Footprint {
   height: number;
@@ -145,7 +144,7 @@ export const createCompactScene = (
     const slack = viewportWidth - width - SIDE_MARGIN_PX * 2;
     let x: number;
     if (item.id === "profilepic-item") {
-      x = PROFILE_INSET_PX;
+      x = SIDE_MARGIN_PX;
     } else if (slack <= 0) {
       x = Math.max(0, (viewportWidth - width) / 2);
     } else {

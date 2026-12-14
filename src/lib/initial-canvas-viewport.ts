@@ -10,6 +10,7 @@ export interface SceneBounds {
 const DEFAULT_CARD_HEIGHT = 360;
 const DEFAULT_CARD_WIDTH = 240;
 const DEFAULT_FUN_COVER_HEIGHT = 156;
+const MIN_START_PADDING = 32;
 
 export const getSceneBounds = (
   items: readonly CanvasItem[]
@@ -63,11 +64,17 @@ export const getInitialCanvasViewport = (
   // Whole pixels: a scene an odd number of px wider than the screen centred
   // on a half pixel, and Chromium then rasterised its text inconsistently.
   return {
-    positionX: Math.round(sidePadding >= 0 ? sidePadding - bounds.left : 0),
-    positionY: Math.round(
-      viewportHeight >= sceneHeight
-        ? (viewportHeight - sceneHeight) / 2 - bounds.top
-        : getTopPadding(sidePadding, bounds.top) - bounds.top
+    positionX: Math.max(
+      Math.ceil(MIN_START_PADDING - bounds.left),
+      Math.round(sidePadding >= 0 ? sidePadding - bounds.left : 0)
+    ),
+    positionY: Math.max(
+      Math.ceil(MIN_START_PADDING - bounds.top),
+      Math.round(
+        viewportHeight >= sceneHeight
+          ? (viewportHeight - sceneHeight) / 2 - bounds.top
+          : getTopPadding(sidePadding, bounds.top) - bounds.top
+      )
     ),
     scale: 1,
   };

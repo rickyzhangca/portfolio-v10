@@ -19,6 +19,14 @@ test("captures the initial canvas", async ({ page }) => {
   await expectVisualSnapshot(page, "canvas-initial.png");
 });
 
+test("captures the initial canvas with minimum start padding", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1430, height: 1210 });
+  await page.reload();
+  await expectVisualSnapshot(page, "canvas-minimum-padding.png");
+});
+
 test("captures the expanded GitHub stack", async ({ page }) => {
   const github = page.getByRole("button", {
     name: "Toggle GitHub",

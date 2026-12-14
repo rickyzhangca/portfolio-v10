@@ -1,6 +1,27 @@
 import { expect } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 
+for (const viewport of [
+  { width: 1430, height: 1210 },
+  { width: 1492, height: 1272 },
+  { width: 390, height: 844 },
+]) {
+  test(`initial placement keeps 32px above and left at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await waitForCanvasEntrance(page);
+    const profile = page.getByAltText("Profile pic", { exact: true }).first();
+    await expect
+      .poll(async () => {
+        const bounds = await profile.boundingBox();
+        return bounds && Math.min(bounds.x, bounds.y);
+      })
+      .toBeGreaterThanOrEqual(32);
+  });
+}
+
 test("the receding desk reveals objects beyond its original viewport during Moss flight", async ({
   page,
 }) => {
@@ -32,6 +53,10 @@ test("initial canvas and resize preserve the scene origin", async ({
   await page.goto("/");
   await waitForCanvasEntrance(page);
   const content = page.locator(".react-transform-component");
+  const origin = await content.evaluate((element) => {
+    const { x, y } = element.getBoundingClientRect();
+    return { x, y };
+  });
   const cover = page.getByRole("button", {
     name: "Toggle GitHub",
     exact: true,
@@ -56,12 +81,12 @@ test("initial canvas and resize preserve the scene origin", async ({
           };
         })
       )
-      .toEqual({ x: 0, y: 0, ...viewport });
+      .toEqual({ ...origin, ...viewport });
     await expect
       .poll(async () => {
         const bounds = await cover.boundingBox();
         return bounds && { x: bounds.x, y: bounds.y };
       })
-      .toEqual({ x: 80, y: 200 });
+      .toEqual({ x: origin.x + 80, y: origin.y + 200 });
   }
 });

@@ -70,18 +70,18 @@ describe("createCompactScene", () => {
     const scene = createCompactScene(initialItems, 375);
     const [, id1] = scene;
     expect(id1?.id).toBe("id1-item");
-    expect(id1?.position.x).toBeGreaterThanOrEqual(16);
+    expect(id1?.position.x).toBeGreaterThanOrEqual(32);
     expect(
       (id1?.position.x ?? 0) + (id1 ? footprint(id1).width : 0)
-    ).toBeLessThanOrEqual(375 - 16);
+    ).toBeLessThanOrEqual(375 - 32);
   });
 
   it("scales ID-1 down whole on a phone, keeping its proportions", () => {
     const [, id1] = createCompactScene(initialItems, 375);
     const size = id1?.kind === "single" ? id1.card.size : undefined;
-    expect(size?.width).toBe(375 - 32);
+    expect(size?.width).toBe(375 - 64);
     expect(size?.height).toBe(
-      Math.round(ID1_SIZE.height * ((375 - 32) / ID1_SIZE.width))
+      Math.round(ID1_SIZE.height * ((375 - 64) / ID1_SIZE.width))
     );
   });
 
@@ -103,10 +103,10 @@ describe("createCompactScene", () => {
     (viewportWidth) => {
       for (const item of createCompactScene(initialItems, viewportWidth)) {
         const { width } = footprint(item);
-        expect(item.position.x).toBeGreaterThanOrEqual(0);
-        // Fixed-size cards may touch the edge but not spill over it.
+        expect(item.position.x).toBeGreaterThanOrEqual(32);
+        expect(item.position.y).toBeGreaterThanOrEqual(32);
         expect(item.position.x + (width || 0)).toBeLessThanOrEqual(
-          viewportWidth
+          viewportWidth - 32
         );
       }
     }
@@ -120,7 +120,7 @@ describe("createCompactScene", () => {
       }
       for (const card of item.stack) {
         if (card.kind === "project") {
-          expect(card.size.width).toBeLessThanOrEqual(360 - 32);
+          expect(card.size.width).toBeLessThanOrEqual(360 - 64);
         }
       }
     }

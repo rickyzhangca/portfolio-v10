@@ -55,17 +55,41 @@ describe("getInitialCanvasViewport", () => {
     expect(wideGap.positionY + top).toBe(144);
   });
 
-  it("aligns scene edges when the viewport exactly matches its bounds", () => {
-    const bounds = getSceneBounds(initialItems);
-    expect(bounds).not.toBeNull();
-    const viewport = getInitialCanvasViewport(
-      initialItems,
-      (bounds?.right ?? 0) - (bounds?.left ?? 0),
-      (bounds?.bottom ?? 0) - (bounds?.top ?? 0),
-      false
-    );
-    expect(viewport.positionX).toBe(-(bounds?.left ?? 0));
-    expect(viewport.positionY).toBe(-(bounds?.top ?? 0));
+  it.each([-1, 0, 1, 31, 63, 64])(
+    "keeps at least 32px above and left with %ipx of spare viewport space",
+    (spare) => {
+      const bounds = getSceneBounds(initialItems);
+      expect(bounds).not.toBeNull();
+      const viewport = getInitialCanvasViewport(
+        initialItems,
+        (bounds?.right ?? 0) - (bounds?.left ?? 0) + spare,
+        (bounds?.bottom ?? 0) - (bounds?.top ?? 0) + spare,
+        false
+      );
+      expect(viewport.positionX + (bounds?.left ?? 0)).toBeGreaterThanOrEqual(
+        32
+      );
+      expect(viewport.positionY + (bounds?.top ?? 0)).toBeGreaterThanOrEqual(
+        32
+      );
+    }
+  );
+
+  it("preserves the minimum padding for fractional, negative scene origins", () => {
+    const items = [createMockStack("offset", -10.25, -20.25)];
+    const viewport = getInitialCanvasViewport(items, 100, 100, false);
+    expect(viewport.positionX - 10.25).toBeGreaterThanOrEqual(32);
+    expect(viewport.positionY - 20.25).toBeGreaterThanOrEqual(32);
+    expect(Number.isInteger(viewport.positionX)).toBe(true);
+    expect(Number.isInteger(viewport.positionY)).toBe(true);
+  });
+
+  it("keeps an empty scene at the origin", () => {
+    expect(getInitialCanvasViewport([], 1440, 1000, false)).toEqual({
+      positionX: 0,
+      positionY: 0,
+      scale: 1,
+    });
   });
 
   it("lands the camera on whole pixels", () => {
