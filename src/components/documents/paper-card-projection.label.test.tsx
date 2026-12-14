@@ -15,12 +15,44 @@ vi.mock("framer-motion", async () => {
   return createFramerMotionMock();
 });
 
+vi.mock("@/components/lighting/lit-paper", () => ({
+  PaperLighting: ({ hidden }: { hidden: boolean }) => (
+    <div data-testid="paper-lighting" hidden={hidden} />
+  ),
+}));
+
 afterEach(() => {
   cleanup();
   reducedMotion.mockReturnValue(false);
 });
 
 describe("paper card projection", () => {
+  it.each([undefined, "About"])(
+    "keeps fixed-size lighting and edges hidden until the returning paper lands (label: %s)",
+    (label) => {
+      const projection = (open: boolean) => (
+        <PaperCardProjection {...props} label={label} open={open}>
+          <p>Preview body</p>
+        </PaperCardProjection>
+      );
+      const { container, rerender } = render(projection(true));
+      const lighting = screen.getByTestId("paper-lighting");
+      const edge = container.querySelector<HTMLElement>(
+        "[data-paper-frame] > [aria-hidden] > div"
+      );
+      expect(lighting.hasAttribute("hidden")).toBe(true);
+      act(() => paperLayout.start?.());
+      act(() => paperLayout.complete?.());
+      rerender(projection(false));
+      act(() => paperLayout.start?.());
+      expect(lighting.hasAttribute("hidden")).toBe(true);
+      expect(edge?.style.opacity).toBe("0");
+      act(() => paperLayout.complete?.());
+      expect(lighting.hasAttribute("hidden")).toBe(false);
+      expect(edge?.style.opacity).toBe("1");
+    }
+  );
+
   it("pins a document label to the top left and starts the paper beneath it", () => {
     render(
       <PaperCardProjection {...props} label="Resume">

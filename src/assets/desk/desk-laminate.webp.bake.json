@@ -9,12 +9,12 @@
   "encoding": "webp-lossless",
   "frame": {
     "pxPerTexel": 1,
-    "slopePeak": 0.03718,
-    "slopeRms": 0.01237,
+    "slopePeak": 0.00531,
+    "slopeRms": 0.00165,
     "space": "desk tile, repeats"
   },
   "height": 512,
-  "sha256": "1449b0e0e760d1849fe28f6093a77576b50810c82e3c16a2bf4d117d4d0ac50e",
+  "sha256": "998e000c35946683375099ee9815f4efe8f58c281f30e76c29cd78f2c563dc8b",
   "shared": {
     "maxSlope": {
       "file": "src/components/lighting/desk-shadow-shader.wgsl",

@@ -12,14 +12,14 @@ import {
 import { tw } from "@/lib/utils";
 import {
   COMPACT_PAPER_PREVIEW_INSET,
+  COMPACT_PREVIEW_FADE,
   DOCUMENT_LABEL_BLOCK,
   DOCUMENT_LABEL_OVERLAP,
   LABEL_FADE_IN,
   PAPER_CORNER_RADIUS,
+  type PaperCardProjectionProps,
   PREVIEW_BOTTOM,
   PREVIEW_FADE,
-  COMPACT_PREVIEW_FADE,
-  type PaperCardProjectionProps,
 } from "./paper-card-projection-config";
 import { usePaperLabelCorrection } from "./paper-card-projection-label";
 
@@ -43,6 +43,7 @@ export function PaperCardProjection({
   const { articleOpen, articleSource } = useCanvasSession();
   const {
     frameRef,
+    isProjecting,
     labelRef,
     startCorrectingLabel,
     stopCorrectingLabel,
@@ -78,7 +79,6 @@ export function PaperCardProjection({
   // folder flights or Time Machine returns must never FLIP the paper away
   // from its frame, lighting canvas and shadow.
   const effectiveLayoutDependency = layoutDependency ?? isOpening;
-  // The shared paper exceeds the fixed hit area while returning.
   return (
     <div
       // Isolated so the lamp's shadow canvas sits behind the paper.
@@ -101,7 +101,7 @@ export function PaperCardProjection({
               : "shadow-[0_6px_16px_rgba(0,0,0,0.32)]"
           )}
           style={{
-            opacity: isOpening ? 0 : 1,
+            opacity: isOpening || isProjecting ? 0 : 1,
             transition: reducedMotion || isOpening ? "none" : LABEL_FADE_IN,
           }}
         />
@@ -123,8 +123,8 @@ export function PaperCardProjection({
         data-paper-surface
         layoutDependency={effectiveLayoutDependency}
         layoutId={reducedMotion || !layoutId ? undefined : layoutId}
-        onLayoutAnimationComplete={label ? stopCorrectingLabel : undefined}
-        onLayoutAnimationStart={label ? startCorrectingLabel : undefined}
+        onLayoutAnimationComplete={stopCorrectingLabel}
+        onLayoutAnimationStart={startCorrectingLabel}
         ref={surfaceRef}
         style={{
           borderRadius: PAPER_CORNER_RADIUS,
@@ -191,7 +191,7 @@ export function PaperCardProjection({
       <PaperLighting
         castsShadow
         covered={covered}
-        hidden={isOpening}
+        hidden={isOpening || isProjecting}
         kind={stock}
         radius={PAPER_CORNER_RADIUS}
       />

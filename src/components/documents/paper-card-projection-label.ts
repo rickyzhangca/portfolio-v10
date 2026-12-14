@@ -1,12 +1,14 @@
 import { cancelFrame, frame } from "framer-motion";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function usePaperLabelCorrection() {
+  const [isProjecting, setProjecting] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
   const correctLabelRef = useRef<(() => void) | null>(null);
   const stopCorrectingLabel = useCallback(() => {
+    setProjecting(false);
     if (correctLabelRef.current) {
       cancelFrame(correctLabelRef.current);
       correctLabelRef.current = null;
@@ -17,6 +19,10 @@ export function usePaperLabelCorrection() {
   }, []);
   const startCorrectingLabel = useCallback(() => {
     stopCorrectingLabel();
+    setProjecting(true);
+    if (!labelRef.current) {
+      return;
+    }
     // Runs after Motion has written the paper's transform for this frame.
     // Both boxes share the canvas transform, so their ratio is the paper's own
     // layout scale, which the label undoes from the paper's top-left corner.
@@ -35,6 +41,7 @@ export function usePaperLabelCorrection() {
   useEffect(() => stopCorrectingLabel, [stopCorrectingLabel]);
   return {
     frameRef,
+    isProjecting,
     labelRef,
     startCorrectingLabel,
     stopCorrectingLabel,

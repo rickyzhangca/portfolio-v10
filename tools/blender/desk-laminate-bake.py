@@ -6,7 +6,7 @@ against while the resin cures. Three scales are modelled, each a 4D noise on
 a Clifford torus (cos u, sin u, cos v, sin v) so the tile repeats with no seam:
 
 - flatness: a board is never quite flat, a slow swell a few hundred px across
-- plate: the press plate's fine "suede" grain, a few px across
+- plate: the press plate's fine grain, about two px across
 
 Each is scaled to an RMS slope (what light responds to), not a height.
 - stipple: grain finer than a desk px. It cannot be drawn as a normal at the
@@ -40,15 +40,13 @@ TMP_DIR = bake_common.opt("--tmp", "/tmp/desk-laminate-bake")
 TILE = 512  # texels, one per desk px
 STIPPLE_OVERSAMPLE = 4  # the stipple is rendered finer, then pooled
 
-# (features across the tile, RMS slope, noise detail). The slopes are what
-# light sees: 0.012 tilts the light on a patch ~2% under a lamp 30 degrees up,
-# more as it drops toward the desk, all but nothing overhead.
-FLATNESS = (3.0, 0.003, 2.0)
-PLATE = (90.0, 0.012, 3.0)
+# (features across the tile, RMS slope, noise detail).
+FLATNESS = (3.0, 0.0004, 2.0)
+PLATE = (256.0, 0.0016, 1.0)
 STIPPLE = (700.0, 1.0, 1.0)
 
 ROUGHNESS_BASE = 0.62  # the laminate's matte finish
-ROUGHNESS_SPREAD = 0.035  # one standard deviation of the stipple's pooled RMS
+ROUGHNESS_SPREAD = 0.01  # one standard deviation of the stipple's pooled RMS
 MAX_SLOPE = 0.08  # encoding range; checked against the baked slopes
 
 

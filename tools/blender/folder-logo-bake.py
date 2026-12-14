@@ -12,16 +12,14 @@ Every logo is an 84 x 84 SVG drawn into the folder's logo box (about one CSS
 px per SVG unit), baked at RES texels across. The surface each process leaves,
 in CSS px (positive up, the sheet at 0):
 
-  deboss    GitHub: the light disc pressed 1.5 px into the sheet, the dark
+  deboss    GitHub: the light disc pressed 0.55 px into the sheet, the dark
             cat left level. A rounded tool shoulder at the rim, a fillet at
             the floor, a faint lip of displaced polymer outside and a floor
             that springs back a little toward the middle.
   foil      Wealthsimple: silver foil stamped 0.25 px in, a crisp wall, a fine
             burr where the foil broke off the carrier and the foil's own
             micro-wrinkles over the mark.
-  glass     Mintlify: a clear resin dome 0.6 px high, wetting the sheet at
-            ~30° (a parabolic meniscus 2.4 px wide) with a slight crown, so
-            narrow strokes stay lower than wide ones, as poured resin does.
+  glass     Mintlify: a thin 0.12 px spot UV varnish with a feathered edge.
   hot-foil  RBC: gold foil pressed 0.4 px in by a heated die, a softer wall,
             a burr and a coarser grain than cold foil.
   print     Mosaic: a 0.08 px screen-printed ink layer with a slight bead at
@@ -122,9 +120,9 @@ def blur(a, sigma_px):
     return a
 
 
-def erode(mask, diagonal):
+def erode(mask, diagonal, border):
     m = mask.copy()
-    p = np.pad(mask, 1, mode="constant", constant_values=False)
+    p = np.pad(mask, 1, mode="constant", constant_values=border)
     for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         m &= p[1 + dy : 1 + dy + RES, 1 + dx : 1 + dx + RES]
     if diagonal:
@@ -133,24 +131,24 @@ def erode(mask, diagonal):
     return m
 
 
-def distance_inside(mask, limit):
+def distance_inside(mask, limit, border):
     """Texels to the mask's edge (alternating 4/8 neighbours: octagonal)."""
     dist = np.zeros(mask.shape, np.float32)
     m = mask.copy()
     for step in range(limit):
         dist += m
-        m = erode(m, step % 2 == 1)
+        m = erode(m, step % 2 == 1, border)
         if not m.any():
             break
     return dist
 
 
-def signed_distance(coverage):
+def signed_distance(coverage, border=False):
     """Signed distance to the mark's edge in CSS px, positive inside."""
     mask = coverage > 0.5
     limit = int(8 * TPX)
-    inside = distance_inside(mask, limit) - 0.5
-    outside = distance_inside(~mask, limit) - 0.5
+    inside = distance_inside(mask, limit, border) - 0.5
+    outside = distance_inside(~mask, limit, False) - 0.5
     sd = np.where(mask, inside, -outside)
     # Sub-texel edge position from the antialiased coverage.
     edge = np.abs(sd) < 1.0
@@ -173,12 +171,16 @@ def deboss(rgba):
     alpha = rgba[..., 3]
     luma = rgba[..., :3] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     # The disc is pressed, the cat left level (as `markDepth` reads it).
-    pressed = alpha * smoothstep(0.18, 0.55, luma)
-    sd = signed_distance(pressed)
-    depth = 1.5
-    wall = smoothstep(-0.18, 0.42, sd)
+    # Intersect the circular die with the cat cutout. Raster erosion of the
+    # outside edge made the wall normal step around the circumference.
+    axis = (np.arange(RES) + 0.5) / TPX - SVG_SIZE / 2
+    circle = SVG_SIZE / 2 - np.hypot(axis[:, None], axis)
+    cat = alpha * (1.0 - smoothstep(0.18, 0.55, luma))
+    sd = np.minimum(circle, signed_distance(1.0 - cat, border=True))
+    depth = 0.55
+    wall = smoothstep(0.0, 1.0, sd)
     spring = 0.08 * (1.0 - np.exp(-np.maximum(sd, 0.0) / 3.0))
-    lip = 0.06 * np.exp(-(((sd + 0.55) / 0.5) ** 2))
+    lip = 0.02 * np.exp(-(((sd + 0.55) / 0.5) ** 2))
     return -depth * wall * (1.0 - spring) + depth * lip
 
 
@@ -191,16 +193,8 @@ def foil(rgba):
 
 
 def glass(rgba):
-    # The artwork draws the leaf as tinted glass, mostly 10-40% opaque: the
-    # resin covers its whole footprint, not just its denser parts.
-    # Its faintest corner fades to a few percent: smooth before thresholding
-    # so the resin's edge stays one clean pour.
-    coverage = smoothstep(0.008, 0.03, blur(rgba[..., 3], 0.8))
-    sd = signed_distance(coverage)
-    t = np.clip(sd / 2.4, 0.0, 1.0)
-    meniscus = 1.0 - (1.0 - t) ** 2
-    crown = blur((coverage > 0.5).astype(np.float32), 6.0)
-    return 0.6 * meniscus * (0.88 + 0.12 * crown) * (sd > 0)
+    # Follow the translucent ink without spreading a rim past the artwork.
+    return 0.12 * blur(smoothstep(0.0, 0.1, rgba[..., 3]), 0.6)
 
 
 def hot_foil(rgba):

@@ -760,7 +760,9 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     // neighbours' shadow (the sleeve has no baked AO). Height: the sheet
     // over its air gap, rising as it opens.
     if (rigIsDebugPass(folder.rig)) {
-      let mark = logoAt(p, 0.0);
+      // Filter the disc's coverage over the pixel, independently of the recessed wall.
+      let texelsPerPx = f32(textureDimensions(logo).x) / max(folder.logoRect.z, 1.0);
+      let mark = logoAt(p, select(0.0, log2(max(1.0, footprint * texelsPerPx)), folder.response.w > 0.5));
       let markRgb = mark.rgb / max(mark.a, 0.0001);
       let albedo = mix(folder.opticTint.rgb, markRgb, mark.a * folder.logoFinish.w);
       let debug = rigDebugColor(folder.rig, albedo, 1.0 - rShadow.y, zrCover);
@@ -951,7 +953,8 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       var logoBevel = vec3f(0.0);
       var debossOcclusion = 0.0;
       let relief = logoReliefAt(p);
-      if (hasLogoBevel) {
+      // Spot varnish follows the sleeve, with no separate bevel or foot shadow.
+      if (hasLogoBevel && folder.response.y <= 0.5) {
         // Stamping into 0.45 mm polypropylene leaves a wall a fraction of a
         // CSS px wide: sample it at full resolution, never a blurred mip.
         let bevelOffset = clamp(footprint * 0.7, 0.3, 0.75);
@@ -1027,16 +1030,14 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
             ) * rShadow.x;
           rgb = mix(rgb, clamp(goldLit + goldSpec, vec3f(0.0), vec3f(1.0)), mark.a * 0.94);
         } else if (folder.response.y > 0.5) {
-          // Mintlify glossy translucent glass leaf. Glass over a dyed sleeve
-          // in the same family of greens disappears unless it carries the
-          // room's light, so it is lifted toward white like a clear lens.
-          let leafLit = mix(markColor, vec3f(0.94, 0.99, 0.97), 0.32)
+          // Mintlify: translucent ink under a narrow spot-UV reflection.
+          let leafLit = mix(markColor, vec3f(0.94, 0.99, 0.97), 0.16)
             * mix(0.86 + 0.14 * lampFalloff * rShadow.x, 0.78 + 0.20 * nocturneGlow, nocturne)
             * (1.0 - rShadow.y * 0.4);
           let leafSpec = mix(markColor, vec3f(1.0), 0.65)
             * (
-              pow(nhLamp, 96.0) * 0.55 * (1.0 + fresnelV) * lampFalloff * (1.0 - nocturne)
-              + (dot(rigLit.specular, vec3f(0.3333)) * 1.6 + sbMask * 0.28) * nocturne
+              pow(nhLamp, 140.0) * 0.4 * (1.0 + fresnelV) * lampFalloff * (1.0 - nocturne)
+              + (dot(rigLit.specular, vec3f(0.3333)) + sbMask * 0.12) * nocturne
             ) * rShadow.x;
           rgb = mix(rgb, clamp(leafLit + leafSpec, vec3f(0.0), vec3f(1.0)), mark.a);
         } else if (folder.logoFinish.y > 0.35) {
