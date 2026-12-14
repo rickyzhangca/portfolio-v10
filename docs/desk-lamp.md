@@ -54,6 +54,8 @@ On release, freeze the desk plane at its launch pose until the flight overlay su
 
 The playground retains its Lighting/Render/Variants selection across panel unmounts and day/night changes in `playgroundTabAtom`. This is page-session state only: a reload starts on Lighting again, without writing to browser storage.
 
+The day/night sweep captures only the active tab's controls. Inactive panels stay mounted to reserve height, so the snapshot's custom number and dial painters must stay inside the active, non-inert panel.
+
 Render and Variants checkbox labels include the 8px gap beside the checkbox in their click target. Each option remains content-width, so the space to the right of its text does not select it. This is a panel-level style override; the vendored checkbox is unchanged.
 
 Variants sets the page-session cursor mode with two mutually exclusive checkboxes. **More native** is the default: controls, links and drag surfaces keep the arrow, while selectable reader text can show an I-beam. **Pointer allowed** restores the existing cursors without changing interactions. Reset variants restores the cursor, paper airplane and background defaults.

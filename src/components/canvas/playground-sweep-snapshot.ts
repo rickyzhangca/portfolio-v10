@@ -37,11 +37,11 @@ export const prepareTabularFigures = () => {
  */
 const paintRolledNumbers = (
   context: CanvasRenderingContext2D,
-  list: HTMLElement,
+  panel: HTMLElement,
   box: DOMRect
 ) => {
   const range = document.createRange();
-  for (const element of list.querySelectorAll<HTMLElement>(
+  for (const element of panel.querySelectorAll<HTMLElement>(
     "[data-snapshot-text]"
   )) {
     const text = element.firstChild;
@@ -82,10 +82,10 @@ const paintRolledNumbers = (
  */
 const paintLightDial = (
   context: CanvasRenderingContext2D,
-  list: HTMLElement,
+  panel: HTMLElement,
   box: DOMRect
 ) => {
-  const dial = list.querySelector<HTMLElement>(
+  const dial = panel.querySelector<HTMLElement>(
     '[aria-label="Light direction"]'
   );
   const beam = dial?.querySelector<HTMLElement>("[data-light-beam]");
@@ -161,8 +161,14 @@ export const pictureOf = (
         element.hasAttribute("data-light-beam") ||
         element.hasAttribute("data-light-strip"),
     });
-    paintRolledNumbers(context, list, box);
-    paintLightDial(context, list, box);
+    // The manual painters bypass drawDom's visibility filtering.
+    const activePanel = list.querySelector<HTMLElement>(
+      "[data-playground-tab-panel]:not([inert])"
+    );
+    if (activePanel) {
+      paintRolledNumbers(context, activePanel, box);
+      paintLightDial(context, activePanel, box);
+    }
   }
   return picture;
 };

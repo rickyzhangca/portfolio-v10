@@ -25,6 +25,7 @@ export const TabPanel = ({ children, isActive, className }: TabPanelProps) => (
       !isActive && "invisible",
       className
     )}
+    data-playground-tab-panel=""
     inert={!isActive}
   >
     {children}
