@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { trackProjectLink } from "@/lib/analytics";
 import { viewportToWorld } from "@/lib/moss-floor";
 import { mossProjects } from "@/scenes/data/moss-projects";
 import { getViewportSize } from "./moss-world-environment";
@@ -124,8 +123,6 @@ export const useMossInput = ({
           handleNextSlide();
         } else {
           setTapPulse((count) => count + 1);
-          window.open(project.url, "_blank", "noopener,noreferrer");
-          trackProjectLink(project.id, "screen");
         }
       } else {
         const { height: vh, width: vw } = getViewportSize();

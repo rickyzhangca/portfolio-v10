@@ -134,6 +134,7 @@ describe("MossWorld", () => {
     // Each project has one picture, so a clean tap on the screen leaves it.
     const setActiveMedia = vi.mocked(mockRenderer.setActiveMedia);
     setActiveMedia.mockClear();
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     fireEvent.pointerDown(stage as HTMLElement, {
       button: 0,
       clientX: 500,
@@ -150,6 +151,12 @@ describe("MossWorld", () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(setActiveMedia).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
+    expect(
+      screen
+        .getByRole("link", { name: mossProjects[2].title })
+        .getAttribute("href")
+    ).toBe(mossProjects[2].url);
 
     // A quick drag to the right flicks to the previous project; the camera
     // stays where it rests.
