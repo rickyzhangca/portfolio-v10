@@ -126,6 +126,34 @@ describe("desk-proxies", () => {
     }
   });
 
+  it("refreshes reflected colour without leaving a tint in a reused folder slot", () => {
+    const receiver = document.createElement("div");
+    const query = (blue?: number, glass = false) => {
+      const tint = { causticB: blue, causticG: 0.25, causticR: 0.5 };
+      return queryReceiverProxies(
+        receiver,
+        2,
+        240,
+        360,
+        { a: 1, b: 0, c: 0, d: 1 },
+        makeRect(0, 0, 240, 360),
+        1,
+        { x: 100, y: 100 },
+        280,
+        [makeProxy({ ...tint, glass, shape: "folder" })]
+      );
+    };
+    const tinted = query(0.75);
+    expect(tinted.key).not.toBe(query(0.5).key);
+    expect(query(0.75, true).proxies[0]?.bounce).toBeUndefined();
+    const data = new Float32Array(RECEIVER_PROXIES_FLOATS);
+    const offset = MAX_RECEIVER_PROXIES * PROXY_FLOATS;
+    packReceiverProxies(tinted.proxies, data, 0);
+    expect([...data.slice(offset, offset + 3)]).toEqual([0.5, 0.25, 0.75]);
+    packReceiverProxies(query().proxies, data, 0);
+    expect([...data.slice(offset, offset + 3)]).toEqual([0, 0, 0]);
+  });
+
   it("parses hex strings and RGB tuples for backlit caustic tints", () => {
     const emerald = parseCausticColor("#10b981");
     expect(emerald?.[0]).toBeCloseTo(16 / 255, 4);

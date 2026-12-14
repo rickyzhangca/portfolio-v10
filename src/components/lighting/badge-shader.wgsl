@@ -215,18 +215,18 @@ fn shade(world: vec3f, eye: vec3f, footprint: f32) -> vec3f {
   let rShadow = evalReceiverShadowNocturne(cardPoint, cardZ, badge.light.xyz, badge.casters, nocturne);
   let baseAlbedo = albedo(local, footprint);
   if (rigIsDebugPass(badge.rig)) {
-    return rigDebugColor(badge.rig, baseAlbedo, 1.0 - rShadow.y, cardZ);
+    return rigDebugColor(badge.rig, baseAlbedo, 1.0 - rShadow.alpha, cardZ);
   }
 
   // Desk Lamp path (preserved for nocturne == 0).
   var lampLit = baseAlbedo;
   if (nocturne < 0.999) {
     let flatLight = normalize(lamp - vec3f(world.xy, 0.0));
-    let delta = (max(dot(n, l), 0.0) - flatLight.z) * rShadow.x;
-    let lampTone = max(0.97 + delta * falloff * 0.5, 0.82) * (1.0 - rShadow.y);
+    let delta = (max(dot(n, l), 0.0) - flatLight.z) * rShadow.direct;
+    let lampTone = max(0.97 + delta * falloff * 0.5, 0.82) * (1.0 - rShadow.alpha);
     let halfway = normalize(l + v);
     let nh = max(dot(n, halfway), 0.0);
-    let film = (pow(nh, 90.0) * 0.16 + pow(nh, 12.0) * 0.02) * falloff * rShadow.x;
+    let film = (pow(nh, 90.0) * 0.16 + pow(nh, 12.0) * 0.02) * falloff * rShadow.direct;
     lampLit = baseAlbedo * lampTone + LAMP_COLOR * film;
   }
 
@@ -259,7 +259,7 @@ fn shade(world: vec3f, eye: vec3f, footprint: f32) -> vec3f {
       badge.rig,
       mix(0.11, 0.24, isRim),
       mix(vec3f(0.045), vec3f(0.18, 0.20, 0.23), isRim),
-      rShadow.x,
+      rShadow.direct,
     );
 
     // Exaggerate dome tangent curvature for the glossy acrylic clear-coat so a
@@ -274,7 +274,7 @@ fn shade(world: vec3f, eye: vec3f, footprint: f32) -> vec3f {
       * sbFilm
       * (0.09 + 0.38 * filmFresnel)
       * (1.0 - isRim * 0.62)
-      * (0.35 + 0.65 * rShadow.x);
+      * (0.35 + 0.65 * rShadow.direct);
 
     // Warm flattering studio portrait fill on the inset photo (~64-72% sRGB)
     // paired with smooth satin silver-enamel shading on the rolled rim.
@@ -283,7 +283,7 @@ fn shade(world: vec3f, eye: vec3f, footprint: f32) -> vec3f {
     let directScale = mix(1.18, 0.72 * glowGain, max(isRim, rimEdge));
     let specScale = mix(0.82, 0.76 * glowGain, isRim);
     let hdr = albedoLin * bezelShadow * (
-      studio.ambient * portraitKey * (1.0 - rShadow.y)
+      studio.ambient * portraitKey * (1.0 - rShadow.alpha)
       + studio.directDiffuse * directTint * directScale
     )
       + studio.specular * specScale

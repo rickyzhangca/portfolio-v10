@@ -513,7 +513,7 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
   let ao = clamp(panelAo * cyclesAo, 0.84, 1.0);
 
   if (rigIsDebugPass(u.rig)) {
-    let dbg = rigDebugColor(u.rig, baseAlbedo, ao * (1.0 - rShadow.y), cardZ);
+    let dbg = rigDebugColor(u.rig, baseAlbedo, ao * (1.0 - rShadow.alpha), cardZ);
     return vec4f(dbg * alpha, alpha);
   }
 
@@ -545,19 +545,19 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     let wrap = max((dot(n, l) + 0.56) / 1.56, 0.0);
     let analytic = mix(ndl, wrap, 0.48 + translucency);
     let litResponse = mix(analytic, mix(analytic, prtNorm, prtWeight), foldWeight);
-    let delta = (litResponse - flatLight.z) * rShadow.x;
+    let delta = (litResponse - flatLight.z) * rShadow.direct;
     // A layer's shadow on the one below may go deeper than open shading.
     let toneFloor = mix(0.92, 0.86, smoothstep(0.2, 0.7, prtOcclusion));
     // Thin bond paper lit from behind: a face turned from the lamp glows a
     // little with the light through it, more through one layer than a stack.
     let transmitted = max(-dot(faceNormal, l), 0.0) * (1.0 - clamp(opticalDensity, 0.3, 1.0))
-      * 0.08 * falloff * rShadow.x * foldWeight;
+      * 0.08 * falloff * rShadow.direct * foldWeight;
     let tone = clamp(0.985 + delta * (0.17 + 0.12 * falloff) + transmitted, toneFloor, 1.012);
     let skyBounce = mix(1.0, 0.95 + 0.06 * prtSky, foldWeight);
-    let shaded = tone * ao * skyBounce * (1.0 - rShadow.y);
+    let shaded = tone * ao * skyBounce * (1.0 - rShadow.alpha);
     let halfway = normalize(l + v);
     let nh = max(dot(n, halfway), 0.0);
-    let sheen = pow(nh, 12.0) * 0.008 * falloff * rShadow.x;
+    let sheen = pow(nh, 12.0) * 0.008 * falloff * rShadow.direct;
     let neutralTint = mix(
       vec3f(0.982, 0.986, 0.996),
       vec3f(1.0),
@@ -586,14 +586,14 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
       u.rig,
       0.78,
       vec3f(0.030),
-      rShadow.x * prtVis,
+      rShadow.direct * prtVis,
     );
 
     let ndv = max(dot(n, v), 0.0);
-    let fresnelEdge = pow(1.0 - ndv, 3.0) * 0.13 * glowGain * rShadow.x * prtVis;
+    let fresnelEdge = pow(1.0 - ndv, 3.0) * 0.13 * glowGain * rShadow.direct * prtVis;
 
     let hdr = albedoLin * ao * (
-      studio.ambient * (0.64 * mix(1.0, prtSky, foldWeight * 0.7)) * (1.0 - rShadow.y)
+      studio.ambient * (0.64 * mix(1.0, prtSky, foldWeight * 0.7)) * (1.0 - rShadow.alpha)
       + studio.directDiffuse * (1.06 * glowGain)
     )
       + studio.specular * 0.42

@@ -433,7 +433,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let aoNorm = clamp(ao / PRT_CLAY_ALBEDO, 0.0, 1.15);
   let rShadow = evalReceiverShadowNocturne(p, height, lamp, g.casters, nocturne);
   if (rigIsDebugPass(g.rig)) {
-    let debug = rigDebugColor(g.rig, base, min(aoNorm, 1.0) * (1.0 - rShadow.y), height);
+    let debug = rigDebugColor(g.rig, base, min(aoNorm, 1.0) * (1.0 - rShadow.alpha), height);
     return vec4f(debug * a, a);
   }
   let glow = glowAt(g.glowA, g.glowAColor.rgb, p, n, t, b, base, metal, roughness, glass, prt, height)
@@ -450,7 +450,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let nl = max(dot(n, l), 0.0);
     let lh = max(dot(l, h), 0.0);
     let prtLamp = prtAt(l, prt);
-    let specVis = selfVisibility(prtLamp, ao, nl) * rShadow.x;
+    let specVis = selfVisibility(prtLamp, ao, nl) * rShadow.direct;
     let alpha = roughness * roughness;
     let d = ggxBrushed(n, t, b, h, alpha, steel);
     let f0 = mix(vec3f(0.04), clamp(base * mix(1.25, STEEL_LAMP_FRESNEL_GAIN, steel), vec3f(0.0), vec3f(1.0)), metal);
@@ -461,7 +461,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let sheen = brushedSheen(n, t, b, h) * nl * falloff * steel * 0.34 * specVis;
     // The studio photo already contains cabin occlusion. Relight against
     // its baked sky visibility rather than multiplying that shadow twice.
-    let roomFill = 0.54 * (1.0 - rShadow.y * 0.70);
+    let roomFill = 0.54 * (1.0 - rShadow.alpha * 0.70);
     // Shaded against what the bare desk gets from the same direction, as the
     // paper surfaces are: the room overlay already dims everything away from
     // the lamp, and applying the falloff in full here as well (with raw
@@ -469,7 +469,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     // whenever the pointer was elsewhere. Distance still softens it.
     let deskIrradiance = PRT_CLAY_ALBEDO * max(l.z, 0.25) * max(aoNorm, 0.12);
     let prtContrast = pow(clamp(prtLamp / deskIrradiance, 0.0, 1.4), 1.15);
-    let lampDiffuseRaw = prtContrast * mix(0.45, 1.0, falloff) * 1.05 * rShadow.x;
+    let lampDiffuseRaw = prtContrast * mix(0.45, 1.0, falloff) * 1.05 * rShadow.direct;
     // Brushed steel answers a close lamp with its specular streak, not by
     // brightening diffusely: past the resting level its diffuse rolls off,
     // so a near lamp no longer pushes whole panels into the shoulder, where
@@ -508,7 +508,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       carPrtStripTap(pos, n, tap0, 0.11270167, 0.27777778, screenScale, prt) +
       carPrtStripTap(pos, n, tap1, 0.5, 0.44444444, screenScale, prt) +
       carPrtStripTap(pos, n, tap2, 0.88729833, 0.27777778, screenScale, prt)
-    ) * rShadow.x;
+    ) * rShadow.direct;
 
     // Overhead dark-studio softbox fill modulated by Cycles AO keeps brushed
     // stainless panels crisp while rubber tires & deep louvers stay grounded.
@@ -517,7 +517,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let softboxFill = 0.72 + 0.28 * max(dot(n, sbDir), 0.0);
     // A dim room: the tube's raking light, not the fill, shapes the car.
     let ambient = RIG_NOCTURNE_AMBIENT * 0.34
-      * (aoNorm * skyFactor * softboxFill * (1.0 - rShadow.y * 0.78));
+      * (aoNorm * skyFactor * softboxFill * (1.0 - rShadow.alpha * 0.78));
 
     // Karis representative-point anisotropic brushed-steel specular on [stripA, stripB].
     let l0 = sA - pos;
@@ -540,9 +540,9 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let glowGain = 0.75 + 0.25 * clamp(nocturneGlow, 0.0, 2.0);
 
     var stripSpec = vec3f(0.0);
-    if (nlSpec > 0.0 && rShadow.x > 0.001) {
+    if (nlSpec > 0.0 && rShadow.direct > 0.001) {
       let prtSpec = prtAt(lSpec, prt);
-      let specVisStrip = selfVisibility(prtSpec, ao, nlSpec) * rShadow.x;
+      let specVisStrip = selfVisibility(prtSpec, ao, nlSpec) * rShadow.direct;
       if (specVisStrip > 0.001) {
         let hSpec = normalize(lSpec + VIEW);
         let lhSpec = max(dot(lSpec, hSpec), 0.0);
@@ -568,7 +568,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let sbFresnel = f0Lin + (vec3f(1.0) - f0Lin) * rigPow5(1.0 - ndv);
     let softboxReflect = vec3f(0.88, 0.94, 1.0) * sbMask * sbFresnel
       * mix(0.28, 1.15, glass)
-      * (0.25 + 0.75 * rShadow.x);
+      * (0.25 + 0.75 * rShadow.direct);
 
     // Overhead studio softbox brushed-stainless reflection (~0.18 * aoNorm linear,
     // 0 on rubber tires where metal == 0) so the die-cast hood, gullwing doors,
@@ -576,12 +576,12 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let halfSb = normalize(sbDir + VIEW);
     let anisoEnv = 0.54 + 0.46 * brushedSheen(n, t, b, halfSb);
     let steelEnv = f0Lin * vec3f(0.92, 0.95, 1.0)
-      * (0.045 * steel * aoNorm * anisoEnv * (0.45 + 0.55 * skyFactor) * (1.0 - rShadow.y * 0.78));
+      * (0.045 * steel * aoNorm * anisoEnv * (0.45 + 0.55 * skyFactor) * (1.0 - rShadow.alpha * 0.78));
     let diffWeight = mix(1.0, 0.44, steel) * (1.0 - glass * 0.72);
     let glowHdr = rigSrgbToLinear(clamp(glow, vec3f(0.0), vec3f(1.0))) * 1.6
       + max(glow - vec3f(1.0), vec3f(0.0)) * 1.4;
     let stripDir = rigStripDir2D(p, g.rig);
-    let edgeLit = exp(-carEdgeLitDistance(p, stripDir) / CAR_EDGE_REACH) * rShadow.x;
+    let edgeLit = exp(-carEdgeLitDistance(p, stripDir) / CAR_EDGE_REACH) * rShadow.direct;
     let sideLight = baseLin * diffWeight * (RIG_STRIP_MID * rigStripTint(g.rig)) * (edgeLit * 0.22 + edgeLit * edgeLit * 0.20) * aoNorm
       + f0Lin * (RIG_STRIP_MID * rigStripTint(g.rig)) * (edgeLit * edgeLit * edgeLit * 0.10 * steel);
 
@@ -592,7 +592,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       coverageAt(p + vec2f(0.0, er)) - coverageAt(p - vec2f(0.0, er)),
     );
     let edgeMask = smoothstep(0.08, 0.5, length(edge));
-    let cutRim = evalDirectionalCutRim(-edge, p, g.surfaceHeight, g.rig, rShadow.x) * edgeMask;
+    let cutRim = evalDirectionalCutRim(-edge, p, g.surfaceHeight, g.rig, rShadow.direct) * edgeMask;
 
     let hdr = baseLin * diffWeight * (ambient + prtStripDiffuse * 1.35)
       + sideLight

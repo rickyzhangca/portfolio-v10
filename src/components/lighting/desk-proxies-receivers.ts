@@ -91,6 +91,9 @@ export const queryReceiverProxies = (
   let key = `${qHundred(receiverTopZLocal)}:`;
   for (const p of selected) {
     key += `${p.shapeCode}:${p.outline?.key ?? ""}:`;
+    if (p.bounce) {
+      key += `${p.bounce.join(",")}:`;
+    }
     key += `${p.material},${qHalf(p.cx)},${qHalf(p.cy)},${qHalf(p.halfW)},${qHalf(p.halfH)},${qHundred(p.cosA)},${qHundred(p.sinA)},${qHalf(p.bottomZ)},${qHalf(p.topZ)},${qHundred(p.depthOpacity)};`;
   }
 

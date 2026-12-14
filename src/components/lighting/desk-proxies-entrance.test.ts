@@ -77,6 +77,9 @@ describe("desk proxy entrance shadows", () => {
     const linear = { a: 1, b: 0, c: 0, d: 1 };
     const coverProxy = makeProxy({
       bottomZ: 12,
+      causticB: 0.27,
+      causticG: 0.64,
+      causticR: 0.85,
       cx: 220,
       cy: 270,
       depth: 1.6,
@@ -120,6 +123,7 @@ describe("desk proxy entrance shadows", () => {
     );
     expect(ontoCard.proxies).toHaveLength(1);
     expect(ontoCard.proxies[0]?.shapeCode).toBe(1);
+    expect(ontoCard.proxies[0]?.bounce).toBeUndefined();
     expect(ontoCard.proxies[0]?.bottomZ).toBeCloseTo(6.3, 4);
     expect(ontoCard.entrancePending).toBeUndefined();
 

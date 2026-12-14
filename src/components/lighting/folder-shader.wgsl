@@ -767,7 +767,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       let mark = logoAt(p, select(0.0, log2(max(1.0, footprint * texelsPerPx)), folder.response.w > 0.5));
       let markRgb = mark.rgb / max(mark.a, 0.0001);
       let albedo = mix(folder.opticTint.rgb, markRgb, mark.a * folder.logoFinish.w);
-      let debug = rigDebugColor(folder.rig, albedo, 1.0 - rShadow.y, zrCover);
+      let debug = rigDebugColor(folder.rig, albedo, 1.0 - rShadow.alpha, zrCover);
       return vec4f(debug * coverCov, coverCov);
     }
 
@@ -810,7 +810,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       let gapPx = 1.0 + airGap * 3.0 + zLift;
       let shadowOffset = lActive.xy / max(lActive.z, 0.38) * gapPx;
       let logoShadowCov = logoAt(p + shadowOffset, 3.0 + airGap * 2.0).a;
-      let innerShadow = logoShadowCov * (0.13 + 0.08 * nocturne) * rShadow.x * (1.0 - mark.a);
+      let innerShadow = logoShadowCov * (0.13 + 0.08 * nocturne) * rShadow.direct * (1.0 - mark.a);
       inner *= 1.0 - innerShadow;
     }
 
@@ -821,7 +821,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       gridAlpha = evalMosaicGrid(localP, uv, aa);
       let gridShadowOffset = lActive.xy / max(lActive.z, 0.5) * (0.9 + airGap * 1.8);
       let gridShadow = evalMosaicGrid(localP + gridShadowOffset, uv, aa + 0.45);
-      inner *= 1.0 - gridShadow * 0.045 * rShadow.x;
+      inner *= 1.0 - gridShadow * 0.045 * rShadow.direct;
     }
 
     // 3. The sleeve is a dyed, frosted sheet lying on the papers. Over
@@ -861,16 +861,16 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     var rgb = toSrgb(layered);
 
     // Gentle incidence modulation (0.88..1.08 in Light Mode; cohesive studio depth in Nocturne).
-    let rigLit = evalNocturneIrradiance(p, zrCover, n, v, folder.rig, 0.32, vec3f(0.04), rShadow.x);
+    let rigLit = evalNocturneIrradiance(p, zrCover, n, v, folder.rig, 0.32, vec3f(0.04), rShadow.direct);
     let ndlLamp = max(dot(n, lLamp), 0.0);
-    let lampIncidence = mix(0.88, 1.08, clamp(0.32 + 0.68 * ndlLamp * lampFalloff * rShadow.x, 0.0, 1.0));
+    let lampIncidence = mix(0.88, 1.08, clamp(0.32 + 0.68 * ndlLamp * lampFalloff * rShadow.direct, 0.0, 1.0));
     let nocturneIncidence = mix(
       0.60,
       0.86,
       clamp(dot(rigLit.diffuse, vec3f(0.3333)) * 1.55, 0.0, 1.0),
     );
     let incidence = mix(1.0, mix(lampIncidence, nocturneIncidence, nocturne), intensity);
-    rgb *= incidence * (1.0 - rShadow.y * 0.45 * intensity);
+    rgb *= incidence * (1.0 - rShadow.alpha * 0.45 * intensity);
 
     // 4. Screen-blend 3-channel chromatic RGB Cycles `步光` lightmap (`folder-frost-lightmap.webp`)
     //    hue/sat-rotated via `lightmapColorMatrix` so ivory spine stays neutral ivory-white
@@ -898,7 +898,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     // into a solid bright strip down that edge, so it mostly fades out.
     let dynWeight = mix(
       1.0,
-      mix(0.78, 1.28, mix(lampDirWeight, nocturneDirWeight, nocturne) * (0.42 + 0.58 * rShadow.x)),
+      mix(0.78, 1.28, mix(lampDirWeight, nocturneDirWeight, nocturne) * (0.42 + 0.58 * rShadow.direct)),
       intensity * (1.0 - 0.75 * openK),
     );
 
@@ -907,16 +907,16 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let nhLamp = max(dot(n, hLamp), 0.0);
     let fresnelV = rigPow5(1.0 - max(dot(n, v), 0.0));
     let lampSpec = (pow(nhLamp, 14.0) * 0.065 + pow(nhLamp, 48.0) * 0.025)
-      * lampFalloff * rShadow.x * (1.0 - nocturne);
+      * lampFalloff * rShadow.direct * (1.0 - nocturne);
     let sbMask = evalStudioSoftboxDir(n, v, folder.rig.softbox.xyz, 0.30);
-    let nocturneSpec = (dot(rigLit.specular, vec3f(0.3333)) * 0.55 + sbMask * 0.065 * (0.45 + 0.55 * rShadow.x))
+    let nocturneSpec = (dot(rigLit.specular, vec3f(0.3333)) * 0.55 + sbMask * 0.065 * (0.45 + 0.55 * rShadow.direct))
       * nocturne;
     // The bending hinge sweeps its normal through every angle between flat and
     // θ, so some line along it always mirrors the lamp: a travelling sheen.
     let foldBand = smoothstep(HINGE_X0, HINGE_X0 + 4.0, localP.x)
       * (1.0 - smoothstep(HINGE_X1 - 4.0, HINGE_X1 + 2.0, localP.x));
     let foldSpec = (pow(nhLamp, 36.0) * 0.30 + pow(nhLamp, 120.0) * 0.22)
-      * foldBand * openK * lampFalloff * rShadow.x * (1.0 - nocturne)
+      * foldBand * openK * lampFalloff * rShadow.direct * (1.0 - nocturne)
       + sbMask * foldBand * openK * 0.12 * nocturne;
     let specSheen = mix(vec3f(1.0), tintSrgb, 0.16) * (lampSpec + nocturneSpec + foldSpec) * intensity;
 
@@ -940,7 +940,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
 
     // 5. Subtle silkscreened technical grid on Mosaic (`pattern === "grid"`).
     if (hasGrid && gridAlpha > 0.001) {
-      rgb = mix(rgb, vec3f(0.96, 0.98, 0.97), gridAlpha * 0.055 * (1.0 - rShadow.y * 0.35));
+      rgb = mix(rgb, vec3f(0.96, 0.98, 0.97), gridAlpha * 0.055 * (1.0 - rShadow.alpha * 0.35));
     }
 
     // 6. Front surface logo stamping (deboss / foil / glass / hot-foil / print).
@@ -975,7 +975,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
           let bevelStrength = max(folder.logoFinish.y, 0.25) * (0.45 + 0.55 * grazing);
           logoBevel = mix(markTint, vec3f(1.0), 0.42) * glint * bevelStrength
             * mix(0.65 * lampFalloff, 0.55, nocturne);
-          rgb *= 1.0 - max(-wallFacing, 0.0) * bevelBand * horiz * reliefScale * 0.14 * rShadow.x;
+          rgb *= 1.0 - max(-wallFacing, 0.0) * bevelBand * horiz * reliefScale * 0.14 * rShadow.direct;
           // Where a raised mark meets the sheet, Cycles' occlusion of its foot.
           rgb *= mix(1.0, relief.z, 0.5);
         } else {
@@ -989,7 +989,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
           // blurred-artwork estimate (`around` then equals `here`).
           debossOcclusion = clamp(
             (max(here - around, 0.0) * 0.22
-              + (max(here - wallNear, 0.0) * 0.24 + max(here - wallFar, 0.0) * 0.18) * rShadow.x)
+              + (max(here - wallNear, 0.0) * 0.24 + max(here - wallFar, 0.0) * 0.18) * rShadow.direct)
               * debossDepth
               + (1.0 - relief.z) * 0.9,
             0.0,
@@ -1015,7 +1015,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
           let discSrgb = mix(vec3f(0.84, 0.88, 0.91), markColor, 0.65)
             * mix(0.94, 0.78, nocturne)
             * (1.0 - debossOcclusion)
-            * (1.0 - rShadow.y * 0.35);
+            * (1.0 - rShadow.alpha * 0.35);
           rgb = mix(rgb, rgb * 0.76, catMask);
           rgb = mix(rgb, discSrgb, discMask * 0.88);
         } else if (folder.response.z > 0.5) {
@@ -1024,23 +1024,23 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
           let goldLit = goldBase
             * mix(0.76 + 0.24 * ndlLamp * lampFalloff, 0.62 + 0.34 * nocturneGlow, nocturne)
             * (1.0 - debossOcclusion * 0.65)
-            * (1.0 - rShadow.y * 0.4);
+            * (1.0 - rShadow.alpha * 0.4);
           let goldSpec = vec3f(1.0, 0.94, 0.76)
             * (
               (pow(nhLamp, 24.0) * 0.55 + pow(nhLamp, 140.0) * 0.65) * lampFalloff * (1.0 - nocturne)
               + (dot(rigLit.specular, vec3f(0.3333)) * 2.2 + sbMask * 0.48) * nocturne
-            ) * rShadow.x;
+            ) * rShadow.direct;
           rgb = mix(rgb, clamp(goldLit + goldSpec, vec3f(0.0), vec3f(1.0)), mark.a * 0.94);
         } else if (folder.response.y > 0.5) {
           // Mintlify: translucent ink under a narrow spot-UV reflection.
           let leafLit = mix(markColor, vec3f(0.94, 0.99, 0.97), 0.16)
-            * mix(0.86 + 0.14 * lampFalloff * rShadow.x, 0.78 + 0.20 * nocturneGlow, nocturne)
-            * (1.0 - rShadow.y * 0.4);
+            * mix(0.86 + 0.14 * lampFalloff * rShadow.direct, 0.78 + 0.20 * nocturneGlow, nocturne)
+            * (1.0 - rShadow.alpha * 0.4);
           let leafSpec = mix(markColor, vec3f(1.0), 0.65)
             * (
               pow(nhLamp, 140.0) * 0.4 * (1.0 + fresnelV) * lampFalloff * (1.0 - nocturne)
               + (dot(rigLit.specular, vec3f(0.3333)) + sbMask * 0.12) * nocturne
-            ) * rShadow.x;
+            ) * rShadow.direct;
           rgb = mix(rgb, clamp(leafLit + leafSpec, vec3f(0.0), vec3f(1.0)), mark.a);
         } else if (folder.logoFinish.y > 0.35) {
           // Wealthsimple silver foil W, stamped flat on the sleeve. The artwork
@@ -1056,23 +1056,23 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
           let silverBase = vec3f(0.90, 0.915, 0.935) * foilTone;
           let silverLit = silverBase
             * mix(0.86 + 0.12 * ndlLamp * lampFalloff, 0.70 + 0.22 * nocturneGlow, nocturne)
-            * (1.0 - rShadow.y * 0.38);
+            * (1.0 - rShadow.alpha * 0.38);
           let silverSpec = vec3f(0.96, 0.98, 1.0) * foilTone
             * (
               (pow(nhLamp, 16.0) * 0.30 + pow(nhLamp, 90.0) * 0.45) * lampFalloff * (1.0 - nocturne)
               + (dot(rigLit.specular, vec3f(0.3333)) * 1.9 + sbMask * 0.38) * nocturne
-            ) * rShadow.x;
+            ) * rShadow.direct;
           rgb = mix(rgb, clamp(silverLit + silverSpec, vec3f(0.0), vec3f(1.0)), mark.a * 0.92);
         } else {
           // Mosaic crisp architectural silkscreen print.
           let inkColor = mix(vec3f(0.93, 0.96, 0.95), markColor, 0.7)
             * mix(0.92 + 0.08 * lampFalloff, 0.80 + 0.16 * nocturneGlow, nocturne)
-            * (1.0 - rShadow.y * 0.35);
+            * (1.0 - rShadow.alpha * 0.35);
           rgb = mix(rgb, inkColor, mark.a * 0.90);
         }
       }
 
-      rgb = clamp(rgb + logoBevel * rShadow.x * intensity, vec3f(0.0), vec3f(1.0));
+      rgb = clamp(rgb + logoBevel * rShadow.direct * intensity, vec3f(0.0), vec3f(1.0));
     }
 
     // 7. Crisp sub-pixel anti-aliased ice-white hairline strokes (`82% #f4fbfa`)
@@ -1111,7 +1111,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       max(max(hTop, hRight), hBottom),
     );
     let hairAlpha = clamp(
-      rawHair * mix(1.0, 0.46 + 0.16 * nocturneGlow, nocturne) * (0.65 + 0.35 * rShadow.x),
+      rawHair * mix(1.0, 0.46 + 0.16 * nocturneGlow, nocturne) * (0.65 + 0.35 * rShadow.direct),
       0.0,
       0.95,
     );
@@ -1199,7 +1199,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let debug = rigDebugColor(
       folder.rig,
       folder.boardBase.rgb * mix(vec3f(1.0), markTint, mark.a),
-      mix(1.0, folioAoRaw, aoStrengthDebug) * (1.0 - rShadow.y),
+      mix(1.0, folioAoRaw, aoStrengthDebug) * (1.0 - rShadow.alpha),
       zrFolio,
     );
     return vec4f(debug * coverCov, coverCov);
@@ -1218,13 +1218,13 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let aoStrength = select(select(select(0.50, 0.86, isKraft), 0.92, isLeather), 0.96, isMetal);
   let folioAo = mix(1.0, folioAoRaw, aoStrength);
 
-  let delta = (max(dot(n, lLamp), 0.0) - flatLight.z) * rShadow.x;
+  let delta = (max(dot(n, lLamp), 0.0) - flatLight.z) * rShadow.direct;
   let lampTone = clamp(folder.shading.y + delta * folder.shading.x * lampFalloff, 0.0, 1.0) * folioAo;
 
   let matRoughness = select(select(select(0.76, 0.84, isKraft), 0.46, isLeather), 0.28, isMetal);
   let metalF0 = mix(vec3f(0.44, 0.46, 0.50), rigSrgbToLinear(color), 0.30);
   let bodyF0 = select(select(vec3f(0.025), vec3f(0.042), isLeather), metalF0, isMetal);
-  let bodyRig = evalNocturneIrradiance(p, zrFolio, n, v, folder.rig, matRoughness, bodyF0, rShadow.x);
+  let bodyRig = evalNocturneIrradiance(p, zrFolio, n, v, folder.rig, matRoughness, bodyF0, rShadow.direct);
 
   let directLift = clamp(dot(bodyRig.directDiffuse, vec3f(0.3333)) * 1.25, 0.0, 0.26);
   let baseDarken = select(0.52, 0.46, isLeather);
@@ -1233,7 +1233,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   var litBoardLin = rigSrgbToLinear(litBoardSrgb);
 
   var tone = mix(lampTone, nocturneTone, nocturne);
-  tone *= 1.0 - rShadow.y * (1.0 - nocturne * 0.15);
+  tone *= 1.0 - rShadow.alpha * (1.0 - nocturne * 0.15);
   if (isKraft) {
     tone *= 1.0 - baked.b * 0.06 + (baked.a - 0.35) * 0.05;
     litBoardLin *= 1.0 + (baked.a - 0.35) * 0.14;
@@ -1259,7 +1259,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       let bevelStrength = max(folder.logoFinish.y, folder.response.z) * (0.45 + 0.55 * grazing);
       logoBevelLight = mix(markTint, vec3f(1.0), 0.35) * glint * bevelStrength;
       logoBevelHdr = rigSrgbToLinear(mix(markTint, vec3f(1.0), 0.35)) * glint * bevelStrength * 0.95;
-      let trailShade = max(-wallFacing, 0.0) * bevelBand * horiz * reliefScale * 0.14 * mix(lampFalloff, 0.85, nocturne) * rShadow.x;
+      let trailShade = max(-wallFacing, 0.0) * bevelBand * horiz * reliefScale * 0.14 * mix(lampFalloff, 0.85, nocturne) * rShadow.direct;
       tone *= (1.0 - trailShade) * mix(1.0, relief.z, 0.5);
     } else {
       let here = markDepthAt(p, 0.0);
@@ -1270,7 +1270,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       let debossDepth = clamp(abs(folder.logoFinish.x) / 0.8, 0.45, 1.2);
       let occlusion = clamp(
         (max(here - around, 0.0) * 0.18
-          + (max(here - wallNear, 0.0) * 0.22 + max(here - wallFar, 0.0) * 0.16) * mix(lampFalloff, 0.95, nocturne) * rShadow.x)
+          + (max(here - wallNear, 0.0) * 0.22 + max(here - wallFar, 0.0) * 0.16) * mix(lampFalloff, 0.95, nocturne) * rShadow.direct)
           * debossDepth
           + (1.0 - relief.z) * 0.9,
         0.0,
@@ -1336,12 +1336,12 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     lampAddedSrgb += LAMP_COLOR * (baked.a * KRAFT_LIGHT_RANGE) * 0.28 * lampFalloff;
   }
 
-  let cutRimHdr = evalDirectionalCutRim(structNxy * chamferMask, p, zrFolio, folder.rig, rShadow.x);
-  let hingeRimHdr = evalDirectionalCutRim(structNxy * frenchJointMask, p, zrFolio, folder.rig, rShadow.x);
+  let cutRimHdr = evalDirectionalCutRim(structNxy * chamferMask, p, zrFolio, folder.rig, rShadow.direct);
+  let hingeRimHdr = evalDirectionalCutRim(structNxy * frenchJointMask, p, zrFolio, folder.rig, rShadow.direct);
   var nocturneSpecHdr = vec3f(0.0);
 
   if (isMetal) {
-    let fluteRig = evalNocturneIrradiance(p, zrFolio, n, v, folder.rig, 0.16, vec3f(0.76, 0.80, 0.86), rShadow.x);
+    let fluteRig = evalNocturneIrradiance(p, zrFolio, n, v, folder.rig, 0.16, vec3f(0.76, 0.80, 0.86), rShadow.direct);
     let chamferFlash = cutRimHdr * vec3f(0.92, 0.96, 1.0) * 1.38;
     let hingeFlash = hingeRimHdr * vec3f(0.88, 0.93, 1.0) * 0.85;
     let fluteFlash = fluteRig.specular * ribMask * 1.45;
@@ -1350,12 +1350,12 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       + fluteFlash
       + hingeFlash
       + chamferFlash
-      + vec3f(0.84, 0.89, 0.96) * sbSatin * 0.032 * rShadow.x;
+      + vec3f(0.84, 0.89, 0.96) * sbSatin * 0.032 * rShadow.direct;
   } else if (isLeather) {
     nocturneSpecHdr += bodyRig.specular * (0.40 + 0.35 * ribMask) * (1.0 - leaf)
       + hingeRimHdr * vec3f(0.58, 0.78, 1.0) * 0.42
       + cutRimHdr * vec3f(0.68, 0.84, 1.0) * 0.34
-      + vec3f(0.75, 0.84, 0.96) * baked.b * 0.055 * rShadow.x;
+      + vec3f(0.75, 0.84, 0.96) * baked.b * 0.055 * rShadow.direct;
   } else if (isKraft) {
     nocturneSpecHdr += bodyRig.specular * 0.14
       + hingeRimHdr * vec3f(0.78, 0.75, 0.70) * 0.34
@@ -1366,30 +1366,30 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
 
   if (folder.logoFinish.y > 0.001 && mark.a > 0.001) {
     let foilF0 = mix(vec3f(0.55), rigSrgbToLinear(markTint), folder.logoFinish.w);
-    let foilRig = evalNocturneIrradiance(p, zrFolio + 0.3, n, v, folder.rig, 0.20, foilF0, rShadow.x);
+    let foilRig = evalNocturneIrradiance(p, zrFolio + 0.3, n, v, folder.rig, 0.20, foilF0, rShadow.direct);
     nocturneSpecHdr += foilRig.specular * folder.logoFinish.y * mark.a * 1.15;
   }
 
   if (leaf > 0.001) {
     let goldF0 = rigSrgbToLinear(clamp(markTint, vec3f(0.0), vec3f(1.0)));
-    let goldRig = evalNocturneIrradiance(p, zrFolio + 0.2, n, v, folder.rig, 0.19, goldF0, rShadow.x);
+    let goldRig = evalNocturneIrradiance(p, zrFolio + 0.2, n, v, folder.rig, 0.19, goldF0, rShadow.direct);
     let goldSheen = goldRig.specular * (1.65 + 0.45 * nocturneGlow)
       + goldF0 * goldRig.directDiffuse * (0.55 + 0.25 * nocturneGlow);
     nocturneSpecHdr += goldSheen * leaf;
   }
 
-  nocturneSpecHdr += logoBevelHdr * rShadow.x;
+  nocturneSpecHdr += logoBevelHdr * rShadow.direct;
 
   let targetBoardSrgb = rigToneMapLinearToSrgb(litBoardLin + max(nocturneSpecHdr, vec3f(0.0)));
   let nocturneAddedSrgb = max(targetBoardSrgb - litBoardSrgb, vec3f(0.0));
 
-  let totalAddedSrgb = mix(lampAddedSrgb * rShadow.x, nocturneAddedSrgb, nocturne);
+  let totalAddedSrgb = mix(lampAddedSrgb * rShadow.direct, nocturneAddedSrgb, nocturne);
   let darken = clamp((1.0 - tone) * intensity, 0.0, 1.0) * coverCov;
   let lightRgb = clamp(totalAddedSrgb * intensity * coverCov, vec3f(0.0), vec3f(1.0));
   let bright = max(lightRgb.r, max(lightRgb.g, lightRgb.b));
   let alpha = clamp(max(darken, bright), 0.0, 1.0);
-  let transmitted = receiverTint(vec3f(0.0), rShadow) * rShadow.y * intensity * coverCov;
-  return vec4f(min(lightRgb + transmitted, vec3f(alpha)), alpha);
+  let transmitted = receiverTint(vec3f(0.0), rShadow) * rShadow.alpha * intensity * coverCov;
+  return vec4f(min(lightRgb + transmitted + rShadow.bounce * intensity * coverCov, vec3f(alpha)), alpha);
 }
 
 

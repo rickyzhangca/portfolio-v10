@@ -120,15 +120,40 @@ fn receiverContact(p: vec2f, caster: ShadowCaster, gap: f32, nocturne: f32) -> f
   return proxyCoverage(p, caster, sigma) * strength * exp(-gap * 0.15) * min(caster.axes.w, 1.0);
 }
 
-fn receiverTint(base: vec3f, shadow: vec3f) -> vec3f {
-  return mix(base, vec3f(0.04, 0.25, 0.19), shadow.z / max(shadow.y, 0.0001));
+struct ReceiverLight {
+  direct: f32,
+  alpha: f32,
+  glass: f32,
+  bounce: vec3f,
 }
 
-fn transmittedLight(color: vec3f, shadow: vec3f) -> vec3f {
-  return color * (1.0 + vec3f(-0.07, 0.11, -0.04) * shadow.z);
+fn receiverTint(base: vec3f, shadow: ReceiverLight) -> vec3f {
+  return mix(base, vec3f(0.04, 0.25, 0.19), shadow.glass / max(shadow.alpha, 0.0001));
 }
 
-// Returns (direct visibility, shadow alpha, glass contribution to alpha).
+fn transmittedLight(color: vec3f, shadow: ReceiverLight) -> vec3f {
+  return color * (1.0 + vec3f(-0.07, 0.11, -0.04) * shadow.glass + shadow.bounce);
+}
+
+// The room fill already accounts for neutral light. Return just the colour
+// reflected by a nearby folder lip, not a second shadow or a halo on the desk.
+fn folderBounce(p: vec2f, caster: ShadowCaster, index: u32, gap: f32) -> vec3f {
+  if (caster.heights.z != 1.0 || gap >= 14.0) { return vec3f(0.0); }
+  let d = p - caster.box.xy;
+  let local = vec2f(dot(d, caster.axes.xy), dot(d, vec2f(-caster.axes.y, caster.axes.x)));
+  let edge = proxySdRoundBox(local, caster.box.zw, caster.axes.z);
+  if (edge >= 14.0) { return vec3f(0.0); }
+  let tint = outlinePair(index * ${OUTLINE_SLICES / 2}u).rgb;
+  let chroma = tint - min(tint.r, min(tint.g, tint.b));
+  let range = length(vec2f(max(edge, 0.0), gap));
+  return chroma * (0.05 * min(caster.axes.w, 1.0) * (1.0 - smoothstep(0.0, 14.0, range)));
+}
+
+fn bouncedLight(sum: vec3f, falloff: f32) -> vec3f {
+  let peak = max(sum.r, max(sum.g, sum.b));
+  return sum * min(falloff, (4.0 / 255.0) / max(peak, 0.0001));
+}
+
 // - directVis (0..1): direct lamp visibility (cuts specular, sheen, and lamp diffuse).
 // - shadowAlpha (0..1): physical cool-tinted shadow opacity calibrated to match
 //   DeskShadowPlane seamlessly across a card's edge.
@@ -137,12 +162,13 @@ fn evalReceiverShadow(
   zr: f32,
   lamp: vec3f,
   casters: array<ShadowCaster, 4>,
-) -> vec3f {
+) -> ReceiverLight {
   let lampDist = length(lamp - vec3f(p, zr));
   let falloff = 1.0 / (1.0 + pow(lampDist / (lamp.z * 1.9), 2.0));
   var directTrans = 1.0;
   var surfaceTrans = 1.0;
   var glass = 0.0;
+  var bounce = vec3f(0.0);
 
   for (var i = 0; i < 4; i++) {
     let caster = casters[i];
@@ -154,6 +180,7 @@ fn evalReceiverShadow(
       continue;
     }
     let hBottom = max(caster.heights.x - zr, 0.0);
+    bounce += folderBounce(p, caster, u32(i), hBottom);
     var cov = proxyCoverageAt(p, zr, lamp, caster, hTop);
     // Solid 3D objects resting near the receiver plane cast continuously from
     // their base to their top so the shadow never detaches from the object.
@@ -184,7 +211,7 @@ fn evalReceiverShadow(
   }
 
   let alpha = clamp(1.0 - surfaceTrans, 0.0, 0.85);
-  return vec3f(clamp(directTrans, 0.0, 1.0), alpha, min(alpha, glass));
+  return ReceiverLight(clamp(directTrans, 0.0, 1.0), alpha, min(alpha, glass), bouncedLight(bounce, falloff));
 }
 
 // Nocturne-aware receiver shadow helper with extended low-angle shadow reach.
@@ -194,7 +221,7 @@ fn evalReceiverShadowNocturne(
   lamp: vec3f,
   casters: array<ShadowCaster, 4>,
   nocturne: f32,
-) -> vec3f {
+) -> ReceiverLight {
   if (nocturne <= 0.001) {
     return evalReceiverShadow(p, zr, lamp, casters);
   }
@@ -205,6 +232,7 @@ fn evalReceiverShadowNocturne(
   var directTrans = 1.0;
   var surfaceTrans = 1.0;
   var glass = 0.0;
+  var bounce = vec3f(0.0);
 
   for (var i = 0; i < 4; i++) {
     let caster = casters[i];
@@ -216,6 +244,9 @@ fn evalReceiverShadowNocturne(
       continue;
     }
     let hBottom = max(caster.heights.x - zr, 0.0);
+    if (nocturne < 1.0) {
+      bounce += folderBounce(p, caster, u32(i), hBottom);
+    }
     let toLamp = lamp.xy - p;
     let dist = length(toLamp);
     let dir = toLamp / max(dist, 0.0001);
@@ -250,7 +281,7 @@ fn evalReceiverShadowNocturne(
   }
 
   let alpha = clamp(1.0 - surfaceTrans, 0.0, 0.92);
-  return vec3f(clamp(directTrans, 0.0, 1.0), alpha, min(alpha, glass));
+  return ReceiverLight(clamp(directTrans, 0.0, 1.0), alpha, min(alpha, glass), bouncedLight(bounce, falloff) * (1.0 - nocturne));
 }
 
 // Analytic 45° diagonal overhead rectangular dark-studio softbox reflection.

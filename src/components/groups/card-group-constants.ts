@@ -1,4 +1,8 @@
-import { FOLDER_CORNER_RADIUS } from "@/lib/folder-shape";
+import {
+  FOLDER_CORNER_RADIUS,
+  FOLDER_FRONT_WIDTH,
+  FOLDER_SHAPE_SIZE,
+} from "@/lib/folder-shape";
 
 /** Matches the crisp physical stationery folder silhouette for shadow casting. */
 export const FOLDER_OUTLINE = { radius: FOLDER_CORNER_RADIUS } as const;
@@ -92,7 +96,9 @@ export const COVER_EDGE_SHADOW =
   "linear-gradient(90deg, rgb(12 18 24 / 0.30) 0%, rgb(12 18 24 / 0.16) 28%, rgb(12 18 24 / 0.05) 62%, transparent 100%)";
 export const COVER_EDGE_SHADOW_MASK =
   "linear-gradient(180deg, transparent 0%, black 9%, black 91%, transparent 100%)";
-export const COVER_EDGE_SHADOW_INSET = 6;
+// Start 1px under the die-cut front, not the wider folder frame.
+export const COVER_EDGE_SHADOW_INSET =
+  FOLDER_SHAPE_SIZE.width - FOLDER_FRONT_WIDTH + 1;
 export const COVER_EDGE_SHADOW_WIDTH = 44;
 export const PAPER_SLIDE_DELAY_S = 0.06;
 export const PAPER_SLIDE_STAGGER_S = 0.04;

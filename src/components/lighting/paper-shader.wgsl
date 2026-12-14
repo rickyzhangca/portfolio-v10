@@ -344,11 +344,11 @@ fn fsBake(in: VertexOut) -> @location(0) vec4f {
 
 // Albedo, occlusion, height. The page under this canvas is the sheet's
 // albedo (this shader only lights it), so the albedo pass draws nothing.
-fn paperDebug(rShadow: vec3f, height: f32, coverage: f32) -> vec4f {
+fn paperDebug(rShadow: ReceiverLight, height: f32, coverage: f32) -> vec4f {
   if (rigPassIs(paper.rig, 3.0)) {
     return vec4f(0.0);
   }
-  let debug = rigDebugColor(paper.rig, vec3f(1.0), 1.0 - rShadow.y, height);
+  let debug = rigDebugColor(paper.rig, vec3f(1.0), 1.0 - rShadow.alpha, height);
   return vec4f(debug * coverage, coverage);
 }
 
@@ -394,7 +394,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       p,
       paper.texture.w + curl.x,
       paper.rig,
-      rShadow.x,
+      rShadow.direct,
     ) * edgeBand;
   }
 
@@ -421,7 +421,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     if (nocturne < 0.999) {
       let halfway = normalize(l + v);
       let nh = max(dot(n, halfway), 0.0);
-      let reflection = (pow(nh, 90.0) * 0.32 + pow(nh, 12.0) * 0.05) * rShadow.x;
+      let reflection = (pow(nh, 90.0) * 0.32 + pow(nh, 12.0) * 0.05) * rShadow.direct;
       lampGloss = LAMP_COLOR * reflection * paper.finish.x * falloff;
     }
     var glossColor = lampGloss;
@@ -434,12 +434,12 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
         paper.rig,
         0.16,
         vec3f(0.045),
-        rShadow.x,
+        rShadow.direct,
       );
       let sbPhoto = evalStudioSoftboxDir(nightN, v, paper.rig.softbox.xyz, 0.16);
       let photoHdr = (
         studioPhoto.specular * 0.85
-        + vec3f(0.90, 0.95, 1.0) * sbPhoto * 0.08 * (0.35 + 0.65 * rShadow.x)
+        + vec3f(0.90, 0.95, 1.0) * sbPhoto * 0.08 * (0.35 + 0.65 * rShadow.direct)
         + cutRimHdr * 0.55
       ) * paper.finish.x;
       let photoBase = vec3f(0.16);
@@ -450,10 +450,11 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       glossColor = mix(lampGloss, nocturneGloss, nocturne);
     }
     let gloss = glossColor * paper.intensity * coverage;
-    let shadowDarken = clamp(rShadow.y * paper.intensity * coverage, 0.0, 1.0);
+    let shadowDarken = clamp(rShadow.alpha * paper.intensity * coverage, 0.0, 1.0);
     let bright = max(gloss.r, max(gloss.g, gloss.b));
     let alpha = clamp(max(bright, min(shadowDarken * SHADOW_DEPTH, 1.0)), 0.0, 1.0);
-    let rgb = min(gloss + neighborTint * (shadowDarken * SHADOW_DEPTH * (1.0 - bright)), vec3f(alpha));
+    let rgb = min(gloss + rShadow.bounce * paper.intensity * coverage
+      + neighborTint * (shadowDarken * SHADOW_DEPTH * (1.0 - bright)), vec3f(alpha));
     return vec4f(rgb, alpha);
   }
 
@@ -479,14 +480,14 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let flatLight = normalize(lamp - vec3f(p, 0.0));
   // The change in light against flat paper, not their ratio: dividing by
   // the flat term multiplied the grain up to 12x under grazing light.
-  let delta = (max(dot(n, l), 0.0) - flatLight.z) * rShadow.x;
+  let delta = (max(dot(n, l), 0.0) - flatLight.z) * rShadow.direct;
   // Fibres sit denser in the sheet and read faintly even in flat light.
   let fibreTint = 1.0 - 0.03 * paper.texture.y * fibreCover;
   // White paper cannot get brighter than white, so flat paper sits a touch
   // below it and only faces turned to the lamp reach full white.
   let shade = clamp((0.975 + delta * 1.4 * falloff) * fibreTint, 0.0, 1.0);
   let tone = mix(1.0, shade, paper.intensity);
-  let neighborVal = min(rShadow.y * paper.intensity * SHADOW_DEPTH, 1.0);
+  let neighborVal = min(rShadow.alpha * paper.intensity * SHADOW_DEPTH, 1.0);
 
   // In Nocturne mode the underlying archival/sticky paper is dark (#10141d /
   // nocturnal stock) with no CSS border: render physical raking paper relief
@@ -504,7 +505,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       paper.rig,
       0.56,
       vec3f(0.035),
-      rShadow.x,
+      rShadow.direct,
     );
     let studioFlat = evalNocturneIrradiance(
       p,
@@ -514,7 +515,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       paper.rig,
       0.56,
       vec3f(0.035),
-      rShadow.x,
+      rShadow.direct,
     );
     let reliefDiff = max(studioN.directDiffuse - studioFlat.directDiffuse, vec3f(0.0));
     let reliefSpec = max(studioN.specular - studioFlat.specular, vec3f(0.0));
@@ -526,7 +527,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       + reliefSpec * 0.32
       + studioN.directDiffuse * (0.02 + 0.025 * fibreCover * paper.texture.y);
     let softboxMask = evalStudioSoftboxDir(nightN, v, paper.rig.softbox.xyz, 0.58);
-    let paperSheen = vec3f(0.90, 0.94, 1.0) * softboxMask * 0.014 * (0.35 + 0.65 * rShadow.x);
+    let paperSheen = vec3f(0.90, 0.94, 1.0) * softboxMask * 0.014 * (0.35 + 0.65 * rShadow.direct);
     let paperHdr = fibreHighlight + paperSheen + cutRimHdr * 0.45;
     let darkPaperBase = vec3f(0.042, 0.046, 0.056);
     nocturneLight = max(
@@ -567,7 +568,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let lightBright = max(lightRgb.r, max(lightRgb.g, lightRgb.b));
   let onPaperAlpha = clamp(max(darkOnPaper, lightBright), 0.0, 1.0);
   let onPaperRgb = min(
-    lightRgb + neighborTint * (neighborVal * (1.0 - lightBright)),
+    lightRgb + rShadow.bounce * paper.intensity + neighborTint * (neighborVal * (1.0 - lightBright)),
     vec3f(onPaperAlpha),
   );
   let offPaper = (1.0 - coverage) * min(shadow * SHADOW_DEPTH, 1.0);

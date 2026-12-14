@@ -153,7 +153,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     if (rigPassIs(map.rig, 3.0)) {
       return vec4f(0.0);
     }
-    let debug = rigDebugColor(map.rig, vec3f(1.0), 1.0 - rShadow.y, map.light.w);
+    let debug = rigDebugColor(map.rig, vec3f(1.0), 1.0 - rShadow.alpha, map.light.w);
     return vec4f(debug * coverage, coverage);
   }
 
@@ -170,10 +170,10 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let cutRight = (1.0 - smoothstep(0.0, 2.0, size.x - p.x)) * smoothstep(-1.0, 0.5, size.x - p.x);
     let cutRim = evalCutEdgeRim(vec2f(cutRight, -cutTop), lDir, grazing, 0.0);
     let foldRim = evalCutEdgeRim(nxy * 0.72, lDir, grazing, 0.0);
-    let delta = (max(dot(n, l), 0.0) - flatLight.z) * rShadow.x;
+    let delta = (max(dot(n, l), 0.0) - flatLight.z) * rShadow.direct;
     lampTone = clamp(0.975 + delta * 1.25 * falloff, 0.45, 1.0);
-    let lampSheen = (pow(nh, 34.0) * 0.16 + pow(nh, 10.0) * 0.045) * 0.35 * falloff * rShadow.x;
-    let lampEdgeCatch = (cutRim * 0.16 + foldRim * 0.07) * falloff * rShadow.x;
+    let lampSheen = (pow(nh, 34.0) * 0.16 + pow(nh, 10.0) * 0.045) * 0.35 * falloff * rShadow.direct;
+    let lampEdgeCatch = (cutRim * 0.16 + foldRim * 0.07) * falloff * rShadow.direct;
     lampLightRgb = LAMP_COLOR * (lampSheen + lampEdgeCatch);
   }
 
@@ -192,12 +192,12 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       map.rig,
       0.48,
       vec3f(0.038),
-      rShadow.x,
+      rShadow.direct,
     );
     let stripDir = rigStripDir2D(p, map.rig);
     let edgeDistance = rigEdgeLitDistance(p, vec2f(0.0), size, stripDir);
-    let wash = exp(-edgeDistance / EDGE_WASH_REACH) * rShadow.x;
-    let glow = exp(-edgeDistance / EDGE_GLOW_REACH) * rShadow.x;
+    let wash = exp(-edgeDistance / EDGE_WASH_REACH) * rShadow.direct;
+    let glow = exp(-edgeDistance / EDGE_GLOW_REACH) * rShadow.direct;
     // Grey paper under the rig, as a luminance multiplier over the print.
     let paperLin = studio.diffuse * 0.42 + (RIG_STRIP_MID * rigStripTint(map.rig)) * (wash * 0.10 + glow * 0.26);
     let baseSrgb = rigToneMapLinearToSrgb(paperLin);
@@ -207,8 +207,8 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let edgeBand = smoothstep(-1.15, -0.10, sd) * coverage;
     var cutRimHdr = vec3f(0.0);
     if (edgeBand > 0.001) {
-      let farLine = (RIG_STRIP_MID * rigStripTint(map.rig)) * 0.018 * (0.4 + 0.6 * rShadow.x);
-      cutRimHdr = (evalDirectionalCutRim(edgeGrad, p, map.light.w, map.rig, rShadow.x) * 1.5 + farLine)
+      let farLine = (RIG_STRIP_MID * rigStripTint(map.rig)) * 0.018 * (0.4 + 0.6 * rShadow.direct);
+      cutRimHdr = (evalDirectionalCutRim(edgeGrad, p, map.light.w, map.rig, rShadow.direct) * 1.5 + farLine)
         * edgeBand
         * rigSrgbToLinear(CUT_EDGE_WARM);
     }
@@ -225,13 +225,13 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let shadowTint = receiverTint(mix(SHADOW_TINT, NOCTURNE_SHADOW_TINT, nocturne), rShadow);
 
   let paperDark = (1.0 - tone) * intensity;
-  let neighborDark = min(rShadow.y * intensity * SHADOW_DEPTH, 1.0);
+  let neighborDark = min(rShadow.alpha * intensity * SHADOW_DEPTH, 1.0);
   let darkOnPaper = clamp(1.0 - (1.0 - paperDark) * (1.0 - neighborDark), 0.0, 1.0);
   let lightRgb = clamp(litAdded * intensity, vec3f(0.0), vec3f(1.0));
   let lightBright = max(lightRgb.r, max(lightRgb.g, lightRgb.b));
   let onPaperAlpha = clamp(max(darkOnPaper, lightBright), 0.0, 1.0);
   let onPaperRgb = min(
-    lightRgb + shadowTint * (neighborDark * (1.0 - lightBright)),
+    lightRgb + rShadow.bounce * intensity + shadowTint * (neighborDark * (1.0 - lightBright)),
     vec3f(onPaperAlpha),
   );
 

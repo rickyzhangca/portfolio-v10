@@ -4,13 +4,15 @@ Read this before changing the desk lamp (`desk-lamp.ts`, `DeskLampRoom`), lit su
 
 ## Current state
 
+In daylight, an opaque coloured folder returns a little light to nearby receivers outside its own stack. `folderBounce` uses only the chroma of the folder's caustic tint, stored in the first unused outline vector for that slot. The edge distance and vertical gap share a 14px falloff; the sum is limited to 4/255 per channel at normal intensity. It leaves the desk, the folder's contents, neutral boards and Nocturne alone. Glass already colours transmitted light, so it gets no second tint. This is a local approximation, not a second lighting pass.
+
 The car and paper plane already draw their silhouettes on the desk and over lower items. Only a higher-painted neighbouring surface needs a receiver copy. It samples 32 normalized spans: vertical columns of the unpadded car photo's alpha, horizontal rows of the plane's folded triangles at its current roll, pitch and glide. The overlap test uses the same slices, so empty space beside a wing does not count as a sheet lying on the plane. Each shape occupies one of four slots. This approximates the outer silhouette at the caster's representative height, not a second full mesh pass; holes within a span are filled. The proxy overlay traces those spans.
 
 Keep `ShadowOutlines` after the four compact caster headers. For silhouettes `axes.z` indexes that table in vec4s instead of storing a radius. Read the table directly from each shader's uniform with `outlinePair`: passing the array by value inside `ShadowCaster` slowed even the ordinary desk by roughly 10x in a local Chromium lamp sweep.
 
 Article sheets keep the same paper colour when tucked and expanded. Ending the folder flight changes lighting priority, not the paper stock, so the edge does not turn grey after landing.
 
-When the Thoughts cover is lit, its article sheets receive the cover's shadow directly. The 44px hover gradient would shade the same strip twice, so it only runs for the fallback Thoughts cover and the company folders.
+Only fallback covers use the 44px hover gradient. Lit Thoughts sheets receive the cover's shadow directly, and tucked company prints stay unshaded when they peek out.
 
 Folder covers rest 4px above the desk (7px at the top) and lift to 28px when dragged. Their shadow multiplier is 0.85. On the desk, only folders use a 1.2px contact blur and 0.12 contact opacity so neighbouring covers leave clean gaps. The desk plane packs glass (1) and folder (2) flags together in `DeskCaster.heights.w`, independently of the receiver material code.
 

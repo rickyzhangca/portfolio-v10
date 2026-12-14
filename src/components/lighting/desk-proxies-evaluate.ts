@@ -167,10 +167,20 @@ export const evaluateReceiverProxy = (
   const effectiveOpacity = proxy.opacity * alphaScale;
   const score = overlapW * overlapH * effectiveOpacity * proxy.depth;
   const stock = proxy.paper ? "paper" : "opaque";
+  const { causticR, causticG, causticB } = proxy;
+  const bounce =
+    !(isIntraStack || proxy.glass) &&
+    proxy.shape === "folder" &&
+    causticR !== undefined &&
+    causticG !== undefined &&
+    causticB !== undefined
+      ? ([causticR, causticG, causticB] as const)
+      : undefined;
 
   return {
     proxy: {
       bottomZ: effectiveBottomZ * invScale,
+      bounce,
       cosA: ux / uLen,
       cx: lx,
       cy: ly,

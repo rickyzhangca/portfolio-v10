@@ -151,6 +151,7 @@ export interface DeskProxy {
 /** A neighbor caster transformed into a receiver's untransformed local px. */
 export interface LocalShadowProxy {
   bottomZ: number;
+  bounce?: readonly [number, number, number];
   cosA: number;
   cx: number;
   cy: number;

@@ -3,6 +3,7 @@ import {
   MAX_RECEIVER_PROXIES,
   OUTLINE_SLICES,
   PROXY_FLOATS,
+  SHAPE_CODE,
 } from "./desk-proxies-types";
 
 const MATERIAL_CODE = { glass: 1, opaque: 0, paper: -1 };
@@ -38,13 +39,17 @@ export const packReceiverProxies = (
     target[base + 9] = p.topZ;
     target[base + 10] = p.shapeCode;
     target[base + 11] = MATERIAL_CODE[p.material];
+    const detail =
+      floatOffset +
+      MAX_RECEIVER_PROXIES * PROXY_FLOATS +
+      i * OUTLINE_SLICES * 2;
     if (p.outline) {
-      target.set(
-        p.outline.spans,
-        floatOffset +
-          MAX_RECEIVER_PROXIES * PROXY_FLOATS +
-          i * OUTLINE_SLICES * 2
-      );
+      target.set(p.outline.spans, detail);
+    } else if (p.shapeCode === SHAPE_CODE.folder) {
+      // A folder never needs outline spans. Reuse its first vector.
+      target[detail] = p.bounce?.[0] ?? 0;
+      target[detail + 1] = p.bounce?.[1] ?? 0;
+      target[detail + 2] = p.bounce?.[2] ?? 0;
     }
   }
 };

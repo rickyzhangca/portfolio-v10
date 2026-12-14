@@ -347,7 +347,7 @@ fn shadeMetal(
   let lamp = id1.light.xyz;
   let nocturne = nocturneMix();
   let rShadow = evalReceiverShadowNocturne(p.xy, p.z, lamp, id1.casters, nocturne);
-  let shadow = rShadow.x * localOcc;
+  let shadow = rShadow.direct * localOcc;
   let sky = clamp(surface.ring1.w, 0.0, 1.0) * mix(1.0, localOcc, 0.65);
   let metal = smoothstep(0.62, 0.78, surface.albedo);
   let polished = smoothstep(0.91, 0.955, surface.albedo);
@@ -380,9 +380,9 @@ fn shadeMetal(
     // Gentle room proximity matching DeskLampRoom (~20% dim away from lamp) so
     // the chassis stays bright natural silver (~RGB 212) everywhere on the desk.
     let roomProximity = mix(0.78, 1.0, falloff);
-    let room = (0.62 + 0.38 * sky) * sky * (1.0 - rShadow.y) * roomProximity;
+    let room = (0.62 + 0.38 * sky) * sky * (1.0 - rShadow.alpha) * roomProximity;
     let diffuse = irradiance * falloff * shadow * 1.12;
-    let envCol = roomReflection(mirrored) * sky * (1.0 - 0.28 * rShadow.y) * cyclesMod * roomProximity;
+    let envCol = roomReflection(mirrored) * sky * (1.0 - 0.28 * rShadow.alpha) * cyclesMod * roomProximity;
     // Live directional specular on 45° chamfers, bore rims & 8px paddle hinge rolls.
     let key2D = activeKey2D(q);
     let bevelDir = base.xy / max(length(base.xy), 1e-4);
@@ -414,7 +414,7 @@ fn shadeMetal(
     let roughness = mix(mix(0.32, 0.15, edge), 0.07, polished);
     let studio = evalNocturneIrradiance(p.xy, p.z, n, v, id1.rig, roughness, albedoLin, shadow * stripVisible);
     let nightMod = mix(1.0, clamp(surface.studioMod, 0.72, 1.28), 0.22 * metal);
-    let hdr = albedoLin * 0.72 * (studio.ambient * sky * (1.0 - rShadow.y) + studio.directDiffuse)
+    let hdr = albedoLin * 0.72 * (studio.ambient * sky * (1.0 - rShadow.alpha) + studio.directDiffuse)
       + studio.specular * toLinear(ALUMINUM_TINT) * (0.68 + 0.68 * edge + 0.85 * polished) * glowGain * sky * nightMod * mix(0.30, 1.0, metal)
       + emit;
     nocturneLit = rigToneMapLinearToSrgb(hdr);
@@ -514,7 +514,7 @@ fn shadeGlass(q: vec2f, surface: Surface, footprint: f32) -> vec3f {
   let lamp = id1.light.xyz;
   let nocturne = nocturneMix();
   let rShadow = evalReceiverShadowNocturne(p.xy, p.z, lamp, id1.casters, nocturne);
-  let shadow = rShadow.x;
+  let shadow = rShadow.direct;
 
   // Cycles-baked curved 2.5D perimeter meniscus normal blended with gentle
   // optical pillowing across the center.
@@ -554,7 +554,7 @@ fn shadeGlass(q: vec2f, surface: Surface, footprint: f32) -> vec3f {
   // Curved diagonal studio window reflection band across the cover glass.
   let diag = rel.x * 0.52 + rel.y * 0.85 + (rel.x * rel.x) * 0.08;
   let band = smoothstep(-0.85, -0.22, diag) * (1.0 - smoothstep(0.04, 0.42, diag));
-  let glassBand = toLinear(GLASS_GLINT_TINT) * band * 0.025 * (1.0 - 0.55 * rShadow.y);
+  let glassBand = toLinear(GLASS_GLINT_TINT) * band * 0.025 * (1.0 - 0.55 * rShadow.alpha);
 
   var lampLit = toSrgb(substrate + ground);
   if (nocturne < 0.999) {
@@ -568,7 +568,7 @@ fn shadeGlass(q: vec2f, surface: Surface, footprint: f32) -> vec3f {
     let gridReveal = inOled * cellLine * gridDetail * (0.0038 + 0.016 * pow(nh, 10.0) * falloff * shadow);
     let reflection = toLinear(LAMP_COLOR) * (specSharp + specSoft)
       + toLinear(GLASS_GLINT_TINT) * rimLamp
-      + cyanGlint * (1.0 - 0.4 * rShadow.y) * mix(0.55, 1.0, falloff)
+      + cyanGlint * (1.0 - 0.4 * rShadow.alpha) * mix(0.55, 1.0, falloff)
       + glassBand * mix(0.55, 1.0, falloff)
       + vec3f(0.75, 0.88, 1.0) * gridReveal;
     lampLit = toSrgb(substrate + ground + reflection);
@@ -976,7 +976,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       let color = rigDebugColor(
         id1.rig,
         vec3f(chassis.albedo) * ALUMINUM_TINT,
-        clamp(chassis.ring1.w, 0.0, 1.0) * (1.0 - rShadow.y),
+        clamp(chassis.ring1.w, 0.0, 1.0) * (1.0 - rShadow.alpha),
         top,
       );
       debugOut = vec4f(color * a, a) + debugOut * (1.0 - a);
@@ -988,7 +988,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       let color = rigDebugColor(
         id1.rig,
         vec3f(moving.albedo) * ALUMINUM_TINT,
-        clamp(moving.ring1.w, 0.0, 1.0) * (1.0 - rShadow.y),
+        clamp(moving.ring1.w, 0.0, 1.0) * (1.0 - rShadow.alpha),
         height,
       );
       debugOut = vec4f(color * a, a) + debugOut * (1.0 - a);
