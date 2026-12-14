@@ -1,15 +1,26 @@
 import {
   DART_SHEET_LENGTH,
   DART_SHEET_WIDTH,
+  type PaperPlaneVariant,
   PLANE_HEIGHT,
   PLANE_WIDTH,
 } from "./origami-plane-types";
 import { REST_YAW_RAD } from "./plane-flight-math";
-import { convexHull, type OutlinePoint, padOutline } from "./plane-outline";
+import { REST_LOCAL_POSE, sampleHoverChargePose } from "./plane-flight-poses";
+import {
+  convexHull,
+  getLitPlaneOutline,
+  type OutlinePoint,
+  type PlaneOutlineCamera,
+  padOutline,
+} from "./plane-outline";
 
-const HOVER_CLEARANCE_PAD_PX = 18;
-const HOVER_NOSE_GLIDE_PX = 14;
+const HOVER_CLEARANCE_PAD_PX = 20;
 const SHEET_CLEARANCE_PAD_PX = 24;
+const DOM_ELEVATED_SCALE = 1.07;
+const DOM_ELEVATED_X = 10;
+const DOM_ELEVATED_Y = -26;
+const HOVER_SAMPLES_S = Array.from({ length: 13 }, (_, i) => i * 0.25);
 
 export const PLANE_ROTATED_AABB_WIDTH =
   PLANE_WIDTH * Math.abs(Math.cos(REST_YAW_RAD)) +
@@ -34,18 +45,43 @@ export const PLANE_SHEET_HULL: readonly OutlinePoint[] = (() => {
   ];
 })();
 
-export const buildPlaneHulls = (silhouette: string) => {
+const elevateDomPoint = ([x, y]: OutlinePoint): OutlinePoint => [
+  PLANE_WIDTH / 2 + (x - PLANE_WIDTH / 2) * DOM_ELEVATED_SCALE + DOM_ELEVATED_X,
+  PLANE_HEIGHT / 2 +
+    (y - PLANE_HEIGHT / 2) * DOM_ELEVATED_SCALE +
+    DOM_ELEVATED_Y,
+];
+
+export const buildPlaneHulls = (
+  variant: PaperPlaneVariant,
+  silhouette: string,
+  litCamera: PlaneOutlineCamera | null
+) => {
+  if (litCamera) {
+    const rest = getLitPlaneOutline(variant, REST_LOCAL_POSE, litCamera);
+    const hover = convexHull([
+      ...rest,
+      ...HOVER_SAMPLES_S.flatMap((t) =>
+        getLitPlaneOutline(variant, sampleHoverChargePose(t), litCamera)
+      ),
+    ]);
+    return {
+      hover,
+      pushHover: padOutline(hover, HOVER_CLEARANCE_PAD_PX),
+      rest,
+    };
+  }
   const points: OutlinePoint[] = silhouette.split(" ").map((pair) => {
     const [x, y] = pair.split(",").map(Number);
     return [x ?? 0, y ?? 0] as const;
   });
   const rest = convexHull(points);
-  const shifted = rest.map(([x, y]) => [x + HOVER_NOSE_GLIDE_PX, y] as const);
-  const hover = padOutline(
-    convexHull([...rest, ...shifted]),
-    HOVER_CLEARANCE_PAD_PX
-  );
-  return { hover, rest };
+  const hover = convexHull([...rest, ...rest.map(elevateDomPoint)]);
+  return {
+    hover,
+    pushHover: padOutline(hover, HOVER_CLEARANCE_PAD_PX),
+    rest,
+  };
 };
 
 export const screenToPlaneLocal = (

@@ -130,32 +130,50 @@ describe("paper plane hover and variant clearance", () => {
     expect(rehovered?.y).toBeCloseTo(resting?.y ?? 0, 2);
   });
 
+  it("clears the full 3D perspective-magnified hover wingtip, not just the 2D fallback", () => {
+    const spec = {
+      id: "about",
+      rect: new DOMRect(520, 440, 120, 300),
+      zIndex: 9,
+    };
+    const litPush = measurePlaneClearance(
+      createScene(6, [spec]),
+      "arrowhead",
+      "hover",
+      true
+    ).offsets.get("about");
+    document.body.innerHTML = "";
+    const domPush = measurePlaneClearance(
+      createScene(6, [spec]),
+      "arrowhead",
+      "hover",
+      false
+    ).offsets.get("about");
+    expect(Math.hypot(litPush?.x ?? 0, litPush?.y ?? 0)).toBeGreaterThan(
+      Math.hypot(domPush?.x ?? 0, domPush?.y ?? 0) + 20
+    );
+  });
+
   it("clears both higher and lower items overlapping the unfolded flat sheet in sheet mode", () => {
     const planeEl = createScene(6, [
-      {
-        id: "lower-under-sheet",
-        rect: new DOMRect(620, 430, 160, 120),
-        zIndex: 1,
-      },
-      { id: "far-away", rect: new DOMRect(1200, 900, 160, 160), zIndex: 9 },
+      { id: "lower", rect: new DOMRect(620, 430, 160, 120), zIndex: 1 },
+      { id: "far", rect: new DOMRect(1200, 900, 160, 160), zIndex: 9 },
     ]);
     const { offsets } = measurePlaneClearance(planeEl, "basic-dart", "sheet");
-    expect(offsets.has("lower-under-sheet")).toBe(true);
-    expect(offsets.has("far-away")).toBe(false);
+    expect(offsets.has("lower")).toBe(true);
+    expect(offsets.has("far")).toBe(false);
   });
 
   it("raises the plane and applies morph repulsion when switching variants", () => {
     vi.useFakeTimers();
     const store = createStore();
     const onBringToFront = vi.fn();
-    const item = createMockFunStack("fun-projects-stack");
-
     render(
       <Provider store={store}>
         <DesktopCanvasContentProvider>
           <FunProjectGroup
             dragDisabled={false}
-            item={item}
+            item={createMockFunStack("fun-projects-stack")}
             onBringToFront={onBringToFront}
             onPositionUpdate={vi.fn()}
             repulsionOffset={{ x: 0, y: 0 }}
@@ -164,20 +182,11 @@ describe("paper plane hover and variant clearance", () => {
         </DesktopCanvasContentProvider>
       </Provider>
     );
-
     expect(store.get(planeClearanceAtom)).toBeNull();
-    expect(onBringToFront).not.toHaveBeenCalled();
-
-    act(() => {
-      store.set(paperPlaneVariantAtom, "basic-dart");
-    });
-
+    act(() => store.set(paperPlaneVariantAtom, "basic-dart"));
     expect(store.get(planeClearanceAtom)?.kind).toBe("morph");
     expect(onBringToFront).toHaveBeenCalledTimes(1);
-
-    act(() => {
-      vi.advanceTimersByTime(500);
-    });
+    act(() => vi.advanceTimersByTime(500));
     expect(store.get(planeClearanceAtom)).toBeNull();
   });
 });

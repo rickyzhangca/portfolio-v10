@@ -1,4 +1,8 @@
 import {
+  PLANE_EYE_OFFSET_Y,
+  PLANE_PERSPECTIVE,
+} from "@/components/lighting/lit-plane-support";
+import {
   DEFAULT_PAPER_PLANE_VARIANT,
   type PaperPlaneVariant,
 } from "@/lib/origami-plane";
@@ -15,6 +19,7 @@ import type { Position } from "@/types/canvas";
 import { FALLBACK_SHAPES } from "./paper-plane-shapes";
 
 const MATRIX_PATTERN = /^matrix(3d)?\(([^)]+)\)$/u;
+const LIT_CAMERA = { eyeOffsetY: PLANE_EYE_OFFSET_Y, eyeZ: PLANE_PERSPECTIVE };
 
 export interface PlaneClearanceResult {
   higherBlockerFaces: HTMLElement[];
@@ -22,17 +27,26 @@ export interface PlaneClearanceResult {
 }
 
 const hullCache = new Map<
-  PaperPlaneVariant,
-  { hover: readonly OutlinePoint[]; rest: readonly OutlinePoint[] }
+  string,
+  {
+    hover: readonly OutlinePoint[];
+    pushHover: readonly OutlinePoint[];
+    rest: readonly OutlinePoint[];
+  }
 >();
 
-const getVariantHulls = (variant: PaperPlaneVariant) => {
-  const cached = hullCache.get(variant);
+const getVariantHulls = (variant: PaperPlaneVariant, isLit: boolean) => {
+  const key = `${variant}:${isLit}`;
+  const cached = hullCache.get(key);
   if (cached) {
     return cached;
   }
-  const entry = buildPlaneHulls(FALLBACK_SHAPES[variant].silhouette);
-  hullCache.set(variant, entry);
+  const entry = buildPlaneHulls(
+    variant,
+    FALLBACK_SHAPES[variant].silhouette,
+    isLit ? LIT_CAMERA : null
+  );
+  hullCache.set(key, entry);
   return entry;
 };
 
@@ -71,7 +85,8 @@ const readRepulsionOffset = (itemRoot: HTMLElement): Position => {
 export const measurePlaneClearance = (
   planeEl: HTMLElement | null,
   variant: PaperPlaneVariant = DEFAULT_PAPER_PLANE_VARIANT,
-  mode: "hover" | "sheet" = "hover"
+  mode: "hover" | "sheet" = "hover",
+  isLit = true
 ): PlaneClearanceResult => {
   const offsets = new Map<string, Position>();
   const higherBlockerFaces: HTMLElement[] = [];
@@ -90,9 +105,9 @@ export const measurePlaneClearance = (
   }
   const cx = planeRect.left + planeRect.width * 0.5;
   const cy = planeRect.top + planeRect.height * 0.5;
-  const { hover, rest } = getVariantHulls(variant);
-  const testHull = mode === "hover" ? rest : PLANE_SHEET_HULL;
-  const pushHull = mode === "hover" ? hover : PLANE_SHEET_HULL;
+  const { hover, pushHover, rest } = getVariantHulls(variant, isLit);
+  const testHull = mode === "hover" ? hover : PLANE_SHEET_HULL;
+  const pushHull = mode === "hover" ? pushHover : PLANE_SHEET_HULL;
 
   for (const child of scene.children) {
     if (

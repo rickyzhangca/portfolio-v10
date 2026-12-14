@@ -4,7 +4,11 @@ import { useAtom, useAtomValue } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { measurePlaneClearance } from "@/cards/fun-project/paper-plane-clearance";
 import { warmMossWorld } from "@/components/moss-world/load-moss-world";
-import { paperPlaneVariantAtom, planeClearanceAtom } from "@/context/atoms";
+import {
+  deskLampAtom,
+  paperPlaneVariantAtom,
+  planeClearanceAtom,
+} from "@/context/atoms";
 import { useCanvasSession } from "@/context/canvas-session";
 import { PLANE_LAUNCH_HANDOFF_MS } from "@/lib/plane-flight";
 
@@ -15,6 +19,7 @@ export function usePlaneLaunch(
   onBringToFront?: () => void
 ) {
   const { openMossWorld } = useCanvasSession();
+  const isLampOn = useAtomValue(deskLampAtom);
   const variant = useAtomValue(paperPlaneVariantAtom);
   const [planeClearance, setPlaneClearance] = useAtom(planeClearanceAtom);
   const planeClearanceRef = useRef(planeClearance);
@@ -73,7 +78,12 @@ export function usePlaneLaunch(
     // overlapping items briefly before mounting the top-level takeoff overlay.
     if (planeClearanceRef.current === null) {
       const planeEl = trigger.querySelector<HTMLElement>("[data-paper-plane]");
-      const { offsets } = measurePlaneClearance(planeEl, variant, "hover");
+      const { offsets } = measurePlaneClearance(
+        planeEl,
+        variant,
+        "hover",
+        isLampOn
+      );
       if (offsets.size > 0) {
         setPlaneClearance({ kind: "hover", offsets });
         clearanceTimeoutRef.current = setTimeout(() => {
@@ -86,6 +96,7 @@ export function usePlaneLaunch(
     startTakeoff();
   }, [
     cardButtonRef,
+    isLampOn,
     onBringToFront,
     openMossWorld,
     setPlaneClearance,

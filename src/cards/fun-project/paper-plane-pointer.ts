@@ -19,6 +19,7 @@ export const usePaperPlanePointer = (
     clearHoverClearance,
     flight,
     interactionRef,
+    isLit,
     planeRef,
     setHovered,
     setPlaneClearance,
@@ -37,7 +38,8 @@ export const usePaperPlanePointer = (
         const { offsets } = measurePlaneClearance(
           planeRef.current,
           variant,
-          "hover"
+          "hover",
+          isLit
         );
         if (offsets.size > 0) {
           interactionRef.current.hoverDelaySec = HOVER_CLEARANCE_HEAD_START_S;
@@ -55,6 +57,7 @@ export const usePaperPlanePointer = (
     [
       away,
       flight,
+      isLit,
       onWarmProjects,
       planeRef,
       setHovered,

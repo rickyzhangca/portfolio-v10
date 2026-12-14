@@ -39,8 +39,8 @@ export const usePlaneVariantMorph = (
   const isLampOn = useAtomValue(deskLampAtom);
   const setPlaneClearance = useSetAtom(planeClearanceAtom);
   const lastVariantRef = useRef(variant);
-  const activeRef = useRef(false);
-  const raiseRafRef = useRef(0);
+  const activeRef = useRef<boolean>(false);
+  const raiseRafRef = useRef<number>(0);
   const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onBringToFrontRef = useRef(onBringToFront);
   onBringToFrontRef.current = onBringToFront;
@@ -82,7 +82,8 @@ export const usePlaneVariantMorph = (
     const { higherBlockerFaces, offsets } = measurePlaneClearance(
       planeEl,
       variant,
-      "sheet"
+      "sheet",
+      isLampOn
     );
     activeRef.current = true;
     setPlaneClearance({
