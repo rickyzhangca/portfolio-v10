@@ -12,7 +12,7 @@
     "space": "world px, straight down; ipad-pro.json gives the sprite and screen rects"
   },
   "height": 1368,
-  "sha256": "2035b87d4677032d045fe34301165de8199c945903b581cf25e5670218cd7df5",
+  "sha256": "4ec31105296a735f3c0f2a5776c1d931fb5036265c795bbf37d3b5883ead9755",
   "shared": {},
   "source": {
     "from": "$BAKE_SOURCES",

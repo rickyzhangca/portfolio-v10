@@ -6,10 +6,12 @@
   },
   "encoding": "webp-lossy",
   "frame": {
+    "aoMean": 0.9968,
+    "roughMean": 0.0752,
     "space": "world px, straight down; ipad-pro.json gives the sprite and screen rects"
   },
   "height": 1368,
-  "sha256": "64fb32f3b945e7ce58d96f14877bfb39ea17a6d4ef48ad5cfc5e37c3da115ffe",
+  "sha256": "3e843084be80a3e44ced1bc87a79c7add046bd553ae410623c8abbf5f13aed2e",
   "shared": {},
   "source": {
     "from": "$BAKE_SOURCES",

@@ -26,6 +26,7 @@ import subprocess
 import sys
 import time
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -60,7 +61,8 @@ CWEBP = shutil.which("cwebp") or "/opt/homebrew/bin/cwebp"
 # Parts of the USDZ, by its object names.
 ROOT_OBJ = "aUIAxSkrLcAdaqB"
 SCREEN_OBJ = "lINRlMVQacpcRLy"
-GLASS_OBJS = {"CsqdDbKscLBeQFE", "DaWDmGLdiPSnUbV"}
+BEZEL_FACE_OBJ = "DaWDmGLdiPSnUbV"
+GLASS_OBJS = {"CsqdDbKscLBeQFE", BEZEL_FACE_OBJ}
 CAMERA_WINDOW_OBJS = {"IRhJJSUWmRqMzGD", "mDSmmcFvtcdEoTg"}
 ALU_OBJS = {"advDPwlutjQnSHE", "wHsHHOTaFGImrlA", "VYzTpdUYwWOxEYx"}
 TRIM_OBJS = {"FyRaSrDeuYIkjJL", "QAWcqwRspDYoCIq", "ZvydWRzSzWuHhsj", "UtyuNUeAgDvRPko", "XPCjmHkDIAmsVdN"}
@@ -410,6 +412,26 @@ def corner_radius(pts, hw, hh):
     return sum(radii) / len(radii)
 
 
+def close_bezel_pinhole(bezel):
+    """Continue the flat cover glass across the USDZ's chamfered pinhole."""
+    center = Vector((0.13532, -0.00659))  # metres, after import_ipad lays the iPad flat
+    world = bezel.matrix_world
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(bezel.data)
+        rim = [
+            edge
+            for edge in bm.edges
+            if edge.is_boundary
+            and all(((world @ vert.co).xy - center).length < 0.0006 for vert in edge.verts)
+        ]
+        if len(rim) != 24 or len(bmesh.ops.holes_fill(bm, edges=rim)["faces"]) != 1:
+            raise RuntimeError("Could not fill the iPad bezel's 24-edge pinhole")
+        bm.to_mesh(bezel.data)
+    finally:
+        bm.free()
+
+
 def assign_materials(meshes):
     alu = make_space_black_alu()
     glass = make_mat(
@@ -592,6 +614,7 @@ def main():
     os.makedirs(TMP_DIR, exist_ok=True)
     os.makedirs(OUT_DIR, exist_ok=True)
     meshes = import_ipad()
+    close_bezel_pinhole(bpy.data.objects[BEZEL_FACE_OBJ])
     assign_materials(meshes)
 
     screen_pts = points([bpy.data.objects[SCREEN_OBJ]])
