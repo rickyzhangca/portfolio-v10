@@ -69,6 +69,35 @@ describe("demand-driven lamp", () => {
     expect(lamp.getLampPointer()).toEqual({ x: 800, y: 500 });
   });
 
+  it("glides from rest only once and tracks the latest position during takeover", () => {
+    cleanups.push(lamp.subscribeLamp(() => undefined));
+    settle();
+    const start = lamp.getLampPointer().x;
+    const move = (clientX: number) =>
+      window.dispatchEvent(new PointerEvent("pointermove", { clientX }));
+    move(start + 800);
+    advanceClock(80);
+    step();
+    expect(lamp.getLampPointer().x - start).toBeLessThan(100);
+    move(start + 400);
+    advanceClock(135);
+    step();
+    expect(lamp.getLampPointer().x - start).toBeCloseTo(200, -1);
+    settle();
+    move(start + 800);
+    step();
+    expect(lamp.getLampPointer().x - start).toBeGreaterThan(550);
+    settle();
+  });
+
+  it("starts at a pointer position known before the lamp mounted", () => {
+    window.dispatchEvent(new PointerEvent("pointermove", { clientX: 880 }));
+    cleanups.push(lamp.subscribeLamp(() => undefined));
+    step();
+    expect(lamp.getLampPointer().x).toBe(880);
+    expect(frames.size).toBe(0);
+  });
+
   it.each([
     "wheel",
     "keydown",

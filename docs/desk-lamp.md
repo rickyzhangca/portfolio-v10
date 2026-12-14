@@ -4,6 +4,8 @@ Read this before changing the desk lamp (`desk-lamp.ts`, `DeskLampRoom`), lit su
 
 ## Current state
 
+Daylight starts at the last known pointer position, or at 30% across and 18% down if the pointer has not moved. Only in the latter case, the first move on the visible desk eases the target from rest to the live pointer over 500ms. The normal follower stays active throughout. Reduced motion skips this extra glide.
+
 In daylight, an opaque coloured folder returns a little light to nearby receivers outside its own stack. `folderBounce` uses only the chroma of the folder's caustic tint, stored in the first unused outline vector for that slot. The edge distance and vertical gap share a 14px falloff; the sum is limited to 4/255 per channel at normal intensity. It leaves the desk, the folder's contents, neutral boards and Nocturne alone. Glass already colours transmitted light, so it gets no second tint. This is a local approximation, not a second lighting pass.
 
 The car and paper plane already draw their silhouettes on the desk and over lower items. Only a higher-painted neighbouring surface needs a receiver copy. It samples 32 normalized spans: vertical columns of the unpadded car photo's alpha, horizontal rows of the plane's folded triangles at its current roll, pitch and glide. The overlap test uses the same slices, so empty space beside a wing does not count as a sheet lying on the plane. Each shape occupies one of four slots. This approximates the outer silhouette at the caster's representative height, not a second full mesh pass; holes within a span are filled. The proxy overlay traces those spans.

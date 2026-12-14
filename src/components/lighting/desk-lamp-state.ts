@@ -19,6 +19,7 @@ interface LampState {
   config: LampConfig;
   effectiveHeightPx: number;
   entranceStartedAt: number | null;
+  firstMove: (LampPosition & { start: number }) | null;
   flare: LampFlare | null;
   intensity: number;
   lamp: LampPosition;
@@ -56,6 +57,7 @@ export const lampState: LampState = {
   flare: null,
   intensity: 1,
   target: null,
+  firstMove: null,
   lastTime: 0,
   shadowsHeld: false,
   entranceStartedAt: null,

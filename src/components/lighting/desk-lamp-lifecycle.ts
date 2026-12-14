@@ -86,6 +86,7 @@ export const syncPausedLampNow = (isFirstSync = false) => {
 export const pauseLamp = (isPaused: boolean, reason = "time-machine") => {
   const wasPaused = state.pauses.size > 0;
   if (isPaused) {
+    state.firstMove = null;
     state.pauses.add(reason);
   } else {
     state.pauses.delete(reason);

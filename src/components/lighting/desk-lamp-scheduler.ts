@@ -82,14 +82,17 @@ export const wakeLamp = () => {
 state.wake = wakeLamp;
 state.cancel = cancelScheduledFrame;
 
-const trackBootPointer = (event: PointerEvent) => {
-  state.target = { x: event.clientX, y: event.clientY };
-};
-if (typeof window !== "undefined") {
-  window.addEventListener("pointermove", trackBootPointer, { passive: true });
-}
-
 const handlePointerMove = (event: PointerEvent) => {
+  if (
+    !state.target &&
+    hasListeners() &&
+    !state.sceneHidden &&
+    !state.pauses.size &&
+    state.lightingMode === "lamp" &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  ) {
+    state.firstMove = { ...state.lamp, start: performance.now() };
+  }
   state.target = { x: event.clientX, y: event.clientY };
   if (
     state.lightingMode === "nocturne" &&
@@ -100,6 +103,11 @@ const handlePointerMove = (event: PointerEvent) => {
   }
   wakeLamp();
 };
+
+// Remember positions even before the first surface subscribes.
+if (typeof window !== "undefined") {
+  window.addEventListener("pointermove", handlePointerMove, { passive: true });
+}
 
 const handleVisibility = () => {
   if (document.hidden) {
@@ -152,6 +160,7 @@ export const subscribeLamp = (
   const bucket = bucketFor(phase);
   bucket.add(listener);
   if (wasEmpty) {
+    state.firstMove = null;
     Object.assign(state.lamp, state.target ?? restingPosition());
     state.nocturneMix = targetNightMix();
     state.effectiveHeightPx = computeEffectiveHeight(state.nocturneMix);
@@ -159,9 +168,6 @@ export const subscribeLamp = (
     syncLitFromLamp();
     writeNightVariable(state.nocturneMix);
     state.lastTime = 0;
-    window.addEventListener("pointermove", handlePointerMove, {
-      passive: true,
-    });
     for (const event of WAKE_EVENTS) {
       window.addEventListener(event, wakeLamp, {
         capture: true,
@@ -175,7 +181,6 @@ export const subscribeLamp = (
     bucket.delete(listener);
     if (!hasListeners()) {
       cancelScheduledFrame();
-      window.removeEventListener("pointermove", handlePointerMove);
       for (const event of WAKE_EVENTS) {
         window.removeEventListener(event, wakeLamp, true);
       }
