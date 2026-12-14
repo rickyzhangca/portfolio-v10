@@ -44,9 +44,11 @@ Pressing the hovering paper airplane makes a small pullback from its live pose a
 
 On release, freeze the desk plane at its launch pose until the flight overlay submits its first frame. GPU setup can take hundreds of milliseconds: clearing hover without this hold makes the visible plane land before the overlay appears. The flight clock starts on that first painted frame, not when asynchronous setup begins.
 
-The playground retains its Lighting/Render selection across panel unmounts and day/night changes in `playgroundTabAtom`. This is page-session state only: a reload starts on Lighting again, without writing to browser storage.
+The playground retains its Lighting/Render/Variants selection across panel unmounts and day/night changes in `playgroundTabAtom`. This is page-session state only: a reload starts on Lighting again, without writing to browser storage.
 
-Render and Variants checkbox labels include the 12px gap beside the checkbox in their click target. Each option remains content-width, so the space to the right of its text does not select it. This is a panel-level style override; the vendored checkbox is unchanged.
+Render and Variants checkbox labels include the 8px gap beside the checkbox in their click target. Each option remains content-width, so the space to the right of its text does not select it. This is a panel-level style override; the vendored checkbox is unchanged.
+
+Variants sets the page-session cursor mode with two mutually exclusive checkboxes. **More native** is the default: controls, links and drag surfaces keep the arrow, while selectable reader text can show an I-beam. **Pointer allowed** restores the existing cursors without changing interactions. Reset variants restores both the cursor and the paper airplane defaults.
 
 The paper plane is the only desk entry to Moss World. The old project keycaps, their lit renderer and the expandable project cards were removed. References to them below describe historical experiments, not active lamp surfaces.
 

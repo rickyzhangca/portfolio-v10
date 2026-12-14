@@ -82,6 +82,11 @@ export const playgroundTabAtom = atom<"lighting" | "render" | "variants">(
   "lighting"
 );
 
+export const DEFAULT_CURSOR_MODE = "more-native";
+export const cursorModeAtom = atom<"more-native" | "pointer-allowed">(
+  DEFAULT_CURSOR_MODE
+);
+
 /** Active paper airplane fold model on the desk, from the playground's Variants tab. */
 export const paperPlaneVariantAtom = atom<PaperPlaneVariant>(
   DEFAULT_PAPER_PLANE_VARIANT

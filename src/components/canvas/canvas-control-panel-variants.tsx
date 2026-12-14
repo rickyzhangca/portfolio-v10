@@ -1,23 +1,31 @@
 import { useAtom } from "jotai";
 import { useCallback } from "react";
-import { paperPlaneVariantAtom } from "@/context/atoms";
+import {
+  cursorModeAtom,
+  DEFAULT_CURSOR_MODE,
+  paperPlaneVariantAtom,
+} from "@/context/atoms";
 import {
   DEFAULT_PAPER_PLANE_VARIANT,
   PAPER_PLANE_VARIANTS,
 } from "@/lib/origami-plane";
+import { tw } from "@/lib/utils";
 import { CanvasControlActions } from "./canvas-control-actions";
 import { RadioOption } from "./canvas-control-panel-radio";
 import { FIELDSET, SECTION_LABEL } from "./canvas-control-panel-shared";
 
-/**
- * Physical variants for objects on the desk (starting with the folded paper
- * airplane model, which unfolds into a flat sheet and refolds live).
- */
+const CURSOR_OPTIONS = [
+  { label: "More native", value: DEFAULT_CURSOR_MODE },
+  { label: "Pointer allowed", value: "pointer-allowed" },
+] as const;
+
 export const VariantsPanel = () => {
   const [planeVariant, setPlaneVariant] = useAtom(paperPlaneVariantAtom);
+  const [cursorMode, setCursorMode] = useAtom(cursorModeAtom);
   const handleReset = useCallback(() => {
     setPlaneVariant(DEFAULT_PAPER_PLANE_VARIANT);
-  }, [setPlaneVariant]);
+    setCursorMode(DEFAULT_CURSOR_MODE);
+  }, [setCursorMode, setPlaneVariant]);
 
   return (
     <>
@@ -35,8 +43,29 @@ export const VariantsPanel = () => {
           ))}
         </div>
       </fieldset>
+      <fieldset className={FIELDSET}>
+        <legend
+          className={tw(SECTION_LABEL, "text-foreground1/75 opacity-100")}
+        >
+          Cursor
+        </legend>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 px-1 [&>div:has([role=checkbox]:focus-visible)_label]:underline">
+          {CURSOR_OPTIONS.map((option) => (
+            <RadioOption
+              isActive={cursorMode === option.value}
+              key={option.value}
+              label={option.label}
+              onSelect={setCursorMode}
+              value={option.value}
+            />
+          ))}
+        </div>
+      </fieldset>
       <CanvasControlActions
-        isResetDisabled={planeVariant === DEFAULT_PAPER_PLANE_VARIANT}
+        isResetDisabled={
+          planeVariant === DEFAULT_PAPER_PLANE_VARIANT &&
+          cursorMode === DEFAULT_CURSOR_MODE
+        }
         onReset={handleReset}
         resetLabel="Reset variants"
       />

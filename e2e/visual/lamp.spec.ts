@@ -124,6 +124,19 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
+test("captures the cursor variants", async ({ page }) => {
+  await openLitDesk(page, "light");
+  await page
+    .getByRole("button", { name: "Open playground", exact: true })
+    .click();
+  await page.getByRole("radio", { name: "Variants", exact: true }).click();
+  await expect(
+    page.getByRole("checkbox", { name: "More native" })
+  ).toBeChecked();
+  await page.mouse.move(0, 0);
+  await expectVisualSnapshot(page, "lamp-cursor-variants.png");
+});
+
 // The playground's Render panel relights the whole desk; each pass is its own
 // look of every lit surface, so each gets a state (by day: the passes do not
 // depend on the scheme beyond the light they are keyed by).

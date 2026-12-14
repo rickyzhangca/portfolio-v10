@@ -2,6 +2,25 @@
   * {
     @apply border-border;
   }
+  /* The default beats utility and inline drag cursors. Let the browser
+     detect selectable reader text, but keep the arrow over links. */
+  :root:not([data-cursor-mode="pointer-allowed"]) {
+    &,
+    * {
+      cursor: default !important;
+    }
+
+    .reader-paper {
+      &,
+      * {
+        cursor: auto !important;
+      }
+      :any-link,
+      :any-link * {
+        cursor: default !important;
+      }
+    }
+  }
   /* No focus ring anywhere, outline or Tailwind ring, the Liquid Glass
      kit's included (it is vendored and keeps its own ring classes): the
      ring read as a stray highlight. Important declarations in this first

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
 
 interface RadioOptionProps<Value extends string> {
@@ -11,7 +11,7 @@ interface RadioOptionProps<Value extends string> {
 /**
  * One exclusive option as a round glass checkbox (behaves as a radio: checking
  * one selects it, and unchecking the active one is refused). The kit's checkbox
- * keeps its own state, so a refused press remounts it (`key`) to stay checked.
+ * keeps its own state, so a refused press remounts it and restores focus.
  */
 export const RadioOption = <Value extends string>({
   isActive,
@@ -19,22 +19,36 @@ export const RadioOption = <Value extends string>({
   onSelect,
   value,
 }: RadioOptionProps<Value>) => {
-  const [refusals, setRefusals] = useState(0);
+  const [refusal, setRefusal] = useState({ count: 0, restoreFocus: false });
+  const optionRef = useRef<HTMLDivElement>(null);
   const handleChange = useCallback(
     (checked: boolean) => {
       if (checked) {
         onSelect(value);
       } else {
-        setRefusals((count) => count + 1);
+        const restoreFocus =
+          optionRef.current?.matches(":focus-within") ?? false;
+        setRefusal(({ count }) => ({ count: count + 1, restoreFocus }));
       }
     },
     [onSelect, value]
   );
+  useLayoutEffect(() => {
+    if (refusal.restoreFocus) {
+      optionRef.current
+        ?.querySelector<HTMLElement>('[role="checkbox"]')
+        ?.focus({ preventScroll: true });
+    }
+  }, [refusal]);
+
   return (
-    <div className="w-fit [&_label]:-ml-3 [&_label]:pl-3">
+    <div
+      className="w-fit [&_label]:-ml-2 [&_label]:pl-2 [&>div]:gap-2"
+      ref={optionRef}
+    >
       <Checkbox
         checked={isActive}
-        key={refusals}
+        key={refusal.count}
         label={label}
         onChange={handleChange}
         shape="circle"

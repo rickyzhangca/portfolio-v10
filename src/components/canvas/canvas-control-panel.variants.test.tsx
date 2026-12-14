@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
+  cursorModeAtom,
   paperPlaneVariantAtom,
   playgroundTabAtom,
   renderPassAtom,
@@ -52,6 +53,28 @@ it("switches paper airplane variants in the Variants tab and resets to Arrowhead
   }
   fireEvent.click(reset);
   expect(store.get(paperPlaneVariantAtom)).toBe("arrowhead");
+});
+
+it("updates the cursor independently of the paper airplane and resets it", () => {
+  const store = renderPanel("lamp");
+  fireEvent.click(screen.getByRole("radio", { name: "Variants" }));
+  const cursor = within(screen.getByRole("group", { name: "Cursor" }));
+  const native = cursor.getByRole("checkbox", { name: "More native" });
+  const pointer = cursor.getByRole("checkbox", { name: "Pointer allowed" });
+  const reset = screen.getByRole("button", { name: "Reset variants" });
+
+  expect(native.getAttribute("aria-checked")).toBe("true");
+  expect(reset.hasAttribute("disabled")).toBe(true);
+
+  fireEvent.click(pointer);
+  expect(store.get(cursorModeAtom)).toBe("pointer-allowed");
+  expect(store.get(paperPlaneVariantAtom)).toBe("arrowhead");
+  expect(native.getAttribute("aria-checked")).toBe("false");
+  expect(pointer.getAttribute("aria-checked")).toBe("true");
+
+  fireEvent.click(reset);
+  expect(native.getAttribute("aria-checked")).toBe("true");
+  expect(reset.hasAttribute("disabled")).toBe(true);
 });
 
 it("selects checkbox options through their labels in both panels", () => {

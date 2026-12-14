@@ -1,3 +1,4 @@
+import { useAtomValue } from "jotai";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   isRouteErrorResponse,
@@ -11,6 +12,7 @@ import {
   useRouteError,
 } from "react-router";
 import alloFontUrl from "@/assets/fonts/allo/allo-latin-variable.woff2?url";
+import { cursorModeAtom, DEFAULT_CURSOR_MODE } from "@/context/atoms";
 import { CanvasSessionContext, getOpenItem } from "@/context/canvas-session";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
 import "../index.css";
@@ -29,9 +31,13 @@ import { useRootSession } from "./root-session";
 import { useRootTimeMachine } from "./root-time-machine";
 
 export function Layout({ children }: { children: ReactNode }) {
+  const cursorMode = useAtomValue(cursorModeAtom);
   const { pathname } = useLocation();
   return (
     <html
+      data-cursor-mode={
+        cursorMode === DEFAULT_CURSOR_MODE ? undefined : cursorMode
+      }
       lang={pathname.startsWith("/writing/cn/") ? "zh-CN" : "en"}
       suppressHydrationWarning
     >

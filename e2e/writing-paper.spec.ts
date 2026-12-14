@@ -63,24 +63,22 @@ for (const kind of ["about", "resume", "writing"] as const) {
     }
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    const start = await dialog
-      .locator("article p")
-      .first()
-      .evaluate((paragraph) => {
-        const walker = document.createTreeWalker(
-          paragraph,
-          NodeFilter.SHOW_TEXT
-        );
-        const text = walker.nextNode();
-        if (!text || (text.textContent?.length ?? 0) < 3) {
-          throw new Error("Reader paragraph has no selectable text");
-        }
-        const range = document.createRange();
-        range.setStart(text, 2);
-        range.setEnd(text, 3);
-        const bounds = range.getBoundingClientRect();
-        return { x: bounds.x, y: bounds.y + bounds.height / 2 };
-      });
+    const paragraph = dialog.locator("article p").first();
+    await expect(paragraph).toHaveCSS("cursor", "auto");
+    const readerLink = dialog.locator("article a[href]").first();
+    await expect(readerLink).toHaveCSS("cursor", "default");
+    const start = await paragraph.evaluate((element) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const text = walker.nextNode();
+      if (!text || (text.textContent?.length ?? 0) < 3) {
+        throw new Error("Reader paragraph has no selectable text");
+      }
+      const range = document.createRange();
+      range.setStart(text, 2);
+      range.setEnd(text, 3);
+      const bounds = range.getBoundingClientRect();
+      return { x: bounds.x, y: bounds.y + bounds.height / 2 };
+    });
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(5, start.y, { steps: 10 });
