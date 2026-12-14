@@ -28,7 +28,7 @@ export const writeShadowCaster = (
   const bottomZ = proxy.bottomZ + riseLift;
   const topZ = proxy.topZ + riseLift;
   const extraLift = proxy.extraLift + riseLift;
-  const glass = proxy.glass ? 1 : 0;
+  const flags = (proxy.glass ? 1 : 0) + (proxy.shape === "folder" ? 2 : 0);
   const hasExplicitCaustic =
     proxy.causticR !== undefined &&
     proxy.causticG !== undefined &&
@@ -84,12 +84,12 @@ export const writeShadowCaster = (
   data[base + 8] = bottomZ;
   data[base + 9] = topZ;
   data[base + 10] = extraLift;
-  data[base + 11] = glass;
+  data[base + 11] = flags;
   data[base + 12] = causticR;
   data[base + 13] = causticG;
   data[base + 14] = causticB;
   data[base + 15] = causticStrength;
-  return `${Math.round(cx * 4)},${Math.round(cy * 4)},${Math.round(halfW * 4)},${Math.round(halfH * 4)},${Math.round(cosA * 100)},${Math.round(bottomZ * 4)},${Math.round(topZ * 4)},${Math.round(depthOpacity * 100)},${glass},${Math.round(causticR * 255)},${Math.round(causticG * 255)},${Math.round(causticB * 255)};`;
+  return `${Math.round(cx * 4)},${Math.round(cy * 4)},${Math.round(halfW * 4)},${Math.round(halfH * 4)},${Math.round(cosA * 100)},${Math.round(bottomZ * 4)},${Math.round(topZ * 4)},${Math.round(depthOpacity * 100)},${flags},${Math.round(causticR * 255)},${Math.round(causticG * 255)},${Math.round(causticB * 255)};`;
 };
 
 export const writeShadowHeader = (

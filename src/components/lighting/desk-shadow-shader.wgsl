@@ -15,7 +15,7 @@ struct DeskCaster {
   box: vec4f,
   // xy: orientation (cosA, sinA), z: corner radius in screen px, w: opacity * depth.
   axes: vec4f,
-  // x: bottomZ, y: topZ, z: extraLift (above rest, for contact fade), w: glass (0 opaque, 1 frosted glass).
+  // x: bottomZ, y: topZ, z: extraLift (above rest), w: flags (1 glass, 2 folder).
   heights: vec4f,
   // xyz: backlit caustic sRGB tint (0..1), w: caustic strength (0 = none, 1 = active).
   caustic: vec4f,
@@ -240,7 +240,9 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let centerDist = length(caster.box.xy - lamp.xy);
     let falloff = 1.0 / (1.0 + pow(centerDist / max(falloffSpan, 1.0), 2.0));
     let rawOpacity = (0.1 + 0.16 * falloff) / (1.0 + hTop * 0.008) * mix(1.0, 2.35, nocturne);
-    let isGlass = caster.heights.w > 0.5;
+    let flags = u32(caster.heights.w);
+    let isGlass = (flags & 1u) != 0u;
+    let isFolder = (flags & 2u) != 0u;
 
     var cov = shadowCoverageAt(p, lamp, caster, hTop, maxReachMult, nocturne);
     if (hTop - hBottom > 4.0 * scale) {
@@ -254,8 +256,8 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
 
     // Subtle ambient contact shadow under the caster's footprint.
     let extraLift = max(caster.heights.z, 0.0);
-    let contactBlur = (CONTACT_BLUR + extraLift * CONTACT_SPREAD) * scale;
-    let contactAlpha = CONTACT_OPACITY * mix(1.0, 2.8, nocturne) * exp(-extraLift * CONTACT_FADE) * min(caster.axes.w, 1.0);
+    let contactBlur = (select(CONTACT_BLUR, 1.2, isFolder) + extraLift * CONTACT_SPREAD) * scale;
+    let contactAlpha = select(CONTACT_OPACITY, 0.12, isFolder) * mix(1.0, 2.8, nocturne) * exp(-extraLift * CONTACT_FADE) * min(caster.axes.w, 1.0);
     var contactShadow = 0.0;
     if (contactAlpha > 0.003) {
       contactShadow = casterCoverage(p, caster, max(contactBlur, 1.0)) * contactAlpha;

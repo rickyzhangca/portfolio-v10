@@ -16,8 +16,8 @@ export const LAMP_SHADOW_ATTRIBUTE = "data-lamp-shadow";
 export const LAMP_CONTACT_ATTRIBUTE = "data-lamp-contact";
 
 /**
- * Multiplies a caster's lamp shadow opacity: heavy, dark objects (folders)
- * read as thin as a sheet of paper at the shared strength. 1 when absent.
+ * Multiplies a caster's lamp shadow opacity. Values below 1 scale the
+ * caster opacity before the intensity floor. Defaults to 1.
  */
 export const LAMP_DEPTH_ATTRIBUTE = "data-lamp-depth";
 
@@ -58,12 +58,7 @@ export const LAMP_GLASS_ATTRIBUTE = "data-lamp-glass";
 
 /** Lamp shadow opacity multipliers for DOM casters. */
 export const LAMP_DEPTH = {
-  /**
-   * Folder covers: dark boards with papers inside. Raising their lift
-   * instead spread the same darkness thinner, so the shadow next to the
-   * cover got lighter; deepening it keeps its shape and reads ~40% darker.
-   */
-  folder: 1.6,
+  folder: 0.85,
   paper: 0.46,
 } as const;
 
@@ -75,6 +70,7 @@ export const LAMP_LIFT = {
   dragged: 28,
   /** Papers tucked in a closed folder lie almost flat. */
   flatPaper: 1,
+  folder: 4,
   /** The swag bag: a pouch of stickers, a few px thick when packed. */
   bag: 6,
   /** A folder's back panel lies on the desk under its papers. */

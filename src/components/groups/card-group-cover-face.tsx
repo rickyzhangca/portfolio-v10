@@ -85,7 +85,7 @@ export function StackCoverFace({
           ? ""
           : undefined
       }
-      data-lamp-shadow={isDragged ? LAMP_LIFT.dragged : LAMP_LIFT.card}
+      data-lamp-shadow={isDragged ? LAMP_LIFT.dragged : LAMP_LIFT.folder}
       data-lamp-shape="folder"
       // The scene's entrance moves the whole item; see canvas-item.
       initial={false}

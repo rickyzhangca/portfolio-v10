@@ -50,12 +50,14 @@ test("a neighbouring glass folder shades About regardless of drag order", async 
     await park();
     await expect.poll(async () => (await bounds(item)).x).toBeCloseTo(x, 0);
   };
+  // The low folder casts only a narrow strip across the 4px gap.
+  const edgeWidth = 2;
   const edge = async () => {
     const bytes = await page.screenshot({
       clip: {
         height: 210,
-        width: 10,
-        x: origin.x + origin.width - 10,
+        width: edgeWidth,
+        x: origin.x + origin.width - edgeWidth,
         y: origin.y + 55,
       },
     });

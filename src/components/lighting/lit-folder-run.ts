@@ -84,7 +84,7 @@ export const startLitFolder = ({
     const caster = element.closest<HTMLElement>(`[${LAMP_SHADOW_ATTRIBUTE}]`);
     const base = caster
       ? (Number(caster.getAttribute(LAMP_SHADOW_ATTRIBUTE)) || 0) + 3
-      : LAMP_LIFT.card + 3;
+      : LAMP_LIFT.folder + 3;
     return getLiveCasterHeight(caster, base);
   };
 
