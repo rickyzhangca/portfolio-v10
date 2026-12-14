@@ -1,15 +1,21 @@
-import { XIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useLayoutEffect, useRef } from "react";
+import {
+  READER_BACK_BUTTON_CLASS,
+  READER_GLASS_MATERIAL,
+} from "@/components/documents/reader-toolbar";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { tw } from "@/lib/utils";
 
 /**
- * The Close pill ignores clicks this soon after it appears: the tap that
- * opened a folder low on the screen is replayed as a click where the pill
+ * The Close button ignores clicks this soon after it appears: the tap that
+ * opened a folder low on the screen is replayed as a click where the button
  * now sits, and closed the folder 13ms after it opened.
  */
 const CLOSE_GHOST_CLICK_MS = 350;
 
-/** Ignores the replayed tap that opened the item the Close pill now covers. */
+/** Ignores the replayed tap that opened the item the Close button now covers. */
 export const useCloseButton = (
   showCloseButton: boolean,
   closeActive: () => void
@@ -29,7 +35,10 @@ export const useCloseButton = (
   return handleCloseClick;
 };
 
-/** The phone's Close pill, shown while a stack or a focused card is open. */
+/**
+ * The phone's Close button, shown while a stack or a focused card is open:
+ * the readers' round glass back button, in the same place at the foot.
+ */
 export const renderCloseButton = (
   showCloseButton: boolean,
   onClick: () => void
@@ -38,20 +47,21 @@ export const renderCloseButton = (
     {showCloseButton ? (
       <motion.div
         animate={{ opacity: 1, y: 0 }}
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center"
+        className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center"
         exit={{ opacity: 0, y: 16 }}
         initial={{ opacity: 0, y: 16 }}
         key="close"
       >
-        <button
-          className="active:bg-foreground1 pointer-events-auto flex items-center gap-2 rounded-full bg-[color-mix(in_oklab,rgb(38_37_31/0.8),rgb(26_32_44/0.9)_var(--night-amount))] px-5 py-3.5 font-medium text-[color-mix(in_oklab,#fff,#eaeef5_var(--night-amount))] shadow-lg ring-1 ring-[rgb(255_255_255/calc(0.15*var(--night)))] backdrop-blur"
+        <GlassButton
+          aria-label="Close"
+          className={tw("pointer-events-auto", READER_BACK_BUTTON_CLASS)}
           data-no-collapse
+          material={READER_GLASS_MATERIAL}
           onClick={onClick}
           type="button"
         >
-          <XIcon size={16} weight="bold" />
-          Close
-        </button>
+          <ArrowLeftIcon weight="bold" />
+        </GlassButton>
       </motion.div>
     ) : null}
   </AnimatePresence>
