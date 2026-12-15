@@ -55,15 +55,15 @@ export const useCanvasScene = (initialItems: CanvasItem[]) => {
     getPanBounds
   );
 
-  const { entrance, entranceDelays, handleLampShadowsCast, shadowHostRef } =
-    useCanvasLampEntrance({
-      baselineItems,
-      containerRef: viewport.containerRef,
-      isLampOn,
-      layout,
-      lightingMode,
-      onCanvasEntrance: session.onCanvasEntrance,
-    });
+  const lamp = useCanvasLampEntrance({
+    baselineItems,
+    containerRef: viewport.containerRef,
+    isLampOn,
+    layout,
+    lightingMode,
+    onCanvasEntrance: session.onCanvasEntrance,
+  });
+  const { entrance } = lamp;
   const DocumentModals = useDocumentModals(
     activeDocument,
     session.articleOpen,
@@ -168,10 +168,8 @@ export const useCanvasScene = (initialItems: CanvasItem[]) => {
     activeItem: readerItemId ? state.items.get(readerItemId) : undefined,
     controlsHidden,
     DocumentModals,
-    entrance,
-    entranceDelays,
+    ...lamp,
     handleCloseClick,
-    handleLampShadowsCast,
     handleTransform,
     interaction,
     isContentOpen,
@@ -189,7 +187,6 @@ export const useCanvasScene = (initialItems: CanvasItem[]) => {
     registerDofBackdrop,
     repulsion,
     session,
-    shadowHostRef,
     showCloseButton,
     state,
     toolbarHiddenBy,

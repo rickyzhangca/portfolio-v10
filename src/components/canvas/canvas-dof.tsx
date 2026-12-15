@@ -77,17 +77,14 @@ export const useDofBackdrops = (
 };
 
 interface DofOverlaysOptions {
-  /**
-   * Phones keep the vignette but blur nothing: an opened stack fills the
-   * screen, so the blur showed only at its edges, while a viewport-sized
-   * backdrop filter that follows the camera was blurred again every frame of
-   * the opening and closing, and stayed under the reader's opaque backdrop.
-   */
-  compact: boolean;
   focusedItemId: string | null;
   isLampOn: boolean;
   items: ReadonlyMap<string, CanvasItem>;
   lightingMode: LightingMode;
+  /**
+   * Touch desks keep the vignette without re-blurring the viewport each frame.
+   */
+  lightweight: boolean;
   overlays: string[];
   registerDofBackdrop: (
     element: HTMLDivElement | null
@@ -97,7 +94,7 @@ interface DofOverlaysOptions {
 
 /** One optical DOF layer per open folder or focused item. */
 export const renderDofOverlays = ({
-  compact,
+  lightweight,
   focusedItemId,
   isLampOn,
   items,
@@ -135,7 +132,7 @@ export const renderDofOverlays = ({
         animate={{ opacity: 1 }}
         className={tw(
           "pointer-events-auto absolute top-0 left-0 cursor-pointer",
-          compact
+          lightweight
             ? "will-change-[opacity]"
             : "will-change-[backdrop-filter,opacity]"
         )}
@@ -148,7 +145,7 @@ export const renderDofOverlays = ({
         key={`dof-${id}`}
         ref={registerDofBackdrop}
         style={{
-          backdropFilter: compact
+          backdropFilter: lightweight
             ? undefined
             : `blur(${blurPx}px) contrast(1.02) saturate(1.03)`,
           background: vignette,

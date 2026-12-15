@@ -62,7 +62,8 @@ export const test = base.extend<E2EOptions>({
               (trackedWindow.__e2eVisualMutationCount ?? 0) + 1;
           }
         });
-        observer.observe(document.documentElement, {
+        // WebKit can run init scripts before the root element exists.
+        observer.observe(document.documentElement ?? document, {
           attributeFilter: ["style"],
           attributes: true,
           childList: true,

@@ -11,6 +11,24 @@ import {
 describe("lamp rig and entrance", () => {
   setupLampTests();
 
+  it("leaves the lamp still during touch pans but follows a mouse", () => {
+    lamp.setLightingMode("lamp");
+    cleanups.push(lamp.subscribeLamp(() => undefined));
+    settle();
+    const move = (pointerType: string) =>
+      window.dispatchEvent(
+        new PointerEvent("pointermove", {
+          clientX: 900,
+          clientY: 600,
+          pointerType,
+        })
+      );
+    move("touch");
+    expect(frames.size).toBe(0);
+    move("mouse");
+    expect(frames.size).toBe(1);
+  });
+
   it("eases into stationary Nocturne mode and ignores idle pointer moves once settled", () => {
     const observed: { x: number; y: number }[] = [];
     cleanups.push(

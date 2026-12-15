@@ -15,14 +15,14 @@ export const renderCanvasChrome = ({
   handleCloseClick,
   isContentOpen,
   isCoarsePointer,
-  layout,
+  lightweight,
   lightingMode,
   session,
   showCloseButton,
   toolbarHiddenBy,
 }: CanvasSceneState) => (
   <>
-    {layout.compact ? null : (
+    {lightweight ? null : (
       <div
         className={tw(
           "canvas-entrance-chrome relative z-50",
@@ -46,10 +46,10 @@ export const renderCanvasChrome = ({
       </div>
     )}
     <CanvasExperienceNotice
-      compact={layout.compact}
       entrance={entrance}
       hidden={controlsHidden || session.timeMachineOpen === true}
       lightingMode={lightingMode}
+      lightweight={lightweight}
     />
     <CanvasCloseButton
       available={isCoarsePointer && entrance === "done"}

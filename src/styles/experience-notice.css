@@ -10,7 +10,7 @@
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
-  color: color-mix(in oklab, var(--foreground1) 55%, transparent);
+  color: color-mix(in oklab, var(--foreground1) 70%, transparent);
   text-align: center;
   letter-spacing: 0.01em;
   background: linear-gradient(
@@ -28,6 +28,13 @@
   );
   transition: opacity 300ms ease;
   animation: experience-notice-in 600ms ease-out backwards;
+}
+
+/* The wide desk can start just 32px below the notice. */
+@media (min-width: 640px) {
+  .experience-notice[data-experience-gap="mobile"] {
+    padding-bottom: 24px;
+  }
 }
 
 .experience-notice-hidden {

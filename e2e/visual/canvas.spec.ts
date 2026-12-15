@@ -19,6 +19,14 @@ test("captures the initial canvas", async ({ page }) => {
   await expectVisualSnapshot(page, "canvas-initial.png");
 });
 
+test.describe("tablet", () => {
+  test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
+
+  test("captures the lightweight tablet desk", async ({ page }) => {
+    await expectVisualSnapshot(page, "canvas-tablet.png");
+  });
+});
+
 test("captures the initial canvas with minimum start padding", async ({
   page,
 }) => {

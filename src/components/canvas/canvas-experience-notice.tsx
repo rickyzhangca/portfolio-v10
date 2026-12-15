@@ -1,40 +1,21 @@
 import { useEffect, useState } from "react";
-import { isDeskLampSupported } from "@/components/lighting/desk-lamp-support";
 import type { CanvasEntrancePhase } from "@/hooks/use-canvas-entrance";
 import type { LightingMode } from "@/lib/lamp-config";
 import { tw } from "@/lib/utils";
 
 /** What keeps this visit from the full desk, if anything. */
-export type ExperienceGap = "phone" | "browser" | "gpu";
+type ExperienceGap = "mobile" | "simplified";
 
 const NOTICES: Record<ExperienceGap, string> = {
-  browser: "Get the full experience in Chrome or Safari",
-  gpu: "Get the full experience with hardware acceleration on",
-  phone: "Get the full experience on desktop",
-};
-
-/**
- * The compact desk skips lighting. Elsewhere distinguish a missing WebGPU
- * API from an adapter or device that didn't start.
- */
-export const getExperienceGap = (
-  compact: boolean,
-  lightingMode: LightingMode
-): ExperienceGap | null => {
-  if (compact) {
-    return "phone";
-  }
-  if (lightingMode !== "off") {
-    return null;
-  }
-  return isDeskLampSupported() ? "gpu" : "browser";
+  mobile: "Get the full experience on desktop",
+  simplified: "You are viewing a simplified version",
 };
 
 interface ExperienceNoticeProps {
-  compact: boolean;
   entrance: CanvasEntrancePhase;
   hidden: boolean;
   lightingMode: LightingMode;
+  lightweight: boolean;
 }
 
 /**
@@ -44,7 +25,7 @@ interface ExperienceNoticeProps {
  * switched off later (the local debug switch) is a choice, not a gap.
  */
 export const CanvasExperienceNotice = ({
-  compact,
+  lightweight,
   entrance,
   hidden,
   lightingMode,
@@ -52,14 +33,16 @@ export const CanvasExperienceNotice = ({
   const [gap, setGap] = useState<ExperienceGap | null | undefined>();
   useEffect(() => {
     if (entrance !== "waiting" && gap === undefined) {
-      setGap(getExperienceGap(compact, lightingMode));
+      const fallback = lightweight ? "mobile" : "simplified";
+      setGap(lightingMode === "off" ? fallback : null);
     }
-  }, [compact, entrance, gap, lightingMode]);
+  }, [lightweight, entrance, gap, lightingMode]);
   if (!gap) {
     return null;
   }
   return (
     <div
+      aria-hidden={hidden}
       className={tw(
         "experience-notice pointer-events-none fixed inset-x-0 top-0 z-40",
         hidden && "experience-notice-hidden"

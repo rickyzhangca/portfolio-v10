@@ -60,6 +60,7 @@ Use the local pnpm 12.11.2 and its shared store, not a separate pnpm version.
 5. A new feature or state gets a visual state in `e2e/visual/` (and a behavioural spec in `e2e/` for its interactions) in the same change.
 
 ## Canvas ownership and regression gates
+- Touch-first tablets keep the wide scene but share the phone's lightweight rendering (`data-lightweight`, not `data-compact`, including `renderDofOverlays({ lightweight })`). See [desk-lamp.md](docs/desk-lamp.md) for the startup policy that supersedes the non-compact probe rule below. Run `pnpm test:e2e e2e/tablet.spec.ts --project=desktop --project=webkit-desktop --workers=1` after a build.
 - `initialItems` is a mount-time scene baseline. Parent rerenders do not reload it; use a new React `key` to replace a scene. The canvas has no reset control; `resetItems` in `use-canvas-state` still returns to that baseline.
 - `use-canvas-state` owns committed item and viewport state; `use-canvas-viewport` owns the live transform, pending animation frames and settled commits (including reset and momentum).
 - `use-canvas-interactions` owns activation/close commands, stack pages and return positions. Canvas owns local documents; the persistent route session owns article selection. Background interaction locks derive from both and from canvas visibility.

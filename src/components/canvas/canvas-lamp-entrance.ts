@@ -21,6 +21,7 @@ import {
   useDefaultDeskLamp,
   useDeskLampProbe,
 } from "@/hooks/use-default-desk-lamp";
+import { isTouchDesk } from "@/hooks/use-touch-input";
 import { ENTRANCE_DURATION_MS, getEntranceDelays } from "@/lib/canvas-entrance";
 import type { CanvasLayout } from "@/lib/canvas-layout";
 import type { LightingMode } from "@/lib/lamp-config";
@@ -47,8 +48,9 @@ export const useCanvasLampEntrance = ({
   onCanvasEntrance,
 }: CanvasLampEntranceOptions) => {
   const [entranceDelays] = useState(() => getEntranceDelays(baselineItems));
-  // Phones have no controls to switch the lamp off, so it starts off there.
-  const probe = useDeskLampProbe(!layout.compact);
+  // Keep the renderer stable when a mouse connects during a touch session.
+  const [lightweight] = useState(() => layout.compact || isTouchDesk());
+  const probe = useDeskLampProbe(!lightweight);
   const [timedOut, setTimedOut] = useState(false);
   const lampProbe = timedOut ? "none" : probe;
   const setMode = useSetAtom(lightingModeAtom);
@@ -104,5 +106,11 @@ export const useCanvasLampEntrance = ({
       onCanvasEntrance?.();
     }
   }, [entrance, onCanvasEntrance]);
-  return { entrance, entranceDelays, handleLampShadowsCast, shadowHostRef };
+  return {
+    entrance,
+    entranceDelays,
+    handleLampShadowsCast,
+    lightweight,
+    shadowHostRef,
+  };
 };

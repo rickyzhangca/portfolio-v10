@@ -60,7 +60,7 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
     isCoarsePointer,
     isDragging,
     isLampOn,
-    layout,
+    lightweight,
     lightingMode,
     lockAxisX,
     overlays,
@@ -73,8 +73,8 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
     <LayoutGroup>
       <div
         className="relative h-full w-full overflow-clip"
-        data-compact={layout.compact ? "" : undefined}
         data-entrance={entrance === "done" ? undefined : entrance}
+        data-lightweight={lightweight ? "" : undefined}
         onPointerDownCapture={interaction.cancelPendingPan}
         onWheelCapture={interaction.cancelPendingPan}
         ref={viewport.containerRef}
@@ -125,7 +125,7 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
                 </CanvasEntranceSettledContext.Provider>
                 <AnimatePresence>
                   {renderDofOverlays({
-                    compact: layout.compact,
+                    lightweight,
                     focusedItemId: state.focusedItemId,
                     isLampOn,
                     items: state.items,

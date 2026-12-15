@@ -1,4 +1,7 @@
-import { COMPACT_VIEWPORT_MAX_WIDTH_PX } from "@/lib/canvas-layout";
+import {
+  COARSE_POINTER_QUERY,
+  COMPACT_VIEWPORT_MAX_WIDTH_PX,
+} from "@/lib/canvas-layout";
 import {
   COLOR_SCHEME_STORAGE_KEY,
   DARK_SCHEME_QUERY,
@@ -12,7 +15,9 @@ export const CSS_LAYER_ORDER = "@layer theme, base, components, utilities;";
 export const NOCTURNE_FIRST_PAINT = `(() => {
   const path = location.pathname.replace(/\\/$/, "");
   if ((path !== "" && path !== "/toronto") ||
-      innerWidth < ${COMPACT_VIEWPORT_MAX_WIDTH_PX} || typeof navigator.gpu?.requestAdapter !== "function") return;
+      innerWidth < ${COMPACT_VIEWPORT_MAX_WIDTH_PX} || typeof navigator.gpu?.requestAdapter !== "function" ||
+      matchMedia(${JSON.stringify(COARSE_POINTER_QUERY)}).matches ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return;
   let scheme;
   try {
     scheme = JSON.parse(localStorage.getItem(${JSON.stringify(COLOR_SCHEME_STORAGE_KEY)}));

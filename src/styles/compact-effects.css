@@ -1,7 +1,5 @@
 /*
- * Phones (`data-compact` on the canvas): cheaper ways to draw what the desk
- * draws with filters. Phones never run the lamp, so nothing rewrites these
- * shadows there.
+ * Phones and tablets keep shadows on the same moving layers as their cards.
  *
  * Papers are opaque rounded rectangles, where a box-shadow casts the same
  * shadow as the drop-shadow filter without an offscreen filter pass:
@@ -11,12 +9,12 @@
  * tucked in a folder (1) keep their two shadows. In Chromium with software
  * compositing, the filters took half the raster time of opening a folder.
  */
-[data-compact] [data-paper-surface] {
+[data-lightweight] [data-paper-surface] {
   box-shadow: 0 16px 32px rgb(0 0 0 / 0.12);
   filter: none;
   transition-property: box-shadow, background-color;
 }
-[data-compact] [data-paper-surface][data-lamp-shadow="1"] {
+[data-lightweight] [data-paper-surface][data-lamp-shadow="1"] {
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.06);
 }
 
@@ -28,10 +26,10 @@
  * outline's 240 units, with its 2.5px spine and 4.5px die-cut corners; see
  * `folder-shape.ts`) that turns with it.
  */
-[data-compact] [data-lamp-shape="folder"] {
+[data-lightweight] [data-lamp-shape="folder"] {
   filter: none;
 }
-[data-compact] [data-folder-open]::before {
+[data-lightweight] [data-folder-open]::before {
   position: absolute;
   inset: 0 calc(100% * 5 / 240) 0 0;
   pointer-events: none;
@@ -48,11 +46,11 @@
  * (`PRINT_SHADOW` in `project-card.tsx`), each body casts a box-shadow from
  * a pseudo-element under both, in the print's isolated group.
  */
-[data-compact] .print-drop-shadow {
+[data-lightweight] .print-drop-shadow {
   filter: none;
 }
-[data-compact] .print-drop-shadow > * > .no-pan::before,
-[data-compact] .print-drop-shadow > .no-pan::before {
+[data-lightweight] .print-drop-shadow > * > .no-pan::before,
+[data-lightweight] .print-drop-shadow > .no-pan::before {
   position: absolute;
   inset: 0;
   z-index: -10;

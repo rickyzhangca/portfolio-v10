@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { COARSE_POINTER_QUERY } from "@/lib/canvas-layout";
 
 /** How long after a touch pointer ends that mouse events count as its echo. */
 export const SYNTHETIC_MOUSE_WINDOW_MS = 1000;
@@ -89,7 +90,10 @@ export const useIgnoreSyntheticMouseEvents = () => {
   }, []);
 };
 
-const COARSE_POINTER_QUERY = "(pointer: coarse)";
+// iPadOS can report a Mac with a fine pointer when a trackpad is attached.
+export const isTouchDesk = () =>
+  window.matchMedia?.(COARSE_POINTER_QUERY).matches ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 /** True when the primary input is a finger: swipes should pan, not drag cards. */
 export const useCoarsePointer = () => {

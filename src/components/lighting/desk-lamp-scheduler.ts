@@ -83,6 +83,9 @@ state.wake = wakeLamp;
 state.cancel = cancelScheduledFrame;
 
 const handlePointerMove = (event: PointerEvent) => {
+  if (event.pointerType === "touch") {
+    return;
+  }
   if (
     !state.target &&
     hasListeners() &&

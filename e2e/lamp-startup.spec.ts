@@ -74,6 +74,9 @@ test("a stalled device falls back before showing the desk", async ({
   await waitForCanvasEntrance(page);
   await expect(room).not.toBeAttached();
   await expect(page.locator("html")).toHaveAttribute("data-lighting", "off");
+  await expect(page.getByRole("note")).toHaveText(
+    "You are viewing a simplified version"
+  );
 });
 
 test("visible textures start before the lamp module arrives and share DOM image requests", async ({

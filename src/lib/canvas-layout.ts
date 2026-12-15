@@ -1,5 +1,6 @@
 /** Matches Tailwind's `sm` breakpoint: below it the canvas uses the compact layout. */
 export const COMPACT_VIEWPORT_MAX_WIDTH_PX = 640;
+export const COARSE_POINTER_QUERY = "(pointer: coarse)";
 
 /** Gap between cards inside an expanded collection; mirrors DEFAULT_FAN_CONFIG. */
 const EXPANDED_GAP_PX = 18;

@@ -162,7 +162,9 @@ After the fixes the same flick redraws all 25 relit surfaces every frame, in thr
 
 ## Browser support and gating
 
-On non-compact layouts the desk lamp checks for `navigator.gpu.requestAdapter` and starts only if the probe returns an adapter. Browser names, client hints and touch support do not affect eligibility. Playwright's WebKit is not a stand-in for Safari here: it kept SVG masks that Safari drops, and it runs lamp mode at ~12fps while real Safari is smooth, so confirm Safari rendering and performance in Safari itself.
+Compact layouts and touch-first desks skip the lamp, its night first paint and toolbar. A coarse primary pointer or a multi-touch `MacIntel` device (iPadOS with a trackpad) selects the lightweight renderer at mount. Keep `root-first-paint.ts` in sync with `isTouchDesk`. Wide tablets retain the desktop layout, toys and independent GPU scenes, but use the same CSS shadows and vignette as phones so panning cannot leave a screen-space shadow plane behind. On hybrid desktops a touch move never steers the lamp.
+
+Other desks check for `navigator.gpu.requestAdapter` and start only if the probe returns an adapter. The notice describes a simplified desk without guessing why lighting failed. Playwright's WebKit is not a stand-in for Safari here: confirm performance and shadow alignment during swipes on a real iPad.
 
 WebKit keeps a 2D context's `filter` and reads it back but never blurs, so the folder relief and seam blur through `drawBlurred` in `folder-renderer.ts`, which probes once and falls back to an offset shadow (`shadowBlur` 2σ = Gaussian σ); never set `context.filter` directly for lit textures. Safari's canvas also drops SVG masks when it rasterizes a logo, so a cover whose logo SVG uses `<mask>` gives the lamp a bitmap through `litLogo` (`src/assets/logos/mintlify-lit.webp`): drawn by Chrome from the SVG at 252px (84px × `LOGO_DENSITY`), then `cwebp -q 90 -alpha_q 100 -m 6 -sharp_yuv`. resvg renders that logo's glass wrongly, so do not regenerate it with resvg; redo it when the SVG changes.
 
