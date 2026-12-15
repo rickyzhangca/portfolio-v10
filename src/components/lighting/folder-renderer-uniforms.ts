@@ -25,7 +25,6 @@ export interface FolderUniformContext {
   glows: readonly BoardGlow[];
   hasGridPattern: boolean;
   isArticleStack: boolean;
-  isTransmissive: boolean;
   lmMat: ReturnType<typeof computeLightmapColorMatrix>;
   logo: FolderLogoInput | null;
   logoFinish: (typeof LOGO_FINISHES)[CoverLogoFinish] | null;
@@ -42,7 +41,6 @@ export const packFolderUniforms = (
     glows,
     hasGridPattern,
     isArticleStack,
-    isTransmissive,
     lmMat,
     logo,
     logoFinish,
@@ -107,7 +105,7 @@ export const packFolderUniforms = (
     logoFinish?.metal ?? 0,
     logoFinish?.lightness ?? 0,
     // 40..43: optics
-    isTransmissive ? 1 : 0,
+    0,
     optics?.density ?? 0,
     optics?.maxFrostPx ?? 0,
     optics?.pipeGlow ?? 0,
@@ -164,13 +162,10 @@ export const createFolderUniformContext = ({
     SURFACE_MAX_SLOPE[material] + Math.abs(logoFinish?.relief ?? 0) * 1.1
   );
 
-  const isTransmissive = optics !== null;
-
   return {
     glows,
     hasGridPattern,
     isArticleStack,
-    isTransmissive,
     lmMat,
     logo,
     logoFinish,

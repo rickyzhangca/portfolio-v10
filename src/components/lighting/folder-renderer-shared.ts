@@ -60,24 +60,26 @@ export const getFolderOutline = async (size: {
   return texture;
 };
 
-export const getSharedResources = cachePerDevice(async (gpu) => {
-  const [module, frostMaps, frostPrt, frostLightmap, folioMaps] =
+const getModule = cachePerDevice(({ device }) =>
+  compileShader(device, shaderSource)
+);
+
+const getCommon = cachePerDevice(async (gpu) => {
+  const [{ value: module }, frostMaps, frostPrt, frostLightmap, folioMaps] =
     await Promise.all([
-      compileShader(gpu.device, shaderSource),
+      getModule(),
       loadStraightRgbaTexture(gpu.device, frostMapsUrl),
       loadPrtTexture(gpu.device, frostPrtUrl),
       loadStraightRgbaTexture(gpu.device, frostLightmapUrl),
       loadStraightRgbaTexture(gpu.device, folioMapsUrl),
     ]);
   const [
-    pipeline,
     bakePipeline,
     compositeInnerPipeline,
     blurHPipeline,
     blurVPipeline,
     gapPipeline,
   ] = await Promise.all([
-    createQuadPipeline(gpu, module),
     createPassPipeline(gpu.device, module, "fsBake"),
     createPassPipeline(gpu.device, module, "fsCompositeInner"),
     createPassPipeline(gpu.device, module, "fsBlurH"),
@@ -98,7 +100,6 @@ export const getSharedResources = cachePerDevice(async (gpu) => {
     frostLightmap,
     frostMaps,
     frostPrt,
-    pipeline,
     getFrostGap: createFrostGapCache(
       gpu.device,
       gapPipeline,
@@ -108,3 +109,20 @@ export const getSharedResources = cachePerDevice(async (gpu) => {
     sampler,
   };
 });
+
+const forMaterial = (transmissive: boolean) =>
+  cachePerDevice(async (gpu) => {
+    const [{ value: common }, pipeline] = await Promise.all([
+      getCommon(),
+      getModule().then(({ value }) =>
+        createQuadPipeline(gpu, value, { TRANSMISSIVE: Number(transmissive) })
+      ),
+    ]);
+    return { ...common, pipeline };
+  });
+
+const getSleeve = forMaterial(true);
+const getFolio = forMaterial(false);
+
+export const getSharedResources = (transmissive: boolean) =>
+  transmissive ? getSleeve() : getFolio();

@@ -20,7 +20,7 @@ import { oakAlbedo, oakCoordinates, oakRoomUV, oakWorld } from "./oak-coordinate
 // V4 Live-Synchronized 4-Pass Separable-Gaussian Optical Pocket & 3-Channel
 // Chromatic `步光` Folder Shader (Desk Lamp + Nocturne Backlit Mode).
 //
-// Pipeline for transmissive frosted sleeves (`folder.optics.x > 0.5`):
+// Pipeline for transmissive frosted sleeves (`TRANSMISSIVE`):
 //   Pass 1 (`fsCompositeInner` -> 480×680 `innerRawTex`):
 //     Desk bg + translucent back cover
 //     + live DOM-synchronized Cards 2 -> 1 -> 0 via exact inverse 2×3 matrices.
@@ -37,8 +37,8 @@ import { oakAlbedo, oakCoordinates, oakRoomUV, oakWorld } from "./oak-coordinate
 //     subpixel hairlines (`x = 1.35 / 10.8 / 20.4` + cut rims), and per-device-pixel
 //     integer-hash micro-bead polymer grain.
 //
-// Preserves the opaque folio fallback branch (`folder.optics.x <= 0.5`) for any
-// folder rendered without `optics`.
+// Folders without optics use the opaque folio pipeline.
+override TRANSMISSIVE: bool = false;
 
 struct Folder {
   // 0..3: xy: size in local px (240, 340), z: intensity (0..1), w: surface id.
@@ -61,7 +61,7 @@ struct Folder {
   effects: vec4f,
   // 36..39: x: board glow response, y: logo glow, z: logo metal (hot-foil), w: logo lightness (deboss).
   response: vec4f,
-  // 40..43: x: isTransmissive (0 opaque, 1 frosted), y: optical density, z: maxFrostPx, w: pipeGlow.
+  // 40..43: x: reserved, y: optical density, z: maxFrostPx, w: pipeGlow.
   optics: vec4f,
   // 44..47: rgb: true sRGB polymer tint, w: nocturneGlow multiplier (0..2).
   opticTint: vec4f,
@@ -770,7 +770,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   // =========================================================================
   // FAMILY 1: V4 TRANSLUCENT FROSTED POLYPROPYLENE SLEEVES (ALL 6 FOLDERS)
   // =========================================================================
-  if (folder.optics.x > 0.5) {
+  if (TRANSMISSIVE) {
     let localP = p * vec2f(240.0 / max(size.x, 1.0), 340.0 / max(size.y, 1.0));
     let airGap = structTex.b;
     let thickness = structTex.a;
@@ -898,14 +898,21 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     var rgb = toSrgb(layered);
 
     // Gentle incidence modulation (0.88..1.08 in Light Mode; cohesive studio depth in Nocturne).
-    let rigLit = evalNocturneIrradiance(p, zrCover, n, v, folder.rig, 0.32, vec3f(0.04), rShadow.direct);
+    var nocturneIncidence = 0.0;
+    var stripSpec = 0.0;
+    var sbMask = 0.0;
+    if (nocturne > 0.0) {
+      let rigLit = evalNocturneIrradiance(p, zrCover, n, v, folder.rig, 0.32, vec3f(0.04), rShadow.direct);
+      nocturneIncidence = mix(
+        0.60,
+        0.86,
+        clamp(dot(rigLit.diffuse, vec3f(0.3333)) * 1.55, 0.0, 1.0),
+      );
+      stripSpec = dot(rigLit.specular, vec3f(0.3333));
+      sbMask = evalStudioSoftboxDir(n, v, folder.rig.softbox.xyz, 0.30);
+    }
     let ndlLamp = max(dot(n, lLamp), 0.0);
     let lampIncidence = mix(0.88, 1.08, clamp(0.32 + 0.68 * ndlLamp * lampFalloff * rShadow.direct, 0.0, 1.0));
-    let nocturneIncidence = mix(
-      0.60,
-      0.86,
-      clamp(dot(rigLit.diffuse, vec3f(0.3333)) * 1.55, 0.0, 1.0),
-    );
     let incidence = mix(1.0, mix(lampIncidence, nocturneIncidence, nocturne), intensity);
     rgb *= incidence * (1.0 - rShadow.alpha * 0.45 * intensity);
 
@@ -945,8 +952,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let fresnelV = rigPow5(1.0 - max(dot(n, v), 0.0));
     let lampSpec = (pow(nhLamp, 14.0) * 0.065 + pow(nhLamp, 48.0) * 0.025)
       * lampFalloff * rShadow.direct * (1.0 - nocturne);
-    let sbMask = evalStudioSoftboxDir(n, v, folder.rig.softbox.xyz, 0.30);
-    let nocturneSpec = (dot(rigLit.specular, vec3f(0.3333)) * 0.55 + sbMask * 0.065 * (0.45 + 0.55 * rShadow.direct))
+    let nocturneSpec = (stripSpec * 0.55 + sbMask * 0.065 * (0.45 + 0.55 * rShadow.direct))
       * nocturne;
     // The bending hinge sweeps its normal through every angle between flat and
     // θ, so some line along it always mirrors the lamp: a travelling sheen.
@@ -1072,7 +1078,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
           let goldSpec = vec3f(1.0, 0.94, 0.76)
             * (
               (pow(nhLamp, 24.0) * 0.55 + pow(nhLamp, 140.0) * 0.65) * lampFalloff * (1.0 - nocturne)
-              + (dot(rigLit.specular, vec3f(0.3333)) * 2.2 + sbMask * 0.48) * nocturne
+              + (stripSpec * 2.2 + sbMask * 0.48) * nocturne
             ) * rShadow.direct;
           rgb = mix(rgb, clamp(goldLit + goldSpec, vec3f(0.0), vec3f(1.0)), mark.a * 0.94);
         } else if (folder.response.y > 0.5) {
@@ -1083,7 +1089,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
           let leafSpec = mix(markColor, vec3f(1.0), 0.65)
             * (
               pow(nhLamp, 140.0) * 0.4 * (1.0 + fresnelV) * lampFalloff * (1.0 - nocturne)
-              + (dot(rigLit.specular, vec3f(0.3333)) + sbMask * 0.12) * nocturne
+              + (stripSpec + sbMask * 0.12) * nocturne
             ) * rShadow.direct;
           rgb = mix(rgb, clamp(leafLit + leafSpec, vec3f(0.0), vec3f(1.0)), mark.a);
         } else if (folder.logoFinish.y > 0.35) {
@@ -1104,7 +1110,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
           let silverSpec = vec3f(0.96, 0.98, 1.0) * foilTone
             * (
               (pow(nhLamp, 16.0) * 0.30 + pow(nhLamp, 90.0) * 0.45) * lampFalloff * (1.0 - nocturne)
-              + (dot(rigLit.specular, vec3f(0.3333)) * 1.9 + sbMask * 0.38) * nocturne
+              + (stripSpec * 1.9 + sbMask * 0.38) * nocturne
             ) * rShadow.direct;
           rgb = mix(rgb, clamp(silverLit + silverSpec, vec3f(0.0), vec3f(1.0)), mark.a * 0.92);
         } else {

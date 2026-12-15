@@ -72,6 +72,10 @@ test("same-size sleeves share one frost gap while their cards move", async ({
     ) {
       const pipeline = await createRenderPipelineAsync.call(this, descriptor);
       const name = descriptor.fragment?.entryPoint;
+      const sleeve = descriptor.fragment?.constants?.TRANSMISSIVE;
+      if (sleeve !== undefined) {
+        performance.mark(sleeve ? "sleeve-pipeline" : "folio-pipeline");
+      }
       if (name === "fsFrostGap" || name === "fsCompositeInner") {
         entries.set(pipeline, name);
       }
@@ -93,6 +97,8 @@ test("same-size sleeves share one frost gap while their cards move", async ({
   const initial = await count("fsCompositeInner");
   expect(initial).toBeGreaterThan(1);
   expect(await count("fsFrostGap")).toBe(1);
+  expect(await count("sleeve-pipeline")).toBe(1);
+  expect(await count("folio-pipeline")).toBe(0);
   await page.getByRole("button", { name: "Toggle GitHub" }).press("Enter");
   await expect
     .poll(() => count("fsCompositeInner"))

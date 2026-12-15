@@ -68,13 +68,18 @@ export const compileShader = async (device: GPUDevice, code: string) => {
  * main thread, which also composites the page, so every surface switching on
  * with the lamp froze the screen while it compiled.
  */
-export const createQuadPipeline = (gpu: Gpu, module: GPUShaderModule) => {
+export const createQuadPipeline = (
+  gpu: Gpu,
+  module: GPUShaderModule,
+  constants?: GPUProgrammableStage["constants"]
+) => {
   const blend: GPUBlendComponent = {
     dstFactor: "one-minus-src-alpha",
     srcFactor: "one",
   };
   return gpu.device.createRenderPipelineAsync({
     fragment: {
+      constants,
       entryPoint: "fs",
       module,
       targets: [{ blend: { alpha: blend, color: blend }, format: gpu.format }],

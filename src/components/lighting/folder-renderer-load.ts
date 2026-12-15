@@ -34,7 +34,7 @@ export const loadFolderTextures = async ({
 }) => {
   const [shared, outline, logoBitmap, seamBitmap, glowBitmap, cardBitmaps] =
     await Promise.all([
-      getSharedResources(),
+      getSharedResources(isTransmissive),
       getFolderOutline(size),
       logo ? rasterizeLogo(logo) : Promise.resolve(null),
       material === "leather" ? rasterizeSeam(size) : Promise.resolve(null),

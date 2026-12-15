@@ -15,6 +15,8 @@ Read this before changing the desk lamp (`desk-lamp.ts`, `DeskLampRoom`), lit su
 
 ### Desktop lighting
 
+The folder main pass specializes `TRANSMISSIVE` at pipeline creation from the presence of optics, not the material name (the glass sleeve has optics too). All six sleeves share one pipeline. Only attaching an opaque folio compiles the other variant. At exactly zero night mix the sleeve skips the strip irradiance and softbox; every nonzero mix still evaluates both for the full transition.
+
 `fsFrostGap` averages the structural map's 5 × 5 air-gap samples once at the blur grid resolution. The two blur passes read the same pixel with `textureLoad` and still apply each sleeve's own maximum radius. The device shares one `r32float` target per grid (326,400 bytes at 240 × 340); a different local size on that grid requires a new bake before blurring. Card motion, lighting and stock changes do not affect the gap. Opaque folders allocate no gap target.
 
 Each frosted folder keeps its last blurred pocket in the existing `innerBlurTex`. `createPocketTracker` compares the packed inputs to `fsCompositeInner`, `fsBlurH` and `fsBlurV` with the last encoded pocket, not the last DOM poll. Moving the lamp or a shadow only redraws `fs`. Card transforms and opacity, night mix, size, optical settings and the oak stock binding or world coordinates invalidate the pocket. Keep `POCKET_INPUTS` in sync with those three shader entries. A settled `pnpm profile:gpu` lamp sweep should show folder `fs` draws without the three pocket passes.
