@@ -61,6 +61,45 @@ test("a cold GPU lights the desk before the wave", async ({ page }) => {
   expect(rendererRequests).toEqual([]);
 });
 
+test("same-size sleeves share one frost gap while their cards move", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const entries = new WeakMap<GPURenderPipeline, string>();
+    const { createRenderPipelineAsync } = GPUDevice.prototype;
+    GPUDevice.prototype.createRenderPipelineAsync = async function (
+      descriptor
+    ) {
+      const pipeline = await createRenderPipelineAsync.call(this, descriptor);
+      const name = descriptor.fragment?.entryPoint;
+      if (name === "fsFrostGap" || name === "fsCompositeInner") {
+        entries.set(pipeline, name);
+      }
+      return pipeline;
+    };
+    const { setPipeline } = GPURenderPassEncoder.prototype;
+    GPURenderPassEncoder.prototype.setPipeline = function (pipeline) {
+      const name = entries.get(pipeline);
+      if (name) {
+        performance.mark(name);
+      }
+      setPipeline.call(this, pipeline);
+    };
+  });
+  const count = (name: string) =>
+    page.evaluate((key) => performance.getEntriesByName(key).length, name);
+  await page.goto("/");
+  await waitForCanvasEntrance(page);
+  const initial = await count("fsCompositeInner");
+  expect(initial).toBeGreaterThan(1);
+  expect(await count("fsFrostGap")).toBe(1);
+  await page.getByRole("button", { name: "Toggle GitHub" }).press("Enter");
+  await expect
+    .poll(() => count("fsCompositeInner"))
+    .toBeGreaterThan(initial + 2);
+  expect(await count("fsFrostGap")).toBe(1);
+});
+
 test("a stalled device falls back before showing the desk", async ({
   page,
 }) => {

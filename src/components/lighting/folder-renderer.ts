@@ -76,6 +76,7 @@ export const attachFolder = async ({
     blurHBindGroup,
     blurVBindGroup,
     buffer,
+    gap,
     getPocket,
     innerBlurTex,
     innerBlurView,
@@ -166,11 +167,13 @@ export const attachFolder = async ({
 
       if (
         compositeInnerBindGroup &&
+        gap &&
         blurHBindGroup &&
         blurVBindGroup &&
         innerTempView &&
         pocket?.isStale(compositeInnerBindGroup)
       ) {
+        gap.prepare(encoder, frame);
         encodeInnerPasses(encoder, {
           blurHBindGroup,
           blurHPipeline,

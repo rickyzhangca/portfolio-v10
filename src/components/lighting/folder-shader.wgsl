@@ -106,6 +106,7 @@ fn outlinePair(i: u32) -> vec4f { return folder.outlines[i]; }
 @group(0) @binding(13) var innerBlurMap: texture_2d<f32>;
 @group(0) @binding(14) var oakStock: texture_2d<f32>;
 @group(0) @binding(15) var oakRoom: texture_2d<f32>;
+@group(0) @binding(16) var frostGap: texture_2d<f32>;
 
 struct VertexOut {
   @builtin(position) position: vec4f,
@@ -541,7 +542,10 @@ const FROST_GAP_REACH = 36.0;
  * ±36px first; a single blur level crossfaded with the sharp papers there
  * read as a sharp image ghosting into a blurred one.
  */
-fn frostSigmaAt(uv: vec2f, size: vec2f) -> f32 {
+@fragment
+fn fsFrostGap(in: VertexOut) -> @location(0) f32 {
+  let size = max(folderSize(), vec2f(1.0));
+  let uv = in.local / size;
   var gap = 0.0;
   for (var i = -2; i <= 2; i++) {
     for (var j = -2; j <= 2; j++) {
@@ -549,15 +553,19 @@ fn frostSigmaAt(uv: vec2f, size: vec2f) -> f32 {
       gap += textureSampleLevel(structMap, shapeSampler, clamp(uv + o, vec2f(0.0), vec2f(1.0)), 0.0).b;
     }
   }
-  gap /= 25.0;
-  return mix(FROST_CONTACT_SIGMA, max(folder.optics.z, FROST_CONTACT_SIGMA), smoothstep(0.0, 0.85, gap));
+  return smoothstep(0.0, 0.85, gap / 25.0);
+}
+
+fn frostSigmaAt(pixel: vec2f) -> f32 {
+  let gap = textureLoad(frostGap, vec2i(pixel), 0).r;
+  return mix(FROST_CONTACT_SIGMA, max(folder.optics.z, FROST_CONTACT_SIGMA), gap);
 }
 
 @fragment
 fn fsBlurH(in: VertexOut) -> @location(0) vec4f {
   let size = max(folderSize(), vec2f(1.0));
   let uv = in.local / size;
-  let sigma = frostSigmaAt(uv, size);
+  let sigma = frostSigmaAt(in.position.xy);
   return vec4f(evalSeparableGaussian(uv, vec2f(1.0 / size.x, 0.0), sigma), 1.0);
 }
 
@@ -565,7 +573,7 @@ fn fsBlurH(in: VertexOut) -> @location(0) vec4f {
 fn fsBlurV(in: VertexOut) -> @location(0) vec4f {
   let size = max(folderSize(), vec2f(1.0));
   let uv = in.local / size;
-  let sigma = frostSigmaAt(uv, size);
+  let sigma = frostSigmaAt(in.position.xy);
   return vec4f(evalSeparableGaussian(uv, vec2f(0.0, 1.0 / size.y), sigma), 1.0);
 }
 

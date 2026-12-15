@@ -40,6 +40,7 @@ export const createFolderTargets = ({
       frostLightmap,
       frostMaps,
       frostPrt,
+      getFrostGap,
       pipeline,
       sampler,
     },
@@ -117,27 +118,27 @@ export const createFolderTargets = ({
     : null;
 
   // The blur passes read the pocket's air gap to set their radius.
-  const frostMapsView = frostMaps.createView();
-  const blurHBindGroup = isTransmissive
+  const gap = isTransmissive ? getFrostGap(blurW, blurH, buffer) : null;
+  const blurHBindGroup = gap
     ? gpu.device.createBindGroup({
         entries: [
           { binding: 0, resource: { buffer } },
           { binding: 2, resource: sampler },
-          { binding: 7, resource: frostMapsView },
           { binding: 10, resource: innerRawView },
+          { binding: 16, resource: gap.view },
         ],
         layout: blurHPipeline.getBindGroupLayout(0),
       })
     : null;
 
   const blurVBindGroup =
-    isTransmissive && innerTempView
+    gap && innerTempView
       ? gpu.device.createBindGroup({
           entries: [
             { binding: 0, resource: { buffer } },
             { binding: 2, resource: sampler },
-            { binding: 7, resource: frostMapsView },
             { binding: 10, resource: innerTempView },
+            { binding: 16, resource: gap.view },
           ],
           layout: blurVPipeline.getBindGroupLayout(0),
         })
@@ -177,6 +178,7 @@ export const createFolderTargets = ({
     blurHBindGroup,
     blurVBindGroup,
     buffer,
+    gap,
     getPocket,
     innerBlurTex,
     innerBlurView,
