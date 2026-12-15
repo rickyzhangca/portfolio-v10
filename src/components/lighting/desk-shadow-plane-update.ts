@@ -8,6 +8,7 @@ import {
   isLampSceneHidden,
   wakeLamp,
 } from "./desk-lamp";
+import { WAVE } from "./desk-liquid";
 import { getDeskProxies } from "./desk-proxies";
 import {
   writeShadowCaster,
@@ -111,7 +112,7 @@ export const createShadowPlaneUpdate = ({
     let sig = `${pixelWidth}x${pixelHeight}|${Math.round(lamp.x * 2)},${Math.round(lamp.y * 2)},${Math.round(heightPx * 2)}|${Math.round(intensity * 100)}|${Math.round(nocturneMix * 1000)},${Math.round(nocturneGlow * 100)},${Math.round(nocturneAngleDeg * 10)}|${originSig}|${studioRig.renderPass}|${studioRig.stripTint.x.toFixed(3)},${studioRig.stripTint.y.toFixed(3)},${studioRig.stripTint.z.toFixed(3)}|`;
 
     if (oak) {
-      sig += `oak:${cameraScale}:${data[26]}:${data[27]}|`;
+      sig += `oak:${cameraScale}:${data[WAVE.progress]}:${data[WAVE.direction]}|`;
     }
     let anyEntranceActive = false;
     if (!hidden) {

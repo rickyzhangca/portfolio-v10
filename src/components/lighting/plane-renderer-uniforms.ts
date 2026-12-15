@@ -7,15 +7,13 @@ import {
   PLANE_WIDTH,
 } from "@/lib/origami-plane";
 import { packReceiverProxies, RECEIVER_PROXIES_FLOATS } from "./desk-proxies";
-import { packStudioRig, STUDIO_RIG_FLOATS } from "./lighting-rig";
+import { packStudioRig } from "./lighting-rig";
+import { CASTERS_OFFSET, RIG_OFFSET } from "./plane-mesh-shader.wgsl?receiver";
 import type { PlaneRenderFrame, PlaneRoomTint } from "./plane-renderer-types";
 
-const PLANE_HEADER_FLOATS = 32;
-const PLANE_CASTERS_OFFSET = PLANE_HEADER_FLOATS + STUDIO_RIG_FLOATS;
-const PLANE_ROOM_OFFSET = PLANE_CASTERS_OFFSET + RECEIVER_PROXIES_FLOATS;
-/** `RoomTint`: lamp, pixel size, offsets and four stop colours. */
-const PLANE_ROOM_FLOATS = 28;
-export const PLANE_FLOATS = PLANE_ROOM_OFFSET + PLANE_ROOM_FLOATS;
+export { UNIFORM_FLOATS as PLANE_FLOATS } from "./plane-mesh-shader.wgsl?receiver";
+
+const PLANE_ROOM_OFFSET = CASTERS_OFFSET + RECEIVER_PROXIES_FLOATS;
 export const VERTEX_FLOATS = 12;
 export const VERTEX_STRIDE = VERTEX_FLOATS * 4;
 export const MAX_VERTICES = 512;
@@ -131,8 +129,8 @@ export const packPlaneFrame = (
   data[30] = rotation[8];
   data[31] = 0;
 
-  packStudioRig(frame.rig, data, PLANE_HEADER_FLOATS);
-  packReceiverProxies(frame.shadows, data, PLANE_CASTERS_OFFSET);
+  packStudioRig(frame.rig, data, RIG_OFFSET);
+  packReceiverProxies(frame.shadows, data, CASTERS_OFFSET);
   packRoomTint(frame, data);
 };
 

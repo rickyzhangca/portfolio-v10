@@ -1,11 +1,7 @@
 import { isLampPaused, wakeLamp } from "./desk-lamp";
+import { POUR_MS, pourProgress, WAVE } from "./desk-liquid";
 
-const DURATION = 1080;
 const HANDOFF_MS = 220;
-
-// Start just inside the exposed desk and coast through the last corner.
-export const pourProgress = (t: number) =>
-  0.018 + t * (1.52 - t * (0.35 + 0.16 * t));
 
 export const createMaterialWave = (
   canvas: HTMLCanvasElement,
@@ -19,7 +15,7 @@ export const createMaterialWave = (
   const settle = () => {
     flowing = undefined;
     pending = false;
-    data[27] = 0;
+    data[WAVE.direction] = 0;
     delete canvas.dataset.materialWave;
     canvas.dataset.deskBackground = target ? "white-oak" : "laminate";
   };
@@ -41,7 +37,7 @@ export const createMaterialWave = (
         // Finish outward before releasing the latest selection from centre.
         const now = performance.now();
         const elapsed = now - start;
-        rate = Math.max(1, (DURATION - elapsed) / HANDOFF_MS);
+        rate = Math.max(1, (POUR_MS - elapsed) / HANDOFF_MS);
         start = now - elapsed / rate;
       }
     },
@@ -49,7 +45,7 @@ export const createMaterialWave = (
       if (!pending) {
         return false;
       }
-      let t = ((performance.now() - start) * rate) / DURATION;
+      let t = ((performance.now() - start) * rate) / POUR_MS;
       if (
         (t >= 1 && flowing === target) ||
         pass ||
@@ -65,12 +61,12 @@ export const createMaterialWave = (
         rate = 1;
         t = 0;
         flowing = target;
-        data[24] = grid.width;
-        data[25] = grid.height;
+        data[WAVE.width] = grid.width;
+        data[WAVE.height] = grid.height;
         canvas.dataset.materialWave = flowing ? "white-oak" : "laminate";
       }
-      data[26] = pourProgress(t);
-      data[27] = flowing ? 1 : -1;
+      data[WAVE.progress] = pourProgress(t);
+      data[WAVE.direction] = flowing ? 1 : -1;
       wakeLamp();
       return true;
     },

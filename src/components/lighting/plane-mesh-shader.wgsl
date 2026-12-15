@@ -1,3 +1,22 @@
+import {
+  RIG_PI,
+  StudioRig,
+  rigStripTint,
+  rigIsNormalsPass,
+  rigPassIs,
+  rigIsClayPass,
+  rigIsDebugPass,
+  rigDebugColor,
+  rigClayColor,
+  rigNormalColor,
+  rigSrgbToLinear,
+  rigToneMapLinearToSrgb,
+  evalNocturneIrradiance,
+  rigStripDir2D
+} from "./studio-rig.wgsl";
+
+// @receiver-shadows
+
 // Real 3D constructive rigid-origami paper airplane renderer:
 //   - Pass 0 (`vsShadowAtlas` / `fsShadowAtlas`): projects the live 3D origami
 //     triangle buffer onto z = 0 from 16 Vogel-disk area-light samples into a

@@ -1,6 +1,17 @@
-import type { DeskProxy } from "./desk-proxies";
+import type { DeskProxy } from "./desk-proxies-types";
 
 export const LIQUID_SIZE = 320;
+export const POUR_MS = 1080;
+export const WAVE = {
+  width: 24,
+  height: 25,
+  progress: 26,
+  direction: 27,
+} as const;
+
+// Start just inside the exposed desk and coast outward without a second acceleration.
+export const pourProgress = (t: number) =>
+  0.018 + t * (1.52 - t * (0.35 + 0.16 * t));
 
 type Obstacle = Pick<
   DeskProxy,

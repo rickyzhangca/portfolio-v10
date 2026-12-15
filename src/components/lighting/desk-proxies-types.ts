@@ -15,8 +15,10 @@ export interface ShadowOutline {
   spans: Float32Array;
 }
 
+export const RECEIVER_HEADER_FLOATS = MAX_RECEIVER_PROXIES * PROXY_FLOATS;
+export const SHADOW_PAIRS = (MAX_RECEIVER_PROXIES * OUTLINE_SLICES) / 2;
 export const RECEIVER_PROXIES_FLOATS =
-  MAX_RECEIVER_PROXIES * (PROXY_FLOATS + OUTLINE_SLICES * 2);
+  RECEIVER_HEADER_FLOATS + SHADOW_PAIRS * 4;
 
 /**
  * Optional hex colour attribute on DOM casters (e.g. `data-lamp-caustic="#10b981"`)

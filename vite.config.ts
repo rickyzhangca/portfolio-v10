@@ -8,6 +8,7 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { defineConfig } from "vite";
 import { articlesPlugin } from "./tools/articles-plugin.ts";
+import { shaderPlugin } from "./tools/shaders.ts";
 
 const ARTICLE_MDX_PATTERN = /\.mdx$/u;
 
@@ -34,6 +35,7 @@ export default defineConfig({
   },
   plugins: [
     articlesPlugin(),
+    shaderPlugin(),
     {
       enforce: "pre",
       ...mdx({

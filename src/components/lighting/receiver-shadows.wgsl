@@ -1,0 +1,393 @@
+struct ShadowCaster {
+  // xy: center in receiver local px, zw: oriented half-size in local px.
+  box: vec4f,
+  // xy: local orientation, z: corner radius or outline offset, w: opacity * depth.
+  axes: vec4f,
+  // xy: bottomZ, topZ; z: box 0, folder 1, car 2, plane 3; w: material.
+  heights: vec4f,
+}
+// Read in place. Passing this array by value with each caster spills it
+// into per-fragment storage even on surfaces that never see a silhouette.
+alias ShadowOutlines = array<vec4f, SHADOW_PAIRS>;
+
+fn proxyErf(x: f32) -> f32 {
+  let s = select(-1.0, 1.0, x >= 0.0);
+  let x2 = x * x;
+  let k = 0.14001229 * x2;
+  return s * sqrt(max(1.0 - exp(-x2 * (1.27323954 + k) / (1.0 + k)), 0.0));
+}
+
+fn proxySdRoundBox(p: vec2f, halfSize: vec2f, radius: f32) -> f32 {
+  let r = min(radius, min(halfSize.x, halfSize.y));
+  let q = abs(p) - (halfSize - vec2f(r));
+  return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - r;
+}
+
+fn outlineSpan(caster: ShadowCaster, i: u32) -> vec2f {
+  let pair = outlinePair(u32(caster.axes.z) + i / 2u);
+  return select(pair.xy, pair.zw, i % 2u == 1u);
+}
+
+// Integrate the Gaussian exactly along each span. Across the spans, sample
+// five bands weighted by their Gaussian mass inside the footprint.
+fn outlineCoverage(caster: ShadowCaster, p: vec2f, size: vec2f, k: f32) -> f32 {
+  let count = f32(SHADOW_SLICES);
+  let x0 = max(-size.x, p.x - 2.25 / k);
+  let x1 = min(size.x, p.x + 2.25 / k);
+  if (x1 <= x0 || abs(p.y) > size.y + 2.25 / k) { return 0.0; }
+  var sum = 0.0;
+  var start = proxyErf((x0 - p.x) * k);
+  for (var i = 0; i < 5; i++) {
+    let x = mix(x0, x1, (f32(i) + 0.5) / 5.0);
+    let u = clamp((x / size.x + 1.0) * (count * 0.5) - 0.5, 0.0, count - 1.0);
+    let a = u32(u);
+    let span = mix(outlineSpan(caster, a), outlineSpan(caster, min(a + 1u, SHADOW_SLICES - 1u)), fract(u)) * size.y;
+    let end = proxyErf((mix(x0, x1, f32(i + 1) / 5.0) - p.x) * k);
+    sum += (end - start) * max(0.0, proxyErf((span.y - p.y) * k) - proxyErf((span.x - p.y) * k));
+    start = end;
+  }
+  return clamp(sum * 0.25, 0.0, 1.0);
+}
+
+// Gaussian-penumbra occlusion, matching DeskShadowPlane's casterCoverage: box
+// casters use the exact separable convolution of their rectangle (a corner
+// hides a quarter of the light, so it fades round), round casters erf of
+// their signed distance.
+fn proxyCoverage(point: vec2f, caster: ShadowCaster, sigma: f32) -> f32 {
+  let d = point - caster.box.xy;
+  let local = vec2f(
+    d.x * caster.axes.x + d.y * caster.axes.y,
+    -d.x * caster.axes.y + d.y * caster.axes.x,
+  );
+  let half = caster.box.zw;
+  let k = 0.70710678 / max(sigma, 0.5);
+  if (caster.heights.z > 1.5) {
+    let plane = caster.heights.z > 2.5;
+    return outlineCoverage(caster, select(local, local.yx, plane), select(half, half.yx, plane), k);
+  }
+  let rect = 0.25
+    * (proxyErf((half.x - local.x) * k) + proxyErf((half.x + local.x) * k))
+    * (proxyErf((half.y - local.y) * k) + proxyErf((half.y + local.y) * k));
+  let roundness = clamp(caster.axes.z / max(min(half.x, half.y), 1.0) * 2.0, 0.0, 1.0);
+  if (roundness <= 0.001) {
+    return clamp(rect, 0.0, 1.0);
+  }
+  let sd = proxySdRoundBox(local, half, caster.axes.z);
+  let energy = proxyErf(half.x * k) * proxyErf(half.y * k);
+  return clamp(mix(rect, 0.5 * (1.0 - proxyErf(sd * k)) * energy, roundness), 0.0, 1.0);
+}
+
+// Soft Gaussian shadow occlusion of one caster evaluated at height h above zr.
+fn proxyCoverageAt(
+  p: vec2f,
+  zr: f32,
+  lamp: vec3f,
+  caster: ShadowCaster,
+  h: f32,
+) -> f32 {
+  let toLamp = lamp.xy - p;
+  let dist = length(toLamp);
+  let dir = toLamp / max(dist, 0.0001);
+  let rawReach = dist * h / max(lamp.z - zr - h, 1.0);
+  let reach = min(rawReach, h * 1.6);
+  let q = p + dir * reach;
+  let sigma = max(1.5 + h * 0.45 + reach * 0.15, 1.0);
+  return proxyCoverage(q, caster, sigma);
+}
+
+// Match the desk's glass transmission. Only directional shadows carry colour.
+fn receiverTransmission(caster: ShadowCaster) -> f32 {
+  return select(1.0, 0.80, caster.heights.w > 0.5);
+}
+
+fn receiverContact(p: vec2f, caster: ShadowCaster, gap: f32, nocturne: f32) -> f32 {
+  let sheet = caster.heights.w < -0.5;
+  let sigma = select(2.0, 0.8, sheet) + gap * 0.55;
+  let strength = select(0.18, 0.13, sheet) * (1.0 + nocturne);
+  return proxyCoverage(p, caster, sigma) * strength * exp(-gap * 0.15) * min(caster.axes.w, 1.0);
+}
+
+struct ReceiverLight {
+  direct: f32,
+  alpha: f32,
+  glass: f32,
+  bounce: vec3f,
+}
+
+fn receiverTint(base: vec3f, shadow: ReceiverLight) -> vec3f {
+  return mix(base, vec3f(0.04, 0.25, 0.19), shadow.glass / max(shadow.alpha, 0.0001));
+}
+
+fn transmittedLight(color: vec3f, shadow: ReceiverLight) -> vec3f {
+  return color * (1.0 + vec3f(-0.07, 0.11, -0.04) * shadow.glass + shadow.bounce);
+}
+
+// The room fill already accounts for neutral light. Return just the colour
+// reflected by a nearby folder lip, not a second shadow or a halo on the desk.
+fn folderBounce(p: vec2f, caster: ShadowCaster, index: u32, gap: f32) -> vec3f {
+  if (caster.heights.z != 1.0 || gap >= 14.0) { return vec3f(0.0); }
+  let d = p - caster.box.xy;
+  let local = vec2f(dot(d, caster.axes.xy), dot(d, vec2f(-caster.axes.y, caster.axes.x)));
+  let edge = proxySdRoundBox(local, caster.box.zw, caster.axes.z);
+  if (edge >= 14.0) { return vec3f(0.0); }
+  let tint = outlinePair(index * (SHADOW_SLICES / 2u)).rgb;
+  let chroma = tint - min(tint.r, min(tint.g, tint.b));
+  let range = length(vec2f(max(edge, 0.0), gap));
+  return chroma * (0.05 * min(caster.axes.w, 1.0) * (1.0 - smoothstep(0.0, 14.0, range)));
+}
+
+fn bouncedLight(sum: vec3f, falloff: f32) -> vec3f {
+  let peak = max(sum.r, max(sum.g, sum.b));
+  return sum * min(falloff, (4.0 / 255.0) / max(peak, 0.0001));
+}
+
+// - directVis (0..1): direct lamp visibility (cuts specular, sheen, and lamp diffuse).
+// - shadowAlpha (0..1): physical cool-tinted shadow opacity calibrated to match
+//   DeskShadowPlane seamlessly across a card's edge.
+fn evalReceiverShadow(
+  p: vec2f,
+  zr: f32,
+  lamp: vec3f,
+  casters: array<ShadowCaster, 4>,
+) -> ReceiverLight {
+  let lampDist = length(lamp - vec3f(p, zr));
+  let falloff = 1.0 / (1.0 + pow(lampDist / (lamp.z * 1.9), 2.0));
+  var directTrans = 1.0;
+  var surfaceTrans = 1.0;
+  var glass = 0.0;
+  var bounce = vec3f(0.0);
+
+  for (var i = 0; i < 4; i++) {
+    let caster = casters[i];
+    if (caster.axes.w <= 0.001) {
+      continue;
+    }
+    let hTop = caster.heights.y - zr;
+    if (hTop <= 0.5) {
+      continue;
+    }
+    let hBottom = max(caster.heights.x - zr, 0.0);
+    bounce += folderBounce(p, caster, u32(i), hBottom);
+    var cov = proxyCoverageAt(p, zr, lamp, caster, hTop);
+    // Solid 3D objects resting near the receiver plane cast continuously from
+    // their base to their top so the shadow never detaches from the object.
+    if (hTop - hBottom > 4.0) {
+      let hMid = mix(hBottom, hTop, 0.45);
+      cov = max(cov, proxyCoverageAt(p, zr, lamp, caster, hMid));
+      if (hBottom < 2.5) {
+        cov = max(cov, proxyCoverageAt(p, zr, lamp, caster, 1.5));
+      }
+    }
+    cov *= receiverTransmission(caster);
+    // Strong direct-light occlusion cuts metallic/glass specular cleanly.
+    let directBlock = clamp(cov * (0.55 + 0.35 * falloff) * min(caster.axes.w, 1.2) / (1.0 + hBottom * 0.015), 0.0, 0.92);
+    directTrans *= 1.0 - directBlock;
+
+    // Surface darkening calibrated to match DeskShadowPlane's tone across edges.
+    let dirOpacity = (0.10 + 0.16 * falloff) / (1.0 + hTop * 0.008) * caster.axes.w;
+    let dirShadow = clamp(cov * dirOpacity, 0.0, 0.85);
+
+    // Subtle contact darkening right under a resting/low-hovering card.
+    let aoShadow = receiverContact(p, caster, hBottom, 0.0);
+    if (caster.heights.w > 0.5) {
+      glass += dirShadow * (0.45 + 0.55 * falloff);
+    }
+
+    let combined = 1.0 - (1.0 - dirShadow) * (1.0 - aoShadow);
+    surfaceTrans *= 1.0 - combined;
+  }
+
+  let alpha = clamp(1.0 - surfaceTrans, 0.0, 0.85);
+  return ReceiverLight(clamp(directTrans, 0.0, 1.0), alpha, min(alpha, glass), bouncedLight(bounce, falloff));
+}
+
+// Nocturne-aware receiver shadow helper with extended low-angle shadow reach.
+fn evalReceiverShadowNocturne(
+  p: vec2f,
+  zr: f32,
+  lamp: vec3f,
+  casters: array<ShadowCaster, 4>,
+  nocturne: f32,
+) -> ReceiverLight {
+  if (nocturne <= 0.001) {
+    return evalReceiverShadow(p, zr, lamp, casters);
+  }
+  let maxReachMult = mix(1.6, 3.8, nocturne);
+  let lampDist = length(lamp - vec3f(p, zr));
+  let falloffSpan = mix(lamp.z * 1.9, max(lamp.z * 6.4, 1100.0), nocturne);
+  let falloff = 1.0 / (1.0 + pow(lampDist / max(falloffSpan, 1.0), 2.0));
+  var directTrans = 1.0;
+  var surfaceTrans = 1.0;
+  var glass = 0.0;
+  var bounce = vec3f(0.0);
+
+  for (var i = 0; i < 4; i++) {
+    let caster = casters[i];
+    if (caster.axes.w <= 0.001) {
+      continue;
+    }
+    let hTop = caster.heights.y - zr;
+    if (hTop <= 0.5) {
+      continue;
+    }
+    let hBottom = max(caster.heights.x - zr, 0.0);
+    if (nocturne < 1.0) {
+      bounce += folderBounce(p, caster, u32(i), hBottom);
+    }
+    let toLamp = lamp.xy - p;
+    let dist = length(toLamp);
+    let dir = toLamp / max(dist, 0.0001);
+
+    var cov = 0.0;
+    for (var s = 0; s < 2; s++) {
+      let h = select(hTop, mix(hBottom, hTop, 0.45), s == 1);
+      if (s == 1 && hTop - hBottom <= 4.0) {
+        break;
+      }
+      let rawReach = dist * h / max(lamp.z - zr - h, 1.0);
+      let reach = min(rawReach, h * maxReachMult);
+      let q = p + dir * reach;
+      let sigma = max(1.5 + h * (0.45 + nocturne * 0.16) + reach * (0.15 + nocturne * 0.06), 1.0);
+      cov = max(cov, proxyCoverage(q, caster, sigma));
+    }
+
+    cov *= receiverTransmission(caster);
+    let directBlock = clamp(cov * (0.62 + 0.32 * falloff) * min(caster.axes.w, 1.2) / (1.0 + hBottom * 0.015), 0.0, 0.94);
+    directTrans *= 1.0 - directBlock;
+
+    let dirOpacity = (0.10 + 0.16 * falloff) * mix(1.0, 2.2, nocturne) / (1.0 + hTop * 0.008) * caster.axes.w;
+    let dirShadow = clamp(cov * dirOpacity, 0.0, 0.90);
+
+    let aoShadow = receiverContact(p, caster, hBottom, nocturne);
+    if (caster.heights.w > 0.5) {
+      glass += dirShadow * (0.45 + 0.55 * falloff) * (1.0 - nocturne);
+    }
+
+    let combined = 1.0 - (1.0 - dirShadow) * (1.0 - aoShadow);
+    surfaceTrans *= 1.0 - combined;
+  }
+
+  let alpha = clamp(1.0 - surfaceTrans, 0.0, 0.92);
+  return ReceiverLight(clamp(directTrans, 0.0, 1.0), alpha, min(alpha, glass), bouncedLight(bounce, falloff) * (1.0 - nocturne));
+}
+
+// Analytic 45° diagonal overhead rectangular dark-studio softbox reflection.
+// Produces a crisp diagonal studio sheen across glossy, metallic, and frosted
+// surfaces without washing out the dark obsidian desk.
+fn evalStudioSoftbox(n: vec3f, v: vec3f, roughness: f32) -> f32 {
+  let nn = normalize(n);
+  let vv = normalize(v);
+  let refl = reflect(-vv, nn);
+  if (refl.z <= 0.02) {
+    return 0.0;
+  }
+  let plane = refl.xy / refl.z;
+  // 45° diagonal studio ceiling strip: elongated along (+1, +1), narrow across (-1, +1).
+  let diag = vec2f(
+    (plane.x + plane.y) * 0.70710678,
+    (-plane.x + plane.y) * 0.70710678,
+  ) - vec2f(-0.08, -0.32);
+  let halfBox = vec2f(0.95, 0.22);
+  let q = abs(diag) - halfBox;
+  let boxDist = length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0);
+  let alpha = clamp(roughness, 0.04, 1.0);
+  let blur = 0.06 + alpha * alpha * 0.65;
+  let softMask = 0.5 * (1.0 - proxyErf(boxDist * (0.70710678 / blur)));
+  let energy = 1.0 / (1.0 + alpha * alpha * 3.8);
+  let normPos = diag / halfBox;
+  let core = 0.78 + 0.22 * exp(-dot(normPos, normPos) * 0.65);
+  let ndv = clamp(dot(nn, vv), 0.0, 1.0);
+  let fresnel = 0.35 + 0.65 * pow(1.0 - ndv, 3.0);
+  return clamp(softMask * energy * core * fresnel, 0.0, 1.0);
+}
+
+// Evaluates an extended linear horizon tube light centered at keyPos
+// (half-length 420px, tangent perpendicular to keyPos.xy - p) using Karis's
+// representative-point specular (w) and dual-temperature grazing wrap diffuse
+// (xyz: cool moonlit silver on one end blending subtly to warm tungsten-amber
+// on the other for polychromatic dark-studio richness).
+fn evalHorizonStripLight(
+  p: vec2f,
+  zr: f32,
+  n: vec3f,
+  v: vec3f,
+  keyPos: vec3f,
+  roughness: f32,
+) -> vec4f {
+  let nn = normalize(n);
+  let vv = normalize(v);
+  let pos = vec3f(p, zr);
+  let toCenter2 = keyPos.xy - p;
+  let centerDist2 = length(toCenter2);
+  let radial = select(vec2f(-0.53, 0.848), toCenter2 / max(centerDist2, 0.0001), centerDist2 > 0.001);
+  let tangent = vec2f(-radial.y, radial.x);
+  let halfLen = 420.0;
+  let axis = vec3f(tangent * halfLen, 0.0);
+
+  let l0 = (keyPos - axis) - pos;
+  let ld = axis * 2.0;
+
+  // Karis closest-point-on-segment to reflection ray R for linear tube specular.
+  let refl = reflect(-vv, nn);
+  let rDotLd = dot(refl, ld);
+  let rDotL0 = dot(refl, l0);
+  let l0DotLd = dot(l0, ld);
+  let ldDotLd = dot(ld, ld);
+  let denom = ldDotLd - rDotLd * rDotLd;
+  let tSpec = clamp((rDotL0 * rDotLd - l0DotLd) / max(denom, 0.0001), 0.0, 1.0);
+  let lSpecVec = l0 + ld * tSpec;
+  let lSpecDist = length(lSpecVec);
+  let lSpec = lSpecVec / max(lSpecDist, 0.0001);
+  let halfVec = normalize(lSpec + vv);
+  let ndh = max(dot(nn, halfVec), 0.0);
+  let ndlSpec = max(dot(nn, lSpec), 0.0);
+  let alpha = clamp(roughness * roughness, 0.02, 1.0);
+  let tubeAlpha = clamp(alpha + 18.0 / max(lSpecDist, 36.0), 0.02, 1.0);
+  let a2 = tubeAlpha * tubeAlpha;
+  let dDenom = ndh * ndh * (a2 - 1.0) + 1.0;
+  let ggx = (a2 * a2) / max(dDenom * dDenom, 0.00001) * (alpha / tubeAlpha);
+  let specAtten = 1.0 / (1.0 + pow(lSpecDist / 1150.0, 2.0));
+  let spec = clamp(ggx * ndlSpec * (0.35 + 0.65 * (1.0 - clamp(roughness, 0.0, 1.0))) * specAtten, 0.0, 1.5);
+
+  // Two-tap grazing wrap diffuse along the tube so cool-facing bevels pick up
+  // moonlit silver and warm-facing bevels pick up subtle tungsten-amber.
+  let coolTint = vec3f(0.90, 0.95, 1.00);
+  let warmTint = vec3f(1.00, 0.91, 0.80);
+
+  let lCoolVec = l0 + ld * 0.25;
+  let lCoolDist = length(lCoolVec);
+  let lCool = lCoolVec / max(lCoolDist, 0.0001);
+  let ndlCool = dot(nn, lCool);
+  let wrapCool = clamp((ndlCool + 0.22) / 1.22, 0.0, 1.0);
+  let diffCool = (max(ndlCool, 0.0) * 0.72 + wrapCool * wrapCool * 0.28) / (1.0 + pow(lCoolDist / 1250.0, 1.8));
+
+  let lWarmVec = l0 + ld * 0.75;
+  let lWarmDist = length(lWarmVec);
+  let lWarm = lWarmVec / max(lWarmDist, 0.0001);
+  let ndlWarm = dot(nn, lWarm);
+  let wrapWarm = clamp((ndlWarm + 0.22) / 1.22, 0.0, 1.0);
+  let diffWarm = (max(ndlWarm, 0.0) * 0.72 + wrapWarm * wrapWarm * 0.28) / (1.0 + pow(lWarmDist / 1250.0, 1.8));
+
+  let diffuse = (coolTint * diffCool + warmTint * diffWarm) * 0.5;
+  return vec4f(diffuse, spec);
+}
+
+// Crisp cut-edge backlight catch for papers, stickers, and cardstock boards.
+fn evalCutEdgeRim(
+  edgeSlope: vec2f,
+  lDir: vec2f,
+  grazing: f32,
+  nocturne: f32,
+) -> f32 {
+  let slopeLen = length(edgeSlope);
+  if (slopeLen <= 0.0001) {
+    return 0.0;
+  }
+  let edgeDir = edgeSlope / slopeLen;
+  let edgeMask = clamp(slopeLen, 0.0, 1.0);
+  let align = dot(edgeDir, lDir);
+  let frontCatch = pow(max(align, 0.0), 1.6);
+  let backWrap = pow(max(-align, 0.0), 2.4) * 0.28 * clamp(nocturne, 0.0, 1.0);
+  let grazeGain = 0.35 + 0.65 * clamp(grazing, 0.0, 1.0);
+  return clamp(edgeMask * (frontCatch + backWrap) * grazeGain * mix(0.45, 1.0, clamp(nocturne, 0.0, 1.0)), 0.0, 1.0);
+}

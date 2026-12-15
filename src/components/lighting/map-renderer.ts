@@ -1,8 +1,4 @@
-import {
-  type LocalShadowProxy,
-  packReceiverProxies,
-  RECEIVER_PROXIES_FLOATS,
-} from "./desk-proxies";
+import { type LocalShadowProxy, packReceiverProxies } from "./desk-proxies";
 import {
   cachePerDevice,
   compileShader,
@@ -11,17 +7,12 @@ import {
   drawQuad,
   UNIFORM_USAGE,
 } from "./gpu";
-import {
-  type LocalStudioRig,
-  packStudioRig,
-  STUDIO_RIG_FLOATS,
-} from "./lighting-rig";
-import shaderSource from "./map-shader.wgsl?raw";
-import { buildLitShaderCode } from "./receiver-shadows";
-
-const MAP_HEADER_FLOATS = 12;
-const MAP_CASTERS_OFFSET = MAP_HEADER_FLOATS + STUDIO_RIG_FLOATS;
-const MAP_FLOATS = MAP_CASTERS_OFFSET + RECEIVER_PROXIES_FLOATS;
+import { type LocalStudioRig, packStudioRig } from "./lighting-rig";
+import shaderSource, {
+  CASTERS_OFFSET,
+  RIG_OFFSET,
+  UNIFORM_FLOATS,
+} from "./map-shader.wgsl?receiver";
 
 export interface MapFrame {
   height: number;
@@ -46,10 +37,7 @@ export interface MapSurface {
 }
 
 const getResources = cachePerDevice(async (gpu) => {
-  const module = await compileShader(
-    gpu.device,
-    buildLitShaderCode(shaderSource)
-  );
+  const module = await compileShader(gpu.device, shaderSource);
   const pipeline = await createQuadPipeline(gpu, module);
   return { pipeline };
 });
@@ -69,7 +57,7 @@ export const attachMap = async (
   signal.throwIfAborted();
 
   const buffer = gpu.device.createBuffer({
-    size: MAP_FLOATS * 4,
+    size: UNIFORM_FLOATS * 4,
     usage: UNIFORM_USAGE,
   });
   const bindGroup = gpu.device.createBindGroup({
@@ -77,7 +65,7 @@ export const attachMap = async (
     layout: pipeline.getBindGroupLayout(0),
   });
   const context = configureCanvas(canvas, gpu);
-  const data = new Float32Array(MAP_FLOATS);
+  const data = new Float32Array(UNIFORM_FLOATS);
 
   return {
     destroy: () => {
@@ -99,8 +87,8 @@ export const attachMap = async (
         0,
         0,
       ]);
-      packStudioRig(frame.rig, data, MAP_HEADER_FLOATS);
-      packReceiverProxies(frame.shadows, data, MAP_CASTERS_OFFSET);
+      packStudioRig(frame.rig, data, RIG_OFFSET);
+      packReceiverProxies(frame.shadows, data, CASTERS_OFFSET);
       gpu.device.queue.writeBuffer(buffer, 0, data);
       drawQuad(gpu, canvas, context, pipeline, bindGroup, {
         height: frame.pixelHeight,

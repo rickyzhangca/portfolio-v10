@@ -9,7 +9,7 @@ import { createOakSurface } from "./desk-oak-surface";
 import { setDeskShadowPlaneReady } from "./desk-proxies";
 import { type EntranceMeta, TOTAL_FLOATS } from "./desk-shadow-plane-entrance";
 import { createShadowPlaneUpdate } from "./desk-shadow-plane-update";
-import shaderSource from "./desk-shadow-shader.wgsl?raw";
+import shaderSource from "./desk-shadow-shader.wgsl?shader";
 import {
   cachePerDevice,
   compileShader,
@@ -18,14 +18,9 @@ import {
   UNIFORM_USAGE,
 } from "./gpu";
 import { cancelGpuDraw } from "./lit-surface";
-import { OAK_COORDINATES } from "./oak-coordinates";
-import { STUDIO_RIG_WGSL } from "./studio-rig-wgsl";
 
 const getPipeline = cachePerDevice(async (gpu) => {
-  const module = await compileShader(
-    gpu.device,
-    `${STUDIO_RIG_WGSL}\n${OAK_COORDINATES}\n${shaderSource}`
-  );
+  const module = await compileShader(gpu.device, shaderSource);
   return { module, pipeline: await createQuadPipeline(gpu, module) };
 });
 

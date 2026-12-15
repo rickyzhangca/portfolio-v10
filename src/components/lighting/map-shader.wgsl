@@ -1,3 +1,24 @@
+import {
+  StudioRig,
+  rigStripTint,
+  rigIsNormalsPass,
+  rigPassIs,
+  rigIsClayPass,
+  rigIsDebugPass,
+  rigDebugColor,
+  rigClayColor,
+  rigNormalColor,
+  rigSrgbToLinear,
+  rigToneMapLinearToSrgb,
+  evalNocturneIrradiance,
+  RIG_STRIP_MID,
+  rigStripDir2D,
+  rigEdgeLitDistance,
+  evalDirectionalCutRim
+} from "./studio-rig.wgsl";
+
+// @receiver-shadows
+
 // Lights the folded Tiny Toronto street map's cover: one flat printed panel
 // whose cut paper edge rolls over within a couple of px. The canvas lies over
 // the cover image (darkening it and adding light), overhanging it by a small

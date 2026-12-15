@@ -1,7 +1,6 @@
 import { cachePerDevice, compileShader, createQuadPipeline } from "./gpu";
 import { loadCurlMapOrNone } from "./paper-curl-map";
-import shaderSource from "./paper-shader.wgsl?raw";
-import { buildLitShaderCode } from "./receiver-shadows";
+import shaderSource from "./paper-shader.wgsl?receiver";
 
 /** GPUTextureUsage.COPY_DST | TEXTURE_BINDING */
 const DUMMY_TEXTURE_USAGE = 0x06;
@@ -10,10 +9,7 @@ const NEUTRAL_SLOPE_BYTE = 128;
 export const NEUTRAL_SLOPE = NEUTRAL_SLOPE_BYTE / 255;
 
 export const getPaperResources = cachePerDevice(async (gpu) => {
-  const module = await compileShader(
-    gpu.device,
-    buildLitShaderCode(shaderSource)
-  );
+  const module = await compileShader(gpu.device, shaderSource);
   const [pipeline, bakePipeline, curlMap] = await Promise.all([
     createQuadPipeline(gpu, module),
     gpu.device.createRenderPipelineAsync({

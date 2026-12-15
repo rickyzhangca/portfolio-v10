@@ -29,5 +29,10 @@
     "tools/**/*.ts"
   ],
   // Drive a browser page: type-checked with the DOM in tsconfig.browser-tests.
-  "exclude": ["tools/compare-bakes.ts", "tools/compare-bakes-page.ts"]
+  "exclude": [
+    "tools/compare-bakes*.ts",
+    "tools/render-material*.ts",
+    "tools/render-liquid.ts",
+    "tools/shader-check.ts"
+  ]
 }

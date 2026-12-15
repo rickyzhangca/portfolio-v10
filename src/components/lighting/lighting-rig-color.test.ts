@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { NOCTURNE_AMBIENT_LINEAR, NOCTURNE_AMBIENT_TINT } from "./lighting-rig";
-import { buildLitShaderCode, RECEIVER_SHADOW_WGSL } from "./receiver-shadows";
+import combined, {
+  CASTERS_OFFSET,
+  RIG_OFFSET,
+} from "./badge-shader.wgsl?receiver";
+import {
+  NOCTURNE_AMBIENT_LINEAR,
+  NOCTURNE_AMBIENT_TINT,
+  STUDIO_RIG_FLOATS,
+} from "./lighting-rig";
+import STUDIO_RIG_WGSL from "./studio-rig.wgsl?raw";
 import {
   agxTonemapLinear,
   linearToSrgb,
-  STUDIO_RIG_WGSL,
   srgbToLinear,
   toneMapLinearToSrgb,
 } from "./studio-rig-wgsl";
@@ -99,15 +106,10 @@ describe("Linear-HDR sRGB conversion and Analytic AgX Punchy invariants", () => 
     expect(STUDIO_RIG_WGSL).toContain("fn evalStudioSoftboxDir(");
     expect(STUDIO_RIG_WGSL).toContain("fn evalNocturneIrradiance(");
     expect(STUDIO_RIG_WGSL).toContain("fn evalDirectionalCutRim(");
-    // Receiver shadow prelude stays separate so concatenating both never collides.
-    expect(RECEIVER_SHADOW_WGSL).not.toContain("struct StudioRig");
-
-    const combined = buildLitShaderCode(
-      "@fragment fn fs() -> @location(0) vec4f { return vec4f(0.0); }"
-    );
-    expect(combined).toContain("struct ShadowCaster");
-    expect(combined).toContain("struct StudioRig");
-    expect(combined).toContain("@fragment fn fs()");
+    expect(combined.match(/struct \w*ShadowCaster\b/gu)).toHaveLength(1);
+    expect(combined.match(/struct \w*StudioRig\b/gu)).toHaveLength(1);
+    expect(combined).toContain("fn fs(");
+    expect(CASTERS_OFFSET - RIG_OFFSET).toBe(STUDIO_RIG_FLOATS);
   });
 
   it("calibrates 2-light dark-studio fill and refined grazing rim exposure in WGSL", () => {

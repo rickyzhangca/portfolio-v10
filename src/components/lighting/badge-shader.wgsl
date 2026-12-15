@@ -1,3 +1,20 @@
+import {
+  StudioRig,
+  rigIsNormalsPass,
+  rigIsClayPass,
+  rigIsDebugPass,
+  rigDebugColor,
+  rigClayColor,
+  rigNormalColor,
+  rigPow5,
+  rigSrgbToLinear,
+  rigToneMapLinearToSrgb,
+  evalStudioSoftboxDir,
+  evalNocturneIrradiance
+} from "./studio-rig.wgsl";
+
+// @receiver-shadows
+
 // Draws the profile picture as a round pin badge under the desk lamp: a disc
 // with real thickness, both faces gently domed under a glossy film, a photo
 // on each face, and the white rim rolled over the edge. The disc is ray

@@ -5,14 +5,13 @@ import {
   createMipmappedTextureArray,
 } from "./gpu";
 import { VARIANT_BAKE_URLS } from "./plane-bake-urls";
-import shaderSource from "./plane-mesh-shader.wgsl?raw";
+import shaderSource from "./plane-mesh-shader.wgsl?receiver";
 import {
   loadBakedMapsTexture,
   loadBakedPrtTexture,
 } from "./plane-renderer-bakes";
 import { createPlanePipelines } from "./plane-renderer-pipelines";
 import { rasterizeSharedSheet } from "./plane-renderer-sheet";
-import { buildLitShaderCode } from "./receiver-shadows";
 
 export interface VariantBakeTextures {
   mapsTexture: GPUTexture;
@@ -39,7 +38,7 @@ export const loadPlaneBake = (variant: PaperPlaneVariant) =>
 
 export const getSharedResources = cachePerDevice(async (gpu) => {
   const [module, sheetLayers] = await Promise.all([
-    compileShader(gpu.device, buildLitShaderCode(shaderSource)),
+    compileShader(gpu.device, shaderSource),
     rasterizeSharedSheet(),
   ]);
 

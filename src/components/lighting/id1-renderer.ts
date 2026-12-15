@@ -8,7 +8,7 @@ import {
   ID1_THICKNESS,
 } from "@/lib/id1";
 import { oakBindings } from "./desk-oak-map";
-import { packReceiverProxies, RECEIVER_PROXIES_FLOATS } from "./desk-proxies";
+import { packReceiverProxies } from "./desk-proxies";
 import {
   cachePerDevice,
   compileShader,
@@ -19,25 +19,21 @@ import {
 } from "./gpu";
 import { loadMaps, loadPrt, loadStudio } from "./id1-renderer-textures";
 import type { Id1Surface } from "./id1-renderer-types";
-import shaderSource from "./id1-shader.wgsl?raw";
-import { packStudioRig, STUDIO_RIG_FLOATS } from "./lighting-rig";
-import { OAK_COORDINATES } from "./oak-coordinates";
+import shaderSource, {
+  CASTERS_OFFSET,
+  RIG_OFFSET,
+  UNIFORM_FLOATS,
+} from "./id1-shader.wgsl?receiver";
+import { packStudioRig } from "./lighting-rig";
 import { packOakReceiver } from "./oak-receiver";
-import { buildLitShaderCode } from "./receiver-shadows";
 
 const ID1_OAK_OFFSET = 40;
-const ID1_HEADER_FLOATS = ID1_OAK_OFFSET + 12;
-
-const ID1_CASTERS_OFFSET = ID1_HEADER_FLOATS + STUDIO_RIG_FLOATS;
-
-const ID1_FLOATS = ID1_CASTERS_OFFSET + RECEIVER_PROXIES_FLOATS;
 
 const getResources = cachePerDevice(async (gpu) => {
   const [pipeline, maps, prt, studio] = await Promise.all([
-    compileShader(
-      gpu.device,
-      buildLitShaderCode(OAK_COORDINATES + shaderSource)
-    ).then((module) => createQuadPipeline(gpu, module)),
+    compileShader(gpu.device, shaderSource).then((module) =>
+      createQuadPipeline(gpu, module)
+    ),
     loadMaps(gpu.device),
     loadPrt(gpu.device),
     loadStudio(gpu.device),
@@ -62,7 +58,7 @@ export const attachId1 = async (
   const { maps, pipeline, prt, sampler, studio } = value;
 
   const buffer = gpu.device.createBuffer({
-    size: ID1_FLOATS * 4,
+    size: UNIFORM_FLOATS * 4,
     usage: UNIFORM_USAGE,
   });
   const getGroup = oakBindings(
@@ -79,7 +75,7 @@ export const attachId1 = async (
     { stock: 5, room: 6 }
   );
   const context = configureCanvas(canvas, gpu);
-  const data = new Float32Array(ID1_FLOATS);
+  const data = new Float32Array(UNIFORM_FLOATS);
 
   return {
     destroy: () => {
@@ -135,8 +131,8 @@ export const attachId1 = async (
         canvas.parentElement,
         frame.rig.oakDesk
       );
-      packStudioRig(frame.rig, data, ID1_HEADER_FLOATS);
-      packReceiverProxies(frame.shadows, data, ID1_CASTERS_OFFSET);
+      packStudioRig(frame.rig, data, RIG_OFFSET);
+      packReceiverProxies(frame.shadows, data, CASTERS_OFFSET);
       gpu.device.queue.writeBuffer(buffer, 0, data);
       drawQuad(gpu, canvas, context, pipeline, getGroup(frame.rig.oakDesk), {
         height: frame.pixelHeight,

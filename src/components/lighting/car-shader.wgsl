@@ -1,3 +1,27 @@
+import {
+  RIG_NOCTURNE_AMBIENT,
+  RIG_STRIP_COOL,
+  RIG_STRIP_WARM,
+  StudioRig,
+  rigStripTint,
+  rigIsNormalsPass,
+  rigIsClayPass,
+  rigIsDebugPass,
+  rigDebugColor,
+  rigClayColor,
+  rigNormalColor,
+  rigPow5,
+  rigSafePow,
+  rigSrgbToLinear,
+  rigToneMapLinearToSrgb,
+  evalStudioSoftboxDir,
+  RIG_STRIP_MID,
+  rigStripDir2D,
+  evalDirectionalCutRim
+} from "./studio-rig.wgsl";
+
+// @receiver-shadows
+
 // Lights the toy time machine with the desk lamp. The car is a rendered
 // photo, shot orthographically from 26 degrees off straight down towards the
 // screen's bottom; alongside it come its normals (in desk space: x

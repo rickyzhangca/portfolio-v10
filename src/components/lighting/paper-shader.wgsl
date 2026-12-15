@@ -1,3 +1,20 @@
+import {
+  StudioRig,
+  rigIsNormalsPass,
+  rigPassIs,
+  rigIsClayPass,
+  rigIsDebugPass,
+  rigDebugColor,
+  rigClayColor,
+  rigNormalColor,
+  rigToneMapLinearToSrgb,
+  evalStudioSoftboxDir,
+  evalNocturneIrradiance,
+  evalDirectionalCutRim
+} from "./studio-rig.wgsl";
+
+// @receiver-shadows
+
 // Lights one sheet of paper under the desk lamp: its surface texture and a
 // curled corner or edge. The canvas covers the paper and darkens it with
 // black at 1 - tone, which is multiplying it by the grey tone, so the shading

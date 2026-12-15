@@ -1,3 +1,22 @@
+import {
+  StudioRig,
+  rigIsNormalsPass,
+  rigIsClayPass,
+  rigIsDebugPass,
+  rigDebugColor,
+  rigClayColor,
+  rigNormalColor,
+  rigPow5,
+  rigSrgbToLinear,
+  rigToneMapLinearToSrgb,
+  evalStudioSoftboxDir,
+  evalNocturneIrradiance,
+  evalDirectionalCutRim
+} from "./studio-rig.wgsl";
+import { oakAlbedo, oakCoordinates, oakRoomUV, oakWorld } from "./oak-coordinates.wgsl";
+
+// @receiver-shadows
+
 // V4 Live-Synchronized 4-Pass Separable-Gaussian Optical Pocket & 3-Channel
 // Chromatic `步光` Folder Shader (Desk Lamp + Nocturne Backlit Mode).
 //
@@ -20,7 +39,6 @@
 //
 // Preserves the opaque folio fallback branch (`folder.optics.x <= 0.5`) for any
 // folder rendered without `optics`.
-// Prepended with `RECEIVER_SHADOW_WGSL` and `STUDIO_RIG_WGSL` via `buildLitShaderCode`.
 
 struct Folder {
   // 0..3: xy: size in local px (240, 340), z: intensity (0..1), w: surface id.

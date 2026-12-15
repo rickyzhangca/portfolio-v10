@@ -1,20 +1,17 @@
 import { compileShader } from "@/components/lighting/gpu";
 import type { createMossLayouts } from "./moss-renderer-layouts";
-import {
-  ASCII_DRAW_WGSL,
-  ASCII_REDUCE_WGSL,
-  BLUR_H_WGSL,
-  BLUR_V_WGSL,
-  CLOUD_DETAIL_3D_WGSL,
-  CLOUD_NOISE_3D_WGSL,
-  CLOUD_PRESENT_WGSL,
-  CLOUD_RAYMARCH_WGSL,
-  COMPOSITE_WGSL,
-  DOWNSAMPLE_WGSL,
-  IPAD_PRO_WGSL,
-  MIPMAP_WGSL,
-  WAKE_COMPUTE_WGSL,
-} from "./moss-shaders";
+import ASCII_DRAW_WGSL from "./shaders/ascii-draw.wgsl?shader";
+import ASCII_REDUCE_WGSL from "./shaders/ascii-reduce.wgsl?shader";
+import BLUR_WGSL from "./shaders/blur.wgsl?shader";
+import CLOUD_DETAIL_3D_WGSL from "./shaders/cloud-detail-3d.wgsl?shader";
+import CLOUD_NOISE_3D_WGSL from "./shaders/cloud-noise-3d.wgsl?shader";
+import CLOUD_PRESENT_WGSL from "./shaders/cloud-present.wgsl?shader";
+import CLOUD_RAYMARCH_WGSL from "./shaders/cloud-raymarch.wgsl?shader";
+import COMPOSITE_WGSL from "./shaders/composite.wgsl?shader";
+import DOWNSAMPLE_WGSL from "./shaders/downsample.wgsl?shader";
+import IPAD_PRO_WGSL from "./shaders/ipad-pro.wgsl?shader";
+import MIPMAP_WGSL from "./shaders/mipmap.wgsl?shader";
+import WAKE_COMPUTE_WGSL from "./shaders/wake-compute.wgsl?shader";
 
 type MossLayouts = ReturnType<typeof createMossLayouts>;
 
@@ -145,10 +142,11 @@ export const createMossBlurPipelines = async (
   layouts: MossLayouts
 ) => {
   const singleTex = layout(device, layouts.singleTexLayout);
+  const blur = compileShader(device, BLUR_WGSL);
   const [downsample, horizontal, vertical] = await Promise.all([
     render(device, DOWNSAMPLE_WGSL, singleTex, [rgba8]),
-    render(device, BLUR_H_WGSL, singleTex, [rgba8]),
-    render(device, BLUR_V_WGSL, singleTex, [rgba8]),
+    render(device, blur, singleTex, [rgba8], "horizontal"),
+    render(device, blur, singleTex, [rgba8], "vertical"),
   ]);
   return { downsample, horizontal, vertical };
 };

@@ -1,3 +1,20 @@
+import {
+  StudioRig,
+  rigIsNormalsPass,
+  rigPassIs,
+  rigIsClayPass,
+  rigIsDebugPass,
+  rigDebugColor,
+  rigClayColor,
+  rigNormalColor,
+  rigSrgbToLinear,
+  rigToneMapLinearToSrgb,
+  evalNocturneIrradiance
+} from "./studio-rig.wgsl";
+import { oakAlbedo, oakCoordinates, oakRoomUV, oakWorld } from "./oak-coordinates.wgsl";
+
+// @receiver-shadows
+
 // Draws ID-9 under the desk lamp and Nocturne in true 90° top-down plan view,
 // matching every other card on the portfolio desk. Its structure is baked in
 // Cycles (`tools/blender/id1-bake.py`) and relit here across two layers:

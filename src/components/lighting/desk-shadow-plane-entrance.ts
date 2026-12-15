@@ -1,4 +1,4 @@
-import type { DeskProxy } from "./desk-proxies";
+import type { DeskProxy } from "./desk-proxies-types";
 
 export const MAX_CASTERS = 64;
 

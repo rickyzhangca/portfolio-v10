@@ -31,6 +31,7 @@ const step = (name, command, commandArgs, options = {}) => ({
 const steps = [
   step("format", "pnpm", ["format"]),
   step("lint", "pnpm", ["lint"]),
+  step("shader contracts", "pnpm", ["shader:check"]),
   step("unit tests", "pnpm", ["test"]),
   step("build", "pnpm", ["build"]),
   step("bundle budgets", "pnpm", ["check:bundle"]),

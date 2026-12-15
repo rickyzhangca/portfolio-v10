@@ -1,13 +1,11 @@
-import { RECEIVER_PROXIES_FLOATS } from "./desk-proxies";
-import { STUDIO_RIG_FLOATS } from "./lighting-rig";
+export {
+  CASTERS_OFFSET as FOLDER_CASTERS_OFFSET,
+  RIG_OFFSET as FOLDER_RIG_OFFSET,
+  UNIFORM_FLOATS as FOLDER_FLOATS,
+} from "./folder-shader.wgsl?receiver";
 
-/** Header floats before StudioRig, including the pocket-to-desk transform. */
-export const FOLDER_HEADER_FLOATS = 104;
 export const FOLDER_CARD_INV_OFFSET = 68;
 export const FOLDER_HINGE_OFFSET = 92;
-export const FOLDER_RIG_OFFSET = FOLDER_HEADER_FLOATS;
-export const FOLDER_CASTERS_OFFSET = FOLDER_RIG_OFFSET + STUDIO_RIG_FLOATS;
-export const FOLDER_FLOATS = FOLDER_CASTERS_OFFSET + RECEIVER_PROXIES_FLOATS;
 
 /** Maximum live DOM-synchronized card layers tracked in `innerCards`. */
 export const MAX_LIVE_CARDS = 3;

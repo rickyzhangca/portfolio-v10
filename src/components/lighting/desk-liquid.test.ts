@@ -1,6 +1,5 @@
 import { expect, it } from "vitest";
-import { liquidArrival } from "./desk-liquid";
-import { pourProgress } from "./desk-material-wave";
+import { liquidArrival, pourProgress } from "./desk-liquid";
 
 it("starts on visible desk and coasts outward without a second acceleration", () => {
   const steps = Array.from({ length: 101 }, (_, i) => pourProgress(i / 100));

@@ -1,6 +1,15 @@
+import {
+  RIG_PI,
+  RIG_STRIP_COOL,
+  RIG_STRIP_WARM,
+  rigHeightColor,
+  rigNormalColor,
+  rigSafePow,
+  rigToneMapLinearToSrgb
+} from "./studio-rig.wgsl";
+import { oakAlbedo, oakCoordinates } from "./oak-coordinates.wgsl";
+
 // Unified z = 0 bare-desk shadow plane rendered behind all cards.
-// Prepended with `STUDIO_RIG_WGSL` by `desk-shadow-plane.ts` for shared
-// Linear-HDR + AgX Punchy tone-mapping and horizon strip temperature constants.
 // In Desk Lamp mode, draws analytic Gaussian soft shadows + contact shadows
 // with multiplicative light transmission. In Nocturne Backlit Mode, renders
 // the matte laminate desk (baked relief and roughness, shared with the day), grazing horizon strip sheen falling off

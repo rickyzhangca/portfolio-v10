@@ -1,6 +1,10 @@
 import type { BadgeSurface } from "./badge-renderer-types";
-import shaderSource from "./badge-shader.wgsl?raw";
-import { packReceiverProxies, RECEIVER_PROXIES_FLOATS } from "./desk-proxies";
+import shaderSource, {
+  CASTERS_OFFSET,
+  RIG_OFFSET,
+  UNIFORM_FLOATS,
+} from "./badge-shader.wgsl?receiver";
+import { packReceiverProxies } from "./desk-proxies";
 import {
   cachePerDevice,
   compileShader,
@@ -12,14 +16,7 @@ import {
 } from "./gpu";
 import { uploadMipmappedTextureLayer } from "./gpu-textures";
 import { loadLampBitmap } from "./lamp-bitmap";
-import { packStudioRig, STUDIO_RIG_FLOATS } from "./lighting-rig";
-import { buildLitShaderCode } from "./receiver-shadows";
-
-const BADGE_HEADER_FLOATS = 32;
-
-const BADGE_CASTERS_OFFSET = BADGE_HEADER_FLOATS + STUDIO_RIG_FLOATS;
-
-const BADGE_FLOATS = BADGE_CASTERS_OFFSET + RECEIVER_PROXIES_FLOATS;
+import { packStudioRig } from "./lighting-rig";
 
 /** Photo texels on a side: crisp at the camera's closest zoom. */
 const PHOTO_SIZE = 512;
@@ -27,7 +24,7 @@ const PHOTO_SIZE = 512;
 const getPipeline = cachePerDevice(async (gpu) => ({
   pipeline: await createQuadPipeline(
     gpu,
-    await compileShader(gpu.device, buildLitShaderCode(shaderSource))
+    await compileShader(gpu.device, shaderSource)
   ),
   sampler: gpu.device.createSampler({
     magFilter: "linear",
@@ -91,7 +88,7 @@ export const attachBadge = async (
   }
 
   const buffer = gpu.device.createBuffer({
-    size: BADGE_FLOATS * 4,
+    size: UNIFORM_FLOATS * 4,
     usage: UNIFORM_USAGE,
   });
   const bindGroup = gpu.device.createBindGroup({
@@ -106,7 +103,7 @@ export const attachBadge = async (
     layout: pipeline.getBindGroupLayout(0),
   });
   const context = configureCanvas(canvas, gpu);
-  const data = new Float32Array(BADGE_FLOATS);
+  const data = new Float32Array(UNIFORM_FLOATS);
   const loaded = new Map([[firstIndex, 0]]);
   const pending = new Map<number, Promise<void>>();
   const preparePhoto = async (index: number) => {
@@ -178,8 +175,8 @@ export const attachBadge = async (
         rotZ[2],
         0,
       ]);
-      packStudioRig(frame.rig, data, BADGE_HEADER_FLOATS);
-      packReceiverProxies(frame.shadows, data, BADGE_CASTERS_OFFSET);
+      packStudioRig(frame.rig, data, RIG_OFFSET);
+      packReceiverProxies(frame.shadows, data, CASTERS_OFFSET);
       gpu.device.queue.writeBuffer(buffer, 0, data);
       drawQuad(gpu, canvas, context, pipeline, bindGroup, {
         height: frame.pixelHeight,

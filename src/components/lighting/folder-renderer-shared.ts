@@ -7,15 +7,13 @@ import {
   loadPrtTexture,
   loadStraightRgbaTexture,
 } from "./folder-renderer-textures";
-import shaderSource from "./folder-shader.wgsl?raw";
+import shaderSource from "./folder-shader.wgsl?receiver";
 import {
   cachePerDevice,
   compileShader,
   createMipmappedTexture,
   createQuadPipeline,
 } from "./gpu";
-import { OAK_COORDINATES } from "./oak-coordinates";
-import { buildLitShaderCode } from "./receiver-shadows";
 
 // ---------------------------------------------------------------------------
 // Shared GPUDevice resources (compiled pipelines + Cycles maps)
@@ -63,10 +61,7 @@ export const getFolderOutline = async (size: {
 export const getSharedResources = cachePerDevice(async (gpu) => {
   const [module, frostMaps, frostPrt, frostLightmap, folioMaps] =
     await Promise.all([
-      compileShader(
-        gpu.device,
-        buildLitShaderCode(OAK_COORDINATES + shaderSource)
-      ),
+      compileShader(gpu.device, shaderSource),
       loadStraightRgbaTexture(gpu.device, frostMapsUrl),
       loadPrtTexture(gpu.device, frostPrtUrl),
       loadStraightRgbaTexture(gpu.device, frostLightmapUrl),
