@@ -3,7 +3,7 @@
   - navigation "Site index":
     - list:
       - listitem:
-        - link "Design needs to build more":
+        - link "What's next for design teams":
           - /url: /writing/en/design-should-own-the-ui-layer
       - listitem:
         - link "Three kinds of design engineers":
