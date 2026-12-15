@@ -1,5 +1,6 @@
 import type { MossFrostBounds } from "@/lib/moss-frost";
 import type { MossCloudSample } from "./moss-cloud-timer";
+import { drawMossIpad } from "./moss-ipad-sides";
 import type {
   AsciiTargets,
   BlurPipelines,
@@ -10,7 +11,7 @@ import type {
   VolumePipelines,
 } from "./moss-renderer-gpu-types";
 import type { MossRenderFrameState } from "./moss-renderer-types";
-import { WAKE_GRID_H, WAKE_GRID_W } from "./moss-shaders";
+import { FRAME, WAKE_GRID_H, WAKE_GRID_W } from "./moss-shaders";
 
 type CloudPresentation =
   | { ascii: AsciiTargets; volume?: never }
@@ -76,35 +77,29 @@ export const renderCloudPass = ({
 interface ScenePassOptions {
   context: GPUCanvasContext;
   dpr: number;
+  frame: Float32Array;
   frost: { pipelines: BlurPipelines; targets: BlurTargets } | null;
   ipadBindGroup: GPUBindGroup;
-  ipadOpacity: number;
   presentation: CloudPresentation;
   refreshCloud: boolean;
   scene: SceneTarget;
   shared: SharedMossGpu;
   state: MossRenderFrameState;
   targets: CloudTargets;
-  tiltX: number;
-  tiltY: number;
 }
-
-const IPAD_3D_SLICES = 18;
 
 export const renderScenePasses = ({
   context,
   dpr,
   frost,
   ipadBindGroup,
-  ipadOpacity,
+  frame,
   presentation,
   refreshCloud,
   scene,
   shared,
   state,
   targets,
-  tiltX,
-  tiltY,
 }: ScenePassOptions) => {
   const { device } = shared;
   const encoder = device.createCommandEncoder();
@@ -151,14 +146,10 @@ export const renderScenePasses = ({
     scenePass.setBindGroup(0, presentation.ascii.asciiDrawBindGroup);
   }
   scenePass.draw(3);
-  if (ipadOpacity > 0.002) {
+  if (frame[FRAME.ipadTilt + 3] > 0.002) {
     scenePass.setPipeline(shared.ipadProPipeline);
     scenePass.setBindGroup(0, ipadBindGroup);
-    if (Math.abs(tiltX) > 0.002 || Math.abs(tiltY) > 0.002) {
-      scenePass.draw(6, IPAD_3D_SLICES);
-    } else {
-      scenePass.draw(6, 1, 0, IPAD_3D_SLICES - 1);
-    }
+    drawMossIpad(scenePass, frame);
   }
   scenePass.end();
   const clip = frost?.targets.scissors(dpr, state.glassLenses);

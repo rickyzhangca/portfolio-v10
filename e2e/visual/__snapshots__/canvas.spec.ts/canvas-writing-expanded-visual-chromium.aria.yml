@@ -164,24 +164,24 @@
   - article:
     - paragraph:
       - time: /Oct \d+, \d+/
-      - text: · 5 min read
+      - text: · 6 min read
     - heading "Three kinds of design engineers" [level=2]
-    - paragraph: People often reach out to me about a career in design engineering, and the first question is usually what we actually do. I find it hard to answer in one sentence. People with the same title might build product features, work on a design system, or make 3D and motion. Those are three jobs that need different skills, ship different things and get judged in different ways.
-    - paragraph: Design engineering has caught on over the last few years, but it's still a fairly new and niche role, and there isn't a shared understanding of it yet. It looks different at every company and on every team. Some job postings are generic and don't say what they want, and people thinking about the field can't tell whether it's right for them.
-    - paragraph: "The way I see it, the title covers three different jobs: product, systems and creative."
-    - heading "What they share" [level=2]
-    - paragraph: "Every design engineer works between design and engineering. They hold a designer's bar for quality and have an engineer's control over implementation. Day to day, the work falls into two kinds: designing with code, and solving engineering problems that are specific to design, like layout animations, gestures, multi-theme tokens or rendering performance."
+    - paragraph: People often reach out to me about a career in design engineering. The question I get most often is, "What exactly does a design engineer do?"
+    - paragraph: I've always found that hard to answer. My own work has varied quite a bit from one company to the next, and even over time at the same company. Some people have the exact same title I do, but I'd have a lot to learn before I could do their jobs.
+    - paragraph: "If I had to sum it up, design engineers do two things: they design with code, and they solve engineering problems specific to design."
+    - paragraph: "When it comes to actual jobs, I tend to think of three kinds of design engineers: product, systems, and creative."
     - heading "Product design engineer" [level=2]
-    - paragraph: "Product design engineers serve end users. They usually sit on a product team and work with PMs, designers and engineers to turn an idea into something in users' hands: prototype, iterate, polish, ship. Roles that only prototype and don't ship belong here too, because what they work on is still the product experience. This is the most visible kind of design engineer right now, and the one people talk about most. I did this for a small part of my time at Mintlify and Wealthsimple."
-    - paragraph: "Doing it well means a high-quality product experience and a short path from idea to users. The core skill is judging an experience against real data and real constraints: interaction details, states, edge cases, and how fast it feels."
-    - paragraph: There are two common ways it goes wrong. You slowly turn into an engineer who just implements UI without questioning it, or you keep making demos that never make it into the product, which is an easy trap in prototyping-only roles if you stay too far from engineering.
+    - paragraph: This is the kind of design engineer people have been talking about most in recent years. I spent some time doing this kind of work at both Mintlify and Wealthsimple.
+    - paragraph: Product design engineers and product designers care about much the same things. Both usually work on product teams. They need to understand the users and the business, help decide where the product is going, and explore and test different designs. The difference is that product design engineers do much of their design work in code.
+    - paragraph: One of the best things about designing with code is how early you get to work with real data, run into technical constraints, and get a feel for what you've designed. Ideas often come to you as you're building, and you can make a quick change and try them out. You're also quick to find out when an idea that sounded good doesn't work so well.
+    - paragraph: Some product design engineers stay with a feature through launch and keep iterating on it. Others specialize in prototyping and hardly ever write production code. I'd put both in this category. Whether a prototype makes it into the product is a separate question from whether it helped the team make a better product decision.
+    - paragraph: There's an odd risk that comes with this job. You can end up doing less and less design by getting too good at building UI. Once people see how quickly and how well you can do it, they start sending you more and more work that's already been designed. The opposite can happen, too. You make a lot of beautiful demos that have very little bearing on what the team builds next.
     - heading "Systems design engineer" [level=2]
-    - paragraph: "Systems design engineers serve internal teams: designers, engineers and agents. They make what other people use to build the product: design systems, components, tokens, docs, design tools, and the agentic workflows around them. That was my role for most of my time at Wealthsimple and at GitHub, and it's how I think of myself."
-    - paragraph: "Doing it well means good DX, adoption, consistency, and making other people faster. A systems design engineer's impact is multiplied: one change shows up across the whole product."
-    - paragraph: "The core skills are designing abstractions and component APIs, running migrations, and maintenance, plus an understanding of the whole product: knowing which patterns are worth consolidating and which are one-offs."
-    - paragraph: One common failure is a beautifully designed system that you're very happy with and nobody uses. Another is not working just in time, moving too early or too late. Too early means adding a pattern to the system before it has really emerged. Too late means trying to consolidate after the UI has already split apart.
-    - heading "Creative design engineer" [level=2]
-    - paragraph: "Creative design engineers serve the brand and its audience. They make motion, graphics, 3D, WebGL, marketing pages, announcements and interactive storytelling. Plenty of creative developers do exactly this work under a different title. They tend to be very strong technically: of the three kinds, they go deepest on graphics, rendering and performance."
+    - paragraph: This is the kind of work I've done for most of my time at Wealthsimple and at GitHub. It's also how I think of myself.
+    - paragraph: Systems design engineers build things mostly for other people who build products. Design systems are the most familiar example. There's also a whole range of design and development tools, and lately, more and more tools for agents.
+    - paragraph: To work on systems, you need a fairly broad understanding of the whole product. Different teams often solve very similar problems independently, and it's hard to see that from inside any one of them. Conversely, two things can look almost identical, but the more you learn about them, the more sense it makes to keep them separate.
+    - paragraph: When to step in is an interesting question, too. Step in too early and the requirements are still changing too often for you to come up with a good abstraction. Wait too long and you have so many different implementations across the product that the migration alone can take ages.
+    - paragraph: I love the feeling of reducing entropy in a system. Especially when the system can do more and more, but there's less and less to understand and maintain. I find order and simplicity calming. They put me at ease. That's probably why, of the three, systems is the work I enjoy most.
 - link "Read Ephemeral Design":
   - /url: /writing/en/ephemeral-design
   - article:

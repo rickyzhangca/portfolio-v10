@@ -1,67 +1,65 @@
-Since 2024, I haven't seen a single Figma file that stayed up to date as a full replica of a product's UI. The only thing still carefully maintained is the design system. Every other design file gets opened when someone needs it and set aside when they're done.
+Since 2024, I haven't seen a single Figma file that mirrors a product's entire UI and stays up to date. The only thing people still take care to maintain is usually the design system. For everything else, people start a new file when they need one and set it aside when they're done.
 
-At first I thought teams were just being lazy. Then I noticed almost every team works this way, and the ones that do haven't gotten worse. Many of them move faster. I started to think the design process was finding a better shape on its own.
+I do the same. In fact, from what I've seen, the best designers and design teams work exactly this way.
 
-I call this Ephemeral Design. Design files go back to being drafts and communication tools, the design system is the only asset worth maintaining long term, and designers and engineers work together around the code.
+## How long should a design file last?
 
-## Two sources of truth
+Designers use Figma for all sorts of things. Sometimes you have an idea and want to see what it looks like. Sometimes you're talking through a problem with a few people and realize it's easier to draw it than to explain it. Other times you've already decided to build a feature and need to work through the details before handing it off to an engineer.
 
-For a long time, teams treated it as best practice to maintain two high-fidelity versions of the product: one in Figma and one in code. Figma held the intent, what the product should look like. Code held the implementation, what the product actually looks like and how it works.
+Some of these files stay in use for months. Others have served their purpose in under an hour.
 
-That made sense when code was expensive. Changing code was slow and costly, so you simulated everything in cheap design files before writing any. But the simulations kept getting more detailed. Designers started drawing every state, every response and every logic branch at pixel level, which amounts to building a parallel universe next to the code.
+But for a long time, we expected a lot from our design files. Besides helping us design what we'd build next, we wanted them to give us an accurate picture of the entire product at any given moment. Every time a feature shipped, designers would go back and update Figma with all the changes made during development.
 
-However high its fidelity, a design file is still a simulator. It has no real network latency, no messy real data, no browser rendering and no screen reader feedback. Users interact with the code, and only the code contains every detail of the system.
+That's much harder than it sounds. On a product that's still in active development, changes go straight into PRs every day, many without a designer ever getting involved. Even the UI in a single codebase gradually drifts away from its own design system. What chance does a copy stand if it's maintained by hand by a different group of people in a different tool?
 
-Keeping that parallel universe running is expensive. The most common cost is designers going back after a feature ships to update Figma so it matches the implementation. That work creates no value for users. Its only purpose is to make the design file still look like the truth.
+And when you actually need to know what a feature looks like today, the most reliable way to find out has always been to open the product and look.
 
-High-fidelity mockups also hide implementation complexity. An input that looks simple in Figma may involve backend validation, error states and compatibility with legacy systems. A polished static mockup suggests that every decision has already been made, so engineers hold back technical objections early, then have to raise them later, and the process gets messy. Both sides spend their time explaining details like "this shadow can't be rendered on Android" or "this data isn't available when the list first loads."
+## Programming in Figma
 
-Drift is unavoidable too. Small fixes, copy tweaks and edge-case workarounds go straight into PRs every day without touching Figma. Even within the same codebase, product UI constantly drifts away from its own design system. A separate replica in Figma has no chance of keeping up.
+Over the past few years, more and more concepts I used to encounter only when writing code have found their way into Figma. With variables, modes, conditionals, and expressions on top of components, variants, and auto layout, you can now build some pretty sophisticated systems in Figma.
 
-Design and engineering often end up in something like a cold war. Designers add Dev Mode annotations, variables and tokens in Figma to get more control over the implementation. Engineers, under pressure to ship, ignore that complexity and build something that looks close enough in code. When a bug shows up, people first argue about whether the design file or the code is wrong, and the broken user experience comes second.
+As someone who works on design systems, I actually love this stuff. There's something deeply satisfying about untangling the relationships between a whole set of components and variables and getting them to behave as expected in all sorts of situations.
 
-## Figma got heavy
+But I find myself wondering more and more how much of it anyone actually uses.
 
-The variables, modes and prototyping logic Figma has added in recent years were meant to close the gap between design and code. On many teams, the result was an over-engineered design system.
+When you build a component in Figma, a good chunk of your time can go into making it work across different kinds of content, sizes, states, and use cases. If hundreds of designers are going to use it tens of thousands of times, that's time well spent.
 
-Designers are now expected to think like software architects, keeping dependency trees in their heads and managing variable mappings across scenarios. Their attention moves from the user experience to system maintenance, and a lot of their time goes into fixing broken variable bindings and conflicting component properties. They end up working like Figma admins.
+But often we put much the same effort into a mockup we'll only use a handful of times. We spend ages getting it to resize properly when we drag the edge of the frame, and nobody else ever drags that edge.
 
-This logic is also fragile. When you refactor code, the IDE, linting and tests have your back. In Figma, renaming a low-level variable can silently break hundreds of component connections across every team, with no error at all, until someone opens a file and finds the damage. Rolling back is much harder than in version-controlled code. So designers get more and more careful, and sometimes skip meaningful exploration just to avoid breaking the system.
+When it's time to build the feature, an engineer has to solve all those problems again in code.
 
-If all this configuration turned straight into code, or clearly made the whole team faster, it might be worth it. But very few teams have built a pipeline that syncs Figma variables into code. The interactions, hover states and responsive breakpoints designers set up in Figma are mostly ignored at handoff. Engineers look at the final visuals and rebuild them their own way. A "smart" component a designer spent hours building loses all its internal logic at handoff. It becomes zombie logic: carefully built and never used.
+## Code can be a draft, too
 
-## Code got cheap
+For designers, it was perfectly natural to draw up a few different options and compare them. Asking an engineer to build all of them so you could try them out before choosing one was usually a bit of a luxury.
 
-The old logic was that code is expensive and pixels are cheap, so you validate ideas thoroughly in mockups before writing expensive code. Componentization had already made code cheaper, and AI pushed it much further. A description or a rough sketch can become usable prototype code in minutes, and assembling a common screen from existing design system components takes almost no time. A prototype that used to take days now takes hours, sometimes less time than building a high-fidelity mockup in Figma with auto layout and variables. At that point, high-fidelity simulation in Figma is hard to justify.
+So we got used to making as many decisions as possible before writing any code. By the time someone started coding, someone had usually already decided we were going to build the thing.
 
-Designers don't need to become programmers to benefit. With tools like Cursor, they describe the change they want, AI writes the code, and they open a PR. Adjusting spacing, tweaking an animation or fixing a visual bug no longer means filing a ticket and waiting. Designers on many great teams already work this way.
+The biggest change I've noticed in the last few years is how little you're committing to when you start writing code.
 
-Handoff is fading too, especially on small, fast-moving teams. Engineers join during the design phase and use AI to build working prototypes quickly. Designers don't wait until development is done to do QA. They work in the development environment and take over a lot of the fine-tuning that used to belong to engineers. Design and development stop being upstream and downstream and happen at the same time, and you hear "the design can't be built" or "engineering got ahead of design" much less often.
+With a mature design system, you can already put together a lot of everyday features pretty quickly from existing components. AI has brought that cost down even further. For some ideas, it's now faster to try a change directly in the product than to track down the relevant screens in Figma, bring them up to date, and start designing there.
 
-## Ephemeral Design
+And some things really are easier to design in code. Real data, network latency, how an interface responds to a series of quick inputs. It takes some ingenuity to simulate all that in Figma. In a development environment, it's often already there.
 
-Put all of this together and you get what I described at the start. Designers maintain very few design files and a lean but accurate design system. Feature design happens in draft files that get set aside once they've done their job. Ephemeral means design files are process tools, not long-term assets.
+Of course, it still takes a lot of work to get code to the point where you're comfortable shipping it and handing it over to someone else to maintain for years.
 
-There are three principles.
+Fortunately, when you're designing something, most ideas never get that far.
 
-First, Figma is a whiteboard. In Figma, the focus is on exploring widely and working through the logic, using rough drafts to try several directions fast. Rough here means skipping the tedious work of building and maintaining structure. Visually, these drafts are often still polished.
+## What's worth keeping?
 
-Second, archive after launch. Once a feature moves into development, stop updating its design file to match every change, and archive it as a historical record once it ships. When the feature needs to change later, start from the live product, which is the code, instead of a mockup from months ago.
+I call this increasingly common way of working Ephemeral Design.
 
-Third, maintain only a lean design system. The real source of truth for the system lives in code. In Figma, you only need a lean component library aligned with code so designers can assemble ideas quickly.
+A mockup can be meticulously crafted and still be meant to last a single afternoon. You can build a prototype in real code that's almost indistinguishable from the live product, try it out, and delete the whole branch.
 
-This approach doesn't suit every team. Right now it works best for teams that are strong on product logic, move fast and have a high bar for talent. Where visual expression is the product itself, like marketing sites, landing pages and brand experiences, fully letting go of traditional design files needs more experimentation.
+One thing I like about working this way is that before I make something, I can think about how long it'll be useful and who else will use it. Then I can decide how much time it's worth spending on organizing and maintaining it.
 
-## Getting started
+A design system is one of the few things I design that I'm happy to spend a lot of time structuring for reuse and maintaining for years. If I take the time to solve a problem today, a lot of people might not have to solve it again over the next few years.
 
-The teams that made this transition smoothly mostly did a few things.
+Designing individual features is a little different.
 
-First, they redefined what a draft is. They made it clear to stakeholders that Figma files are drafts and concept validation, not final contracts. At the end of each sprint, they marked the related design files as archived and stopped maintaining them. They moved the team toward judging the shipped result instead of the spec, and gave more weight in decisions to designers with taste and technical skills.
+If I were to revisit a feature six months later, I'd want to know why we designed it that way, what else we considered, and what we left out simply because we ran out of time. It's hard to tell any of that from the product as it is today, but you can often find clues in old design files.
 
-Next, they put the design system on a diet. If a component or piece of logic doesn't exist in code, it shouldn't exist in Figma, and the components, tokens and variants in Figma stay consistent with code.
+Sometimes the most valuable parts of an old design are precisely the places where it differs from the product today. If someone had dutifully kept it in sync with the live product, that bit of history might be gone.
 
-Then they made designers comfortable in the code environment. They encouraged AI coding tools like Cursor, and treated touching code as neither overstepping nor an extra burden, just another tool in the toolbox. They also improved the developer experience so anyone could easily pull the code, run Storybook, open a PR and spin up a staging environment for testing.
+So these days, an out-of-date design file rarely bothers me. What I keep wondering about instead is how much all the things we used to expect of our design work shaped what we were willing to explore.
 
-Finally, they made code previews the new shared language. They used preview links from real code instead of, or alongside, Figma prototypes, so everyone got used to making decisions based on the real experience. For states that are hard to reach in a live app, like empty or error states, they use Storybook or simple debug toggles to check them in one place.
-
-Design has always been about planning and solving problems. Maintaining full sets of high-fidelity mockups used to be a necessary way to reduce engineering risk. Now that code is fast and cheap, and Figma keeps getting more complex, the marginal value of that process is close to zero, and often negative. Once designers let go of the idea that the design file is the truth, they can give their time back to what matters: understanding users, and deciding what to build and what to cut.
+If you knew from the start that tomorrow you could throw away everything you made today, would you be willing to try some of the ideas you'd normally let pass?

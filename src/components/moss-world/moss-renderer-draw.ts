@@ -122,7 +122,7 @@ export const createMossDraw = ({
         ? { pipelines: frostPipelines, targets: frostTargets }
         : null;
     const ipadBindGroup = screen.sync(rt.cloudColView);
-    const frame = writeMossFrame({
+    const sceneBackingScale = writeMossFrame({
       cssHeight: viewport.cssHeight,
       cssWidth: viewport.cssWidth,
       curSlot: screen.curSlot,
@@ -160,22 +160,20 @@ export const createMossDraw = ({
     // The scene and glyph grid keep their original resolution at every cloud tier.
     f[FRAME.viewportCam] = canvas.width;
     f[FRAME.viewportCam + 1] = canvas.height;
-    f[FRAME.scaleTime] = frame.sceneBackingScale;
+    f[FRAME.scaleTime] = sceneBackingScale;
     device.queue.writeBuffer(frameBuffer, 0, f, 0, refreshCloud ? 8 : f.length);
     renderScenePasses({
       context,
       dpr: viewport.dpr,
       frost,
       ipadBindGroup,
-      ipadOpacity: frame.ipadOpacity,
+      frame: f,
       presentation,
       refreshCloud,
       scene,
       shared,
       state,
       targets: rt,
-      tiltX: frame.tiltX,
-      tiltY: frame.tiltY,
     });
   };
   return {

@@ -181,10 +181,5 @@ export const writeMossFrame = ({
     14,
     18
   );
-  return {
-    ipadOpacity,
-    sceneBackingScale: cameraScale * dpr,
-    tiltX,
-    tiltY,
-  };
+  return cameraScale * dpr;
 };
