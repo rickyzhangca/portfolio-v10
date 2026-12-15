@@ -62,7 +62,7 @@ export interface BoardGlow {
 export interface CoverBoard {
   /** Title colour. */
   accent: string;
-  /** CSS background of the board. */
+  /** CSS background of the board where the lamp does not draw it. */
   background: string;
   /** Solid colour standing in for the board, e.g. its back panel. */
   base: string;
@@ -73,6 +73,8 @@ export interface CoverBoard {
    * getBoardGlowGradients); the desk lamp brightens them as it nears.
    */
   glows?: BoardGlow[];
+  /** Subtitle colour on the CSS board; the lit board prints it white. */
+  ink?: string;
   logoFinish: CoverLogoFinish;
   /**
    * Optical balancing for marks of different weight and padding: a scale of
@@ -85,6 +87,10 @@ export interface CoverBoard {
   optics?: FolderOptics;
   /** A printed grid that fades down the board. */
   pattern?: "grid";
+  /** Edge light around the CSS board (`rgba(...)`), e.g. Mintlify's green. */
+  rim?: string;
+  /** Surface texture on the CSS board: paper grain, as v9's RBC board. */
+  texture?: "paper";
 }
 
 export interface CoverCardContent {

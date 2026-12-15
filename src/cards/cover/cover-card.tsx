@@ -2,27 +2,35 @@ import { memo, useContext } from "react";
 import type { CoverCardContent } from "@/cards/registry";
 import { FolderSurfaceReadyContext } from "@/components/lighting/lit-folder";
 import { tw } from "@/lib/utils";
+import {
+  GRID_STYLE,
+  getCssLogoStyle,
+  getFaceFinishStyle,
+  PAPER_STYLE,
+} from "./cover-face";
 import { getCoverLogoRect } from "./cover-layout";
 
 interface CoverCardProps {
   content: CoverCardContent;
 }
 
-// A faint printed grid that fades out down the board.
-const GRID_STYLE = {
-  backgroundImage:
-    "linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px)",
-  backgroundSize: "13px 13px",
-  maskImage: "linear-gradient(180deg, black 0%, black 35%, transparent 85%)",
-  WebkitMaskImage:
-    "linear-gradient(180deg, black 0%, black 35%, transparent 85%)",
-};
-
 /**
  * A company folder's front: board, logo and live text as separate layers, so
  * the desk lamp lights the board and the logo's relief (FolderLighting), and
  * the text stays sharp, selectable and in step with the data.
  */
+const getSubtitleColor = (
+  content: CoverCardContent,
+  isLit: boolean
+): string => {
+  if (!isLit && content.board.ink) {
+    return content.board.ink;
+  }
+  return content.board.optics
+    ? "rgba(242, 247, 248, 0.94)"
+    : content.board.accent;
+};
+
 const CoverCardComponent = ({ content }: CoverCardProps) => {
   const logo = getCoverLogoRect(content.board.logoFit);
   const isLitSurfaceActive = useContext(FolderSurfaceReadyContext);
@@ -45,9 +53,20 @@ const CoverCardComponent = ({ content }: CoverCardProps) => {
               : undefined,
         }}
       >
-        {content.board.pattern === "grid" && !suppressCssSurface ? (
-          <div className="absolute inset-0" style={GRID_STYLE} />
-        ) : null}
+        {suppressCssSurface ? null : (
+          <>
+            {content.board.texture === "paper" ? (
+              <div className="absolute inset-0" style={PAPER_STYLE} />
+            ) : null}
+            {content.board.pattern === "grid" ? (
+              <div className="absolute inset-0" style={GRID_STYLE} />
+            ) : null}
+            <div
+              className="absolute inset-0"
+              style={getFaceFinishStyle(content.board)}
+            />
+          </>
+        )}
       </div>
       <img
         alt={content.company}
@@ -56,7 +75,13 @@ const CoverCardComponent = ({ content }: CoverCardProps) => {
         decoding="async"
         height={logo.height}
         src={content.logo}
-        style={{ left: logo.x, top: logo.y }}
+        style={{
+          left: logo.x,
+          top: logo.y,
+          ...(suppressCssSurface
+            ? null
+            : getCssLogoStyle(content.board.logoFinish)),
+        }}
         width={logo.width}
       />
       {/* Transmissive covers draw their frosted plastic body at z-10; keeping
@@ -78,9 +103,7 @@ const CoverCardComponent = ({ content }: CoverCardProps) => {
           <p
             className="mt-1 text-[12.5px] leading-snug font-medium tracking-[0.005em] [text-shadow:0_0.5px_1px_rgba(0,0,0,0.14)]"
             style={{
-              color: content.board.optics
-                ? "rgba(242, 247, 248, 0.94)"
-                : content.board.accent,
+              color: getSubtitleColor(content, suppressCssSurface),
             }}
           >
             {content.title}
