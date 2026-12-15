@@ -46,7 +46,7 @@ export const createMossDraw = ({
   const optimize =
     !reduced &&
     new URLSearchParams(window.location.search).get("moss-quality") !== "full";
-  const cadence = createCloudCadence();
+  const cadence = createCloudCadence(reduced);
   let invalidated = true;
   let clear = true;
   const timer = reduced ? null : createMossCloudTimer(device);

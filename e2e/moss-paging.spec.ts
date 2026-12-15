@@ -12,6 +12,7 @@ declare global {
       mix: number;
       movingFrames: number;
     };
+    __mossPasses: { clouds: number; scenes: number };
   }
 }
 
@@ -27,6 +28,60 @@ test.skip(
   ({ browserName, isMobile }) => browserName !== "chromium" || isMobile,
   "requires desktop WebGPU"
 );
+
+test("reduced motion presents video over a cached sky until zoom changes", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    window.__mossPasses = { clouds: 0, scenes: 0 };
+    if (typeof GPUTexture === "undefined") {
+      return;
+    }
+    const labels = new WeakMap<GPUTextureView, string>();
+    const { createView } = GPUTexture.prototype;
+    GPUTexture.prototype.createView = function (descriptor) {
+      const view = createView.call(this, descriptor);
+      labels.set(view, this.label);
+      return view;
+    };
+    const { beginRenderPass } = GPUCommandEncoder.prototype;
+    GPUCommandEncoder.prototype.beginRenderPass = function (descriptor) {
+      const [first] = descriptor.colorAttachments;
+      const label =
+        first?.view instanceof GPUTextureView && labels.get(first.view);
+      if (label === "Moss cloud color") {
+        window.__mossPasses.clouds += 1;
+      } else if (label === "Moss scene") {
+        window.__mossPasses.scenes += 1;
+      }
+      return beginRenderPass.call(this, descriptor);
+    };
+  });
+  await page.goto("/");
+  await waitForCanvasEntrance(page);
+  test.skip(
+    !(await page.evaluate(async () => await navigator.gpu?.requestAdapter())),
+    "WebGPU unavailable"
+  );
+  await page
+    .getByRole("button", { name: "Toggle fun projects" })
+    .press("Enter");
+  const probe = () => page.evaluate(() => window.__mossPasses);
+  await expect.poll(async () => (await probe()).clouds).toBeGreaterThan(0);
+  await page
+    .getByRole("button", { exact: true, name: "Slides" })
+    .press("Enter");
+  const before = await probe();
+  await expect
+    .poll(async () => (await probe()).scenes)
+    .toBeGreaterThan(before.scenes + 10);
+  expect((await probe()).clouds).toBe(before.clouds);
+  await page.keyboard.press("+");
+  await expect
+    .poll(async () => (await probe()).clouds)
+    .toBeGreaterThan(before.clouds);
+});
 
 test("Moss decodes cold screenshots asynchronously and reuses the outgoing GPU texture", async ({
   page,

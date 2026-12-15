@@ -4,6 +4,23 @@ import { createCloudCadence } from "./moss-cloud-cadence";
 const camera = { centerX: 1200, centerY: 800, zoom: 1 };
 
 describe("Moss cloud cadence", () => {
+  it("keeps a frozen sky through media updates but refreshes on scene changes", () => {
+    const step = createCloudCadence(true);
+    const frame = { camera, timeSeconds: 0 };
+    expect(step(frame, false)).not.toBeNull();
+    const media = {
+      ...frame,
+      pointerActive: true,
+      slideMix: 0.5,
+      timeSeconds: 10,
+    };
+    expect(step(media, false)).toBeNull();
+    expect(step(media, true)).not.toBeNull();
+    const zoom = { ...media, camera: { ...camera, zoom: 1.2 } };
+    expect(step(zoom, false)).not.toBeNull();
+    expect(step({ ...zoom, night: true }, false)).not.toBeNull();
+  });
+
   it.each([30, 60, 120])(
     "advances the wake at 30 Hz under a %i Hz foreground",
     (hz) => {

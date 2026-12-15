@@ -76,9 +76,15 @@ export const createMossViewport = (
     return cloud;
   };
   const resize = (widthCss: number, heightCss: number, nextDpr: number) => {
+    const density = Math.min(MAX_RENDER_DPR, Math.max(1, nextDpr));
+    // The ray scale and glyph sampling can change even when the rounded
+    // cloud and cell texture dimensions stay the same.
+    if (cssWidth !== widthCss || cssHeight !== heightCss || dpr !== density) {
+      onTargetsChanged();
+    }
     cssWidth = Math.max(1, widthCss);
     cssHeight = Math.max(1, heightCss);
-    dpr = Math.min(MAX_RENDER_DPR, Math.max(1, nextDpr));
+    dpr = density;
     const width = Math.max(1, Math.round(cssWidth * dpr));
     const height = Math.max(1, Math.round(cssHeight * dpr));
     if (canvas.width !== width || canvas.height !== height) {
