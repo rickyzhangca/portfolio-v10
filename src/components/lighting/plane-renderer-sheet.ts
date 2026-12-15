@@ -1,25 +1,14 @@
 import sideProjectsInkUrl from "@/assets/paper-plane/side-projects-ink.webp";
 import { DART_SHEET_LENGTH, DART_SHEET_WIDTH } from "@/lib/origami-plane";
+import { ARROWHEAD_INK_ANCHOR } from "@/lib/origami-plane-ink";
 import { getArrowheadUpperWingAffine } from "./plane-renderer-affine";
 import { loadPlaneBitmap } from "./plane-renderer-bakes";
+
+export { ARROWHEAD_INK_ANCHOR } from "@/lib/origami-plane-ink";
 
 /** 4x supersampled unfolded sheet texture (`1224 × 1584`) for razor-sharp grid & handwriting. */
 const SHEET_TEX_SCALE = 4;
 const GRID_STEP_PX = 8.5;
-
-/**
- * Fixed physical placement of Ricky's handwritten `Side projects` on the single
- * shared 8.5 x 11 sheet, calibrated so that when folded into the default
- * Arrowhead (#58), it sits centered on Arrowhead's upper wing — and stays glued
- * to that exact physical patch of paper during unfold and across all variants!
- */
-export const ARROWHEAD_INK_ANCHOR = {
-  angleDeg: 16.5,
-  cx: 164,
-  cy: 77,
-  height: 33.6,
-  width: 96,
-} as const;
 
 const drawGraphPaperBase = (ctx: OffscreenCanvasRenderingContext2D) => {
   // Crisp bright natural white bond/graph paper (zero yellow cast!).

@@ -58,8 +58,8 @@ test.describe("Retina desk", () => {
     await page.getByRole("radio", { name: "Variants" }).click();
     const group = page.getByRole("group", { name: "Background" });
     await expectCheckboxLabelGaps(group, 2);
-    const oak = group.getByRole("checkbox", { name: "White Oak" });
-    const laminate = group.getByRole("checkbox", { name: "Laminate" });
+    const oak = group.getByRole("checkbox", { name: "Apple Store" });
+    const laminate = group.getByRole("checkbox", { name: "IKEA" });
     const desk = page.locator("canvas[data-desk-background]");
     await expect(laminate).toBeChecked();
     expect(requests).toHaveLength(0);
@@ -105,11 +105,9 @@ test.describe("Retina desk", () => {
     await waitForCanvasEntrance(page);
     await page.getByRole("button", { name: "Open playground" }).click();
     await page.getByRole("radio", { name: "Variants" }).click();
-    const oak = page.getByRole("checkbox", { name: "White Oak" });
+    const oak = page.getByRole("checkbox", { name: "Apple Store" });
     await oak.click();
-    await expect(
-      page.getByRole("checkbox", { name: "Laminate" })
-    ).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "IKEA" })).toBeChecked();
     await expect(oak).not.toBeChecked();
     await oak.click();
     await expect(page.locator("canvas[data-desk-background]")).toHaveAttribute(

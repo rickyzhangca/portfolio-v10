@@ -67,7 +67,7 @@ export function CanvasCloseButton({
   show,
 }: CanvasCloseButtonProps) {
   const [idle, setIdle] = useState(false);
-  // Hidden (`invisible`) only once the closing fade has finished.
+  // After the fade, remove the layout box so it cannot merge with reader glass.
   const [faded, setFaded] = useState(!show);
   if (show && faded) {
     setFaded(false);
@@ -98,8 +98,8 @@ export function CanvasCloseButton({
     <motion.div
       animate={show ? CLOSE_SHOWN : CLOSE_HIDDEN}
       className={tw(
-        "pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center",
-        faded && "invisible"
+        "pointer-events-none fixed inset-x-0 bottom-6 z-50 justify-center",
+        faded ? "hidden" : "flex"
       )}
       inert={!show}
       initial={CLOSE_HIDDEN}

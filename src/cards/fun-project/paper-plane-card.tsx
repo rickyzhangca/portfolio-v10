@@ -14,11 +14,7 @@ import { getPlaneHitClipPath, PLANE_HIT_OVERHANG_PX } from "./paper-plane-hit";
 import { usePaperPlaneLaunch } from "./paper-plane-launch";
 import { PlaneFlightOverlay } from "./paper-plane-lazy";
 import { usePaperPlanePointer } from "./paper-plane-pointer";
-import {
-  FALLBACK_SHAPES,
-  PLANE_NUDGE_X,
-  PLANE_NUDGE_Y,
-} from "./paper-plane-shapes";
+import { PLANE_NUDGE_X, PLANE_NUDGE_Y } from "./paper-plane-shapes";
 import { PaperPlaneBody, PaperPlaneShadow } from "./paper-plane-svg";
 
 interface PaperPlaneCardProps {
@@ -65,41 +61,13 @@ export const PaperPlaneCard = ({
     usePaperPlaneFlight(core);
   const { handlePointerDown, handlePointerEnter, handlePointerLeave } =
     usePaperPlanePointer(core, onWarmProjects);
-  const shape = FALLBACK_SHAPES[variant];
-
   const id = useId();
-  const upperGridId = `${id}-upper-grid`;
-  const lowerGridId = `${id}-lower-grid`;
-  const upperClipId = `${id}-upper-clip`;
-  const lowerClipId = `${id}-lower-clip`;
-  const upperTopClipId = `${id}-upper-top-clip`;
-  const upperBaseFillId = `${id}-upper-base`;
-  const upperTopFillId = `${id}-upper-top`;
-  const lowerBaseFillId = `${id}-lower-base`;
-  const lowerTopFillId = `${id}-lower-top`;
   const shadowBlurId = `${id}-shadow-blur`;
 
-  const ids = {
-    lowerBaseFillId,
-    lowerClipId,
-    lowerGridId,
-    lowerTopFillId,
-    shadowBlurId,
-    upperBaseFillId,
-    upperClipId,
-    upperGridId,
-    upperTopClipId,
-    upperTopFillId,
-  };
-
   const domElevated = hovered && !away;
-  const domBodyAnimate = getDomBodyAnimate(isLit, away, domElevated, pressed);
-  const domShadowAnimate = getDomShadowAnimate(
-    isLit,
-    away,
-    domElevated,
-    pressed
-  );
+  const domHidden = isLit || away;
+  const domBodyAnimate = getDomBodyAnimate(domElevated, pressed && !away);
+  const domShadowAnimate = getDomShadowAnimate(domElevated, pressed && !away);
 
   const fitScale =
     size?.width && size.width < PLANE_WIDTH ? size.width / PLANE_WIDTH : 1;
@@ -153,16 +121,16 @@ export const PaperPlaneCard = ({
           <PaperPlaneShadow
             animate={domShadowAnimate}
             elevated={domElevated}
+            hidden={domHidden}
             shadowBlurId={shadowBlurId}
-            shape={shape}
+            variant={variant}
           />
 
           <PaperPlaneBody
             animate={domBodyAnimate}
-            away={away}
-            ids={ids}
-            isLit={isLit}
-            shape={shape}
+            hidden={domHidden}
+            idPrefix={id}
+            variant={variant}
           />
 
           {desk ? (

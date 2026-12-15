@@ -16,7 +16,13 @@ import {
 } from "@/lib/plane-clearance";
 import { convexHull, type OutlinePoint } from "@/lib/plane-outline";
 import type { Position } from "@/types/canvas";
-import { FALLBACK_SHAPES } from "./paper-plane-shapes";
+
+// Clearance stays conservative in the original card-space envelope; the DOM
+// artwork and its pointer hit area use the newly projected folded mesh.
+const CLEARANCE_SILHOUETTES: Record<PaperPlaneVariant, string> = {
+  arrowhead: "322,116 142,22.5 94,41 115,116 94,191 142,209.5",
+  "basic-dart": "410,116 35,37 6,42 18,116 6,190 35,195",
+};
 
 const MATRIX_PATTERN = /^matrix(3d)?\(([^)]+)\)$/u;
 const LIT_CAMERA = { eyeOffsetY: PLANE_EYE_OFFSET_Y, eyeZ: PLANE_PERSPECTIVE };
@@ -43,7 +49,7 @@ const getVariantHulls = (variant: PaperPlaneVariant, isLit: boolean) => {
   }
   const entry = buildPlaneHulls(
     variant,
-    FALLBACK_SHAPES[variant].silhouette,
+    CLEARANCE_SILHOUETTES[variant],
     isLit ? LIT_CAMERA : null
   );
   hullCache.set(key, entry);

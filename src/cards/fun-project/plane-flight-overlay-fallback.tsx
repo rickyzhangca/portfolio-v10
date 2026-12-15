@@ -1,10 +1,11 @@
-import type { Ref } from "react";
-import sideProjectsInkUrl from "@/assets/paper-plane/side-projects-ink.webp";
+import { type Ref, useId } from "react";
 import type { PaperPlaneVariant } from "@/lib/origami-plane";
 import { PLANE_HEIGHT, PLANE_WIDTH } from "@/lib/origami-plane";
-import { DOM_FALLBACK_SHAPES } from "./plane-flight-overlay-support";
+import { PaperPlaneArtworkContents } from "./paper-plane-artwork";
+import { DOM_REST_SHADOW_BLUR } from "./paper-plane-dom-pose";
+import { PaperPlaneShadowContents } from "./paper-plane-svg";
 
-// DOM 3D fallback (active without WebGPU, or briefly while GPU attaches).
+// DOM flight draws the same folded artwork as the desk.
 export const PlaneFlightFallback = ({
   planeRef,
   shadowRef,
@@ -14,7 +15,7 @@ export const PlaneFlightFallback = ({
   shadowRef: Ref<HTMLDivElement>;
   variant: PaperPlaneVariant;
 }) => {
-  const fallbackShape = DOM_FALLBACK_SHAPES[variant];
+  const id = useId();
   return (
     <>
       <div
@@ -29,10 +30,10 @@ export const PlaneFlightFallback = ({
           viewBox={`0 0 ${PLANE_WIDTH} ${PLANE_HEIGHT}`}
           width={PLANE_WIDTH}
         >
-          <polygon
-            fill="#1b2236"
-            points={fallbackShape.silhouette}
-            style={{ filter: "blur(7px)" }}
+          <PaperPlaneShadowContents
+            blur={DOM_REST_SHADOW_BLUR}
+            id={`${id}-shadow-blur`}
+            variant={variant}
           />
         </svg>
       </div>
@@ -48,37 +49,7 @@ export const PlaneFlightFallback = ({
           viewBox={`0 0 ${PLANE_WIDTH} ${PLANE_HEIGHT}`}
           width={PLANE_WIDTH}
         >
-          <polygon
-            fill="#fdfdfc"
-            points={fallbackShape.upperBase}
-            stroke="#cfd3da"
-            strokeWidth="0.7"
-          />
-          <polygon
-            fill="#f2f4f7"
-            points={fallbackShape.lowerBase}
-            stroke="#cfd3da"
-            strokeWidth="0.7"
-          />
-          <polygon
-            fill="#ffffff"
-            points={fallbackShape.upperTop}
-            stroke="#d4d8df"
-            strokeWidth="0.55"
-          />
-          <polygon
-            fill="#f7f8fa"
-            points={fallbackShape.lowerTop}
-            stroke="#d4d8df"
-            strokeWidth="0.55"
-          />
-          <image
-            height="33.6"
-            href={sideProjectsInkUrl}
-            opacity="0.92"
-            transform="translate(164 77) rotate(16.5) translate(-48 -16.8)"
-            width="96"
-          />
+          <PaperPlaneArtworkContents idPrefix={id} variant={variant} />
         </svg>
       </div>
     </>

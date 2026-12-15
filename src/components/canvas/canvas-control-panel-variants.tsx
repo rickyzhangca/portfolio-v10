@@ -21,8 +21,8 @@ const CURSOR_OPTIONS = [
 ] as const;
 
 const BACKGROUNDS = [
-  { label: "Laminate", value: "laminate" },
-  { label: "White Oak", value: "white-oak" },
+  { label: "IKEA", value: "laminate" },
+  { label: "Apple Store", value: "white-oak" },
 ] as const;
 
 export const VariantsPanel = () => {

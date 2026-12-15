@@ -2,14 +2,17 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { PaperPlaneSurface } from "@/components/lighting/plane-renderer";
 import {
-  type FlightFramePose,
   HOVER_LOCAL_POSE,
   PLANE_LANDING_DURATION_MS,
   PLANE_TAKEOFF_DURATION_MS,
+  REST_LOCAL_POSE,
   sampleLandingFlight,
   sampleTakeoffFlight,
 } from "@/lib/plane-flight";
-import { applyDomFallback } from "./plane-flight-overlay-dom";
+import {
+  applyDomFallback,
+  measureDomFlightStart,
+} from "./plane-flight-overlay-dom";
 import { PlaneFlightFallback } from "./plane-flight-overlay-fallback";
 import { renderGpuFrame } from "./plane-flight-overlay-gpu";
 import { measureElementCenter } from "./plane-flight-overlay-support";
@@ -20,12 +23,7 @@ export type {
   PlaneFlightOverlayProps,
 } from "./plane-flight-overlay-types";
 
-/**
- * Full-viewport fixed portal (`z-[60]`, `pointer-events-none`) that flies the
- * real 3D folded origami paper airplane across the entire screen during
- * takeoff (grand counter-clockwise climbing spiral into Moss World's clouds)
- * and landing (graceful banked final approach & flare back onto the desk).
- */
+// Full-viewport portal for the approach and departure around Moss World.
 export const PlaneFlightOverlay = ({
   initialPose = HOVER_LOCAL_POSE,
   mode,
@@ -59,6 +57,8 @@ export const PlaneFlightOverlay = ({
     let finished = false;
     let notifiedAttached = false;
     let gpuFailed = !useGpu;
+    let takeoffAnchor = startPoint;
+    let domStart: ReturnType<typeof measureDomFlightStart> = null;
 
     const notifyAttached = () => {
       if (!notifiedAttached) {
@@ -67,16 +67,18 @@ export const PlaneFlightOverlay = ({
       }
     };
 
-    const applyFallback = (pose: FlightFramePose) => {
-      applyDomFallback(pose, scale, domPlaneRef.current, domShadowRef.current);
-    };
-
     const drawFrame = (now: number) => {
       if (!(surface || gpuFailed)) {
         rafId = requestAnimationFrame(drawFrame);
         return;
       }
-      startMs ??= now;
+      if (startMs === null) {
+        startMs = now;
+        if (mode === "takeoff" && !useGpu) {
+          takeoffAnchor = measureElementCenter(originRef.current, startPoint);
+          domStart = measureDomFlightStart(originRef.current);
+        }
+      }
       const elapsedMs = Math.min(durationMs, Math.max(0, now - startMs));
       const rawT = durationMs > 0 ? elapsedMs / durationMs : 1;
       const vw = Math.max(1, window.innerWidth);
@@ -87,7 +89,7 @@ export const PlaneFlightOverlay = ({
       const anchor =
         mode === "landing"
           ? measureElementCenter(originRef.current, startPoint)
-          : startPoint;
+          : takeoffAnchor;
 
       const pose =
         mode === "takeoff"
@@ -95,7 +97,7 @@ export const PlaneFlightOverlay = ({
               elapsedMs,
               anchor,
               { height: vh, width: vw },
-              initialPose,
+              useGpu ? initialPose : REST_LOCAL_POSE,
               scale
             )
           : sampleLandingFlight(elapsedMs, anchor, { height: vh, width: vw });
@@ -112,7 +114,6 @@ export const PlaneFlightOverlay = ({
           vh,
           vw,
         });
-        // Keep DOM fallback hidden once GPU renders.
         if (domPlaneRef.current) {
           domPlaneRef.current.style.opacity = "0";
         }
@@ -121,7 +122,14 @@ export const PlaneFlightOverlay = ({
         }
         notifyAttached();
       } else if (gpuFailed) {
-        applyFallback(pose);
+        applyDomFallback(
+          pose,
+          scale,
+          domPlaneRef.current,
+          domShadowRef.current,
+          domStart,
+          elapsedMs
+        );
         notifyAttached();
       }
 

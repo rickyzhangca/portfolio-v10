@@ -47,7 +47,7 @@ for (const scheme of ["light", "dark"] as const) {
       await openLitDesk(page, scheme);
       await openPlayground(page);
       await page.getByRole("radio", { name: "Variants" }).click();
-      await page.getByRole("checkbox", { name: "White Oak" }).click();
+      await page.getByRole("checkbox", { name: "Apple Store" }).click();
       await expect(
         page.locator('[data-desk-background="white-oak"]')
       ).toBeAttached();

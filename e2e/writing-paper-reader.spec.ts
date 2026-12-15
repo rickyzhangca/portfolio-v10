@@ -2,8 +2,8 @@ import { expect } from "@playwright/test";
 import { test } from "./fixtures";
 import {
   EPHEMERAL_PATH,
-  isCompact,
   expandWriting,
+  isCompact,
 } from "./writing-paper-support";
 
 test("inset previews preserve reader typography, scroll reachability and return geometry", async ({
@@ -109,4 +109,35 @@ test("inset previews preserve reader typography, scroll reachability and return 
     "height",
     `${expectedContent.contentHeight}px`
   );
+});
+
+test("the phone reader opens without the folder Close button overlapping its glass", async ({
+  isMobile,
+  page,
+}) => {
+  test.skip(!isMobile);
+  const { first } = await expandWriting(page);
+  const folderClose = page.getByRole("button", {
+    exact: true,
+    includeHidden: true,
+    name: "Close",
+  });
+  await expect(folderClose).toBeVisible();
+  await first.press("Enter");
+  await expect(page).toHaveURL(EPHEMERAL_PATH);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  // The glass engine measures intersecting boxes, even at visibility: hidden.
+  await expect
+    .poll(() =>
+      folderClose.evaluate((button) => button.getClientRects().length)
+    )
+    .toBe(0);
+  const chinese = dialog.getByRole("link", { exact: true, name: "中文" });
+  await chinese.tap();
+  await expect(dialog.locator("h1")).toHaveText("瞬时设计");
+  await expect(chinese).toHaveAttribute("aria-current", "page");
+  await dialog.getByRole("button", { name: "Close reader" }).tap();
+  await expect(dialog).toHaveCount(0);
+  await expect(folderClose).toBeVisible();
 });

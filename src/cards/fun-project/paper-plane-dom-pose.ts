@@ -1,20 +1,4 @@
-export const getDomBodyAnimate = (
-  isLit: boolean,
-  away: boolean,
-  domElevated: boolean,
-  pressed: boolean
-) => {
-  if (isLit || away) {
-    return {
-      opacity: 0,
-      rotateX: 22,
-      rotateY: 0,
-      rotateZ: 0,
-      scale: 1,
-      x: 0,
-      y: 0,
-    };
-  }
+export const getDomBodyAnimate = (domElevated: boolean, pressed: boolean) => {
   if (domElevated) {
     return {
       opacity: 1,
@@ -29,7 +13,7 @@ export const getDomBodyAnimate = (
   if (pressed) {
     return {
       opacity: 1,
-      rotateX: -2,
+      rotateX: 0,
       rotateY: -5,
       rotateZ: 0.5,
       scale: 0.99,
@@ -39,7 +23,7 @@ export const getDomBodyAnimate = (
   }
   return {
     opacity: 1,
-    rotateX: 22,
+    rotateX: 0,
     rotateY: 0,
     rotateZ: 0,
     scale: 1,
@@ -48,20 +32,15 @@ export const getDomBodyAnimate = (
   };
 };
 
-export const getDomShadowAnimate = (
-  isLit: boolean,
-  away: boolean,
-  domElevated: boolean,
-  pressed: boolean
-) => {
-  if (isLit || away) {
-    return { opacity: 0, scale: 1, x: 0, y: 0 };
-  }
+export const DOM_REST_SHADOW = { opacity: 0.19, scale: 1, x: 0, y: 9 };
+export const DOM_REST_SHADOW_BLUR = 4.5;
+
+export const getDomShadowAnimate = (domElevated: boolean, pressed: boolean) => {
   if (domElevated) {
     return { opacity: 0.13, scale: 1.03, x: -6, y: 20 };
   }
   if (pressed) {
     return { opacity: 0.21, scale: 0.99, x: 0, y: 6 };
   }
-  return { opacity: 0.19, scale: 1, x: 0, y: 9 };
+  return DOM_REST_SHADOW;
 };

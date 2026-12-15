@@ -39,7 +39,7 @@ test("oak continues past the paused viewport on both legs of a flight", async ({
   await waitForCanvasEntrance(page);
   await page.getByRole("button", { name: "Open playground" }).click();
   await page.getByRole("radio", { name: "Variants" }).click();
-  await page.getByRole("checkbox", { name: "White Oak" }).click();
+  await page.getByRole("checkbox", { name: "Apple Store" }).click();
   const desk = page.locator('[data-desk-background="white-oak"]');
   await expect(desk).toBeAttached();
   await page.getByRole("button", { name: "Close playground" }).click();

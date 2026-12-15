@@ -14,7 +14,7 @@ import {
   type OutlinePoint,
   padOutline,
 } from "@/lib/plane-outline";
-import { FALLBACK_SHAPES } from "./paper-plane-shapes";
+import { getPlaneSilhouette } from "./paper-plane-outline";
 
 // Slack around the paper so the edge is easy to catch without reaching into
 // the empty corners of the plane's 416 × 232 box.
@@ -69,7 +69,7 @@ const getOutlines = (variant: PaperPlaneVariant, isLit: boolean) => {
       rest: getLitPlaneOutline(variant, REST_LOCAL_POSE, LIT_CAMERA),
     };
   }
-  const silhouette = parsePoints(FALLBACK_SHAPES[variant].silhouette);
+  const silhouette = parsePoints(getPlaneSilhouette(variant));
   return { hover: silhouette.map(elevate), rest: silhouette };
 };
 

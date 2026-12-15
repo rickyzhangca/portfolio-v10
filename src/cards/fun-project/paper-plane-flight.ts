@@ -1,6 +1,6 @@
 "use no memo";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { wakeLamp } from "@/components/lighting/desk-lamp";
 import { PLANE_LANDING_DELAY_MS, REST_LOCAL_POSE } from "@/lib/plane-flight";
 import type { usePaperPlaneCore } from "./paper-plane-core";
@@ -32,12 +32,27 @@ export const usePaperPlaneFlight = (
     setHovered,
     wake,
   } = core;
+  const visitedMossRef = useRef<boolean>(false);
 
-  // Schedule the graceful descending landing approach once Moss World begins
-  // its Descent (`mossWorldPhase === "exiting"`).
   useEffect(() => {
+    if (mossWorldOpen && mossWorldPhase !== "exiting") {
+      visitedMossRef.current = true;
+    }
+    const startLanding = () => {
+      visitedMossRef.current = false;
+      landingScheduledRef.current = true;
+      flightCounterRef.current += 1;
+      setFlight({
+        id: flightCounterRef.current,
+        initialPose: REST_LOCAL_POSE,
+        mode: "landing",
+        startPoint: lastStartPointRef.current,
+      });
+    };
+
     if (mossWorldPhase === "exiting" && away && !landingScheduledRef.current) {
       if (prefersReducedMotion()) {
+        visitedMossRef.current = false;
         interactionRef.current.away = false;
         setAway(false);
         setFlight(null);
@@ -48,20 +63,11 @@ export const usePaperPlaneFlight = (
       clearLandingTimer();
       landingTimerRef.current = setTimeout(() => {
         landingTimerRef.current = null;
-        flightCounterRef.current += 1;
-        setFlight({
-          id: flightCounterRef.current,
-          initialPose: REST_LOCAL_POSE,
-          mode: "landing",
-          startPoint: lastStartPointRef.current,
-        });
+        startLanding();
       }, PLANE_LANDING_DELAY_MS);
       return;
     }
 
-    // Safety net: if Moss World closed without going through "exiting" (e.g.
-    // reduced motion or instant unmount) and no landing is queued/running,
-    // restore the desk plane cleanly so it can never stay hidden.
     if (
       !mossWorldOpen &&
       mossWorldPhase === null &&
@@ -69,6 +75,12 @@ export const usePaperPlaneFlight = (
       flight === null &&
       !landingScheduledRef.current
     ) {
+      // The DOM Moss view closes without a camera descent to cue the plane.
+      if (visitedMossRef.current && !prefersReducedMotion()) {
+        startLanding();
+        return;
+      }
+      visitedMossRef.current = false;
       interactionRef.current.away = false;
       setAway(false);
       wake();

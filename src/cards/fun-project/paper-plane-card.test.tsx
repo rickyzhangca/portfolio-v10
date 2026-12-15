@@ -23,6 +23,7 @@ import {
 import { PaperPlaneCard } from "./paper-plane-card";
 
 const CLIP_URL_PATTERN = /^url\(/u;
+const MATRIX_PATTERN = /^matrix\(/u;
 
 describe("PaperPlaneCard", () => {
   afterEach(() => {
@@ -30,7 +31,7 @@ describe("PaperPlaneCard", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders Ricky's handwriting inside the upper-wing clip group without a lower-wing sketch", () => {
+  it("maps the handwriting and graph paper onto the projected folded facets", () => {
     const onWarmProjects = vi.fn();
     const onMeasure = vi.fn();
     const { container } = renderWithProviders(
@@ -39,12 +40,15 @@ describe("PaperPlaneCard", () => {
 
     const ink = container.querySelector("svg image");
     expect(ink).not.toBeNull();
-    expect(ink?.getAttribute("clip-path")).toBeNull();
-    expect(ink?.parentElement?.tagName.toLowerCase()).toBe("g");
-    expect(ink?.parentElement?.getAttribute("clip-path")).toMatch(
-      CLIP_URL_PATTERN
+    const clippedFacet = ink?.closest("g[clip-path]");
+    expect(clippedFacet?.getAttribute("clip-path")).toMatch(CLIP_URL_PATTERN);
+    expect(ink?.parentElement?.getAttribute("transform")).toMatch(
+      MATRIX_PATTERN
     );
-    // No fallback font text or lower-wing wireframe circles remain.
+    expect(
+      container.querySelectorAll("svg clipPath polygon").length
+    ).toBeGreaterThan(2);
+    expect(container.querySelector("svg pattern")).not.toBeNull();
     expect(container.querySelector("svg text")).toBeNull();
     expect(container.querySelector("svg circle")).toBeNull();
 
