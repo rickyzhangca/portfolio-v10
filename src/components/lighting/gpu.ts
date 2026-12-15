@@ -125,7 +125,7 @@ export const drawQuad = (
   context: GPUCanvasContext,
   pipeline: GPURenderPipeline,
   bindGroup: GPUBindGroup,
-  pixelSize: { height: number; width: number }
+  pixelSize: { height: number; width: number; inset?: number }
 ) => {
   if (canvas.width !== pixelSize.width || canvas.height !== pixelSize.height) {
     canvas.width = pixelSize.width;
@@ -146,6 +146,15 @@ export const drawQuad = (
   });
   pass.setPipeline(pipeline);
   pass.setBindGroup(0, bindGroup);
+  const { inset } = pixelSize;
+  if (inset) {
+    pass.setScissorRect(
+      inset,
+      inset,
+      canvas.width - 2 * inset,
+      canvas.height - 2 * inset
+    );
+  }
   pass.draw(4);
   pass.end();
   if (!sharedEncoder) {

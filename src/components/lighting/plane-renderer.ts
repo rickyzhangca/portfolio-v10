@@ -73,9 +73,9 @@ export const attachPaperPlane = async (
     shadowAtlasView,
     shadowDepthTexture,
     shadowDepthView,
+    shadowReadBindGroup,
     shadowReadBindGroups,
-  } = createShadowAtlas(gpu.device, group1Layout, shadowFilterPipelines);
-  const [, , shadowReadBindGroup] = shadowReadBindGroups;
+  } = createShadowAtlas(gpu.device, group1Layout);
   const passOptions = {
     filteredShadowViews,
     meshPipeline,

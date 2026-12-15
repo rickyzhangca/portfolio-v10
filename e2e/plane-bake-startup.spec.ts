@@ -13,6 +13,38 @@ test.skip(
   "requires desktop WebGPU"
 );
 
+test("plane reconstruction keeps both blur targets at one light tile", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (!window.GPUDevice) {
+      return;
+    }
+    const create = GPUDevice.prototype.createTexture;
+    const tiles: number[][] = [];
+    Object.assign(window, { planeTiles: tiles });
+    GPUDevice.prototype.createTexture = function (descriptor) {
+      const texture = create.call(this, descriptor);
+      if (texture.label === "Plane shadow coverage") {
+        tiles.push([texture.width, texture.height]);
+      }
+      return texture;
+    };
+  });
+  await page.goto("/");
+  await waitForCanvasEntrance(page);
+  test.skip(
+    !(await page.getByRole("radiogroup", { name: "Color scheme" }).count()),
+    "WebGPU adapter unavailable"
+  );
+  await expect
+    .poll(() => page.evaluate(() => Reflect.get(window, "planeTiles")))
+    .toEqual([
+      [192, 144],
+      [192, 144],
+    ]);
+});
+
 test("the desk fetches the second paper plane bake only when selected", async ({
   page,
 }) => {

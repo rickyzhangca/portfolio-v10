@@ -134,8 +134,17 @@ export const attachId1 = async (
       packStudioRig(frame.rig, data, RIG_OFFSET);
       packReceiverProxies(frame.shadows, data, CASTERS_OFFSET);
       gpu.device.queue.writeBuffer(buffer, 0, data);
+      // Only the fallback shadow needs the margin. Keep one backing pixel
+      // for chassis antialiasing, accounting for independent axis rounding.
+      const scale = Math.min(
+        frame.pixelWidth / (frame.width + 2 * frame.margin),
+        frame.pixelHeight / (frame.height + 2 * frame.margin)
+      );
       drawQuad(gpu, canvas, context, pipeline, getGroup(frame.rig.oakDesk), {
         height: frame.pixelHeight,
+        inset: frame.drawDeskShadow
+          ? 0
+          : Math.max(0, Math.floor(frame.margin * scale) - 1),
         width: frame.pixelWidth,
       });
     },

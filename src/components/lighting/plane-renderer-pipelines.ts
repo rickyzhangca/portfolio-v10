@@ -57,17 +57,18 @@ export const createPlanePipelines = async (
     bindGroupLayouts: [group0Layout, group1Layout],
   });
   const shadowFilterPipelines = await Promise.all(
-    ["fsShadowFilterX", "fsShadowFilterY"].map((entryPoint) =>
-      gpu.device.createRenderPipelineAsync({
-        fragment: {
-          entryPoint,
-          module,
-          targets: [{ format: "r16float" }],
-        },
-        layout: mainPipelineLayout,
-        primitive: { topology: "triangle-strip" },
-        vertex: { entryPoint: "vsShadow", module },
-      })
+    ["fsShadowResolve", "fsShadowFilterX", "fsShadowFilterY"].map(
+      (entryPoint) =>
+        gpu.device.createRenderPipelineAsync({
+          fragment: {
+            entryPoint,
+            module,
+            targets: [{ format: "r16float" }],
+          },
+          layout: mainPipelineLayout,
+          primitive: { topology: "triangle-strip" },
+          vertex: { entryPoint: "vsShadow", module },
+        })
     )
   );
 

@@ -1,4 +1,9 @@
-import { SHADOW_ATLAS_H, SHADOW_ATLAS_W } from "./plane-renderer-passes";
+import {
+  SHADOW_ATLAS_H,
+  SHADOW_ATLAS_W,
+  SHADOW_TILE_H,
+  SHADOW_TILE_W,
+} from "./plane-renderer-passes";
 import type { VariantBakeTextures } from "./plane-renderer-resources";
 
 /** GPUTextureUsage.RENDER_ATTACHMENT (0x10). */
@@ -8,8 +13,7 @@ const SHADOW_ATLAS_USAGE = 0x14;
 
 export const createShadowAtlas = (
   device: GPUDevice,
-  group1Layout: GPUBindGroupLayout,
-  shadowFilterPipelines: GPURenderPipeline[]
+  group1Layout: GPUBindGroupLayout
 ) => {
   // Dedicated per-surface shadow atlas so two active canvases in one batched
   // frame encoder never overwrite each other's shadow map.
@@ -26,17 +30,19 @@ export const createShadowAtlas = (
   const shadowAtlasView = shadowAtlasTexture.createView();
   const shadowDepthView = shadowDepthTexture.createView();
 
-  const filteredShadowTextures = shadowFilterPipelines.map(() =>
+  const filteredShadowTextures = Array.from({ length: 2 }, () =>
     device.createTexture({
       format: "r16float",
-      size: [SHADOW_ATLAS_W, SHADOW_ATLAS_H],
+      label: "Plane shadow coverage",
+      size: [SHADOW_TILE_W, SHADOW_TILE_H],
       usage: SHADOW_ATLAS_USAGE,
     })
   );
-  const filteredShadowViews = filteredShadowTextures.map((texture) =>
+  const [resolved, horizontal] = filteredShadowTextures.map((texture) =>
     texture.createView()
   );
-  const shadowReadBindGroups = [shadowAtlasView, ...filteredShadowViews].map(
+  // Resolve into A, blur A -> B -> A, then sample A in the main pass.
+  const shadowReadBindGroups = [shadowAtlasView, resolved, horizontal].map(
     (view) =>
       device.createBindGroup({
         entries: [{ binding: 0, resource: view }],
@@ -45,7 +51,8 @@ export const createShadowAtlas = (
   );
   return {
     filteredShadowTextures,
-    filteredShadowViews,
+    filteredShadowViews: [resolved, horizontal, resolved],
+    shadowReadBindGroup: shadowReadBindGroups[1],
     shadowAtlasTexture,
     shadowAtlasView,
     shadowDepthTexture,

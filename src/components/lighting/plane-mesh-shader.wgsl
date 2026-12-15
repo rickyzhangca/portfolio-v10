@@ -22,8 +22,8 @@ import {
 //     triangle buffer onto z = 0 from 16 Vogel-disk area-light samples into a
 //     4 x 4 depth-tested r8unorm shadow atlas — zero multi-layer over-darkening,
 //     zero variant jumps, continuous soft shadows through every fold step!
-//   - Pass 1 (`vsShadow` / `fsShadow`): composites the 16-tile filtered area-
-//     light shadow onto the main 4x MSAA canvas.
+//   - Pass 1 (`vsShadow` / `fsShadow`): composites the resolved and filtered
+//     area-light shadow onto the main 4x MSAA canvas.
 //   - Pass 2 (`vsMesh` / `fsMesh`): 4x MSAA depth-tested double-sided 3D origami
 //     mesh with one shared crisp-white graph-paper sheet, Cycles UV camber/AO/PRT,
 //     Day desk lamp & Nocturne StudioRig HDR + AgX, and all 6 Render passes.
@@ -71,7 +71,7 @@ fn outlinePair(i: u32) -> vec4f { return u.outlines[i]; }
 @group(0) @binding(3) var mapsTex: texture_2d_array<f32>;
 @group(0) @binding(4) var prtTex: texture_2d_array<f32>;
 
-// Bound only in the main render pass (after the offscreen shadow atlas pass finishes).
+// The projected atlas during resolve, then a single coverage tile.
 @group(1) @binding(0) var shadowAtlasTex: texture_2d<f32>;
 
 const PRT_MAX: f32 = 1.35;
@@ -260,14 +260,23 @@ fn vsShadow(@builtin(vertex_index) index: u32) -> ShadowVertexOut {
   return out;
 }
 
-// Reconstruct each light sample before averaging: bilinear filtering alone
-// leaves sixteen distinct silhouette steps across a wide penumbra.
+// All tiles have the same kernel and edge clamp, so the two linear filters
+// can run on the mean coverage instead of on sixteen separate silhouettes.
+@fragment
+fn fsShadowResolve(@builtin(position) pixel: vec4f) -> @location(0) f32 {
+  let tileDim = textureDimensions(shadowAtlasTex) / 4u;
+  var occ = 0.0;
+  for (var i = 0u; i < 16u; i++) {
+    let origin = vec2u(i & 3u, i >> 2u) * tileDim;
+    occ += textureLoad(shadowAtlasTex, origin + vec2u(pixel.xy), 0).r;
+  }
+  return occ / 16.0;
+}
+
 fn filterShadowTile(pixel: vec2f, axis: vec2f) -> f32 {
-  let atlasDim = vec2f(textureDimensions(shadowAtlasTex));
-  let tileDim = atlasDim * 0.25;
-  let tileOrigin = floor(pixel / tileDim) * tileDim;
-  let lo = tileOrigin + vec2f(0.5);
-  let hi = tileOrigin + tileDim - vec2f(0.5);
+  let tileDim = vec2f(textureDimensions(shadowAtlasTex));
+  let lo = vec2f(0.5);
+  let hi = tileDim - lo;
   let scale = max(u.camera.w, 0.1);
   let height = max(u.rotX.w, 0.0);
   let nocturne = clamp(u.rig.stripA.w, 0.0, 1.0);
@@ -280,7 +289,7 @@ fn filterShadowTile(pixel: vec2f, axis: vec2f) -> f32 {
   for (var i = -4; i <= 4; i++) {
     let distance = f32(i) * 0.75;
     let weight = exp(-0.5 * distance * distance);
-    let uv = clamp(pixel + axis * sigma * distance, lo, hi) / atlasDim;
+    let uv = clamp(pixel + axis * sigma * distance, lo, hi) / tileDim;
     coverage += textureSampleLevel(shadowAtlasTex, sheetSampler, uv, 0.0).r * weight;
     weightSum += weight;
   }
@@ -306,21 +315,14 @@ fn fsShadow(in: ShadowVertexOut) -> @location(0) vec4f {
     return vec4f(0.0);
   }
 
-  let atlasDim = vec2f(textureDimensions(shadowAtlasTex));
-  let tileDim = atlasDim * 0.25;
+  let tileDim = vec2f(textureDimensions(shadowAtlasTex));
   let pad = vec2f(1.5) / tileDim;
   let localUv = clamp(
     (in.worldXY - u.viewport.xy) / u.viewport.zw,
     pad,
     vec2f(1.0) - pad,
   );
-  var occ = 0.0;
-  for (var i = 0u; i < 16u; i++) {
-    let tileOrigin = vec2f(f32(i & 3u), f32(i >> 2u)) * 0.25;
-    let uv = tileOrigin + localUv * 0.25;
-    occ += textureSampleLevel(shadowAtlasTex, sheetSampler, uv, 0.0).r;
-  }
-  occ *= 1.0 / 16.0;
+  let occ = textureSampleLevel(shadowAtlasTex, sheetSampler, localUv, 0.0).r;
 
   let deskWorld = vec3f(in.worldXY, 0.0);
   let nocturne = clamp(u.rig.stripA.w, 0.0, 1.0);

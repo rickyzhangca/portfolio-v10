@@ -63,7 +63,9 @@ The lamp's public API stays in `desk-lamp.ts`, with singleton state in `desk-lam
 
 ID-9's card retains its original uncompiled React behavior with `use no memo`; its hook-free DOM rendering helpers are ordinary functions, keeping the original inline React tree. The first split grew its eager output by about 6.4 KB, partly from newly generated memo caches; its explicit `memo` wrapper and control callbacks remain unchanged.
 
-The paper airplane reconstructs its 16 projected area-light silhouettes with a separable Gaussian filter before averaging them. The filter footprint follows the live mesh's maximum transformed height and the projected light-source radius, with sampling clamped inside each atlas tile. Bilinear filtering alone exposed the individual samples as concentric penumbra bands, especially while hovering. Intermediate coverage uses `r16float` to avoid adding quantization steps; the folded mesh, unfolding and flight share this path.
+ID-9 keeps the whole backing surface clear but scissors the draw to the chassis plus one backing pixel for antialiasing once the desk plane owns the shadow. The fallback shadow still uses the full margin.
+
+The paper airplane resolves all 16 projected area-light silhouettes into one 192 × 144 coverage tile before its separable Gaussian filter. The kernel and edge clamp are identical across tiles, so the linear filters commute with the mean up to rounding. Both `r16float` intermediates are tile-sized; the vertical pass reuses the resolve target. Keep the footprint tied to the live mesh's maximum transformed height and projected light-source radius. Bilinear filtering alone exposed concentric penumbra bands, especially while hovering. The folded mesh, unfolding and flight share this path.
 
 Pressing the hovering paper airplane makes a small pullback from its live pose at pointerdown. Keep that target fixed until release or cancellation so a held press does not repeatedly lower the hover height toward the desk.
 

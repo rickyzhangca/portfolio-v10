@@ -341,9 +341,11 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
     let stride = 1.0 + 2.5 * persp * smoothstep(125.0, 430.0, dist - enterDist);
     let budgetStep = persp * (slabDist - dist) / f32(maxSteps - i);
 
+    // Coarse and fine lanes share the base density fetches; only fine
+    // lanes need the erosion octaves.
+    let density = sampleCloudDensity(p, t, wake, inCloud, edgeRush, ascentZ);
     if (!inCloud) {
-      let coarseD = sampleCloudDensity(p, t, wake, false, edgeRush, ascentZ);
-      if (coarseD > 0.002) {
+      if (density > 0.002) {
         inCloud = true;
         zeroRun = 0;
         // Repeatedly backing up at thin edges can exhaust the march
@@ -357,7 +359,6 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
     }
 
     let stepLength = max(fineStep * stride, budgetStep * smoothstep(32.0, 54.0, f32(i)));
-    let density = sampleCloudDensity(p, t, wake, true, edgeRush, ascentZ);
     if (density > 0.0025) {
       zeroRun = 0;
       let h = cloudHeight(p.z);
