@@ -68,12 +68,28 @@ fn cloudHeight(z: f32) -> f32 {
   return clamp(max(z, min(0.36 * CLOUD_Z_MAX, z - bottom)) / CLOUD_Z_MAX, 0.0, 1.0);
 }
 
+// Even a solid shape needs heightProfile > 1 - coverage. Bound the tallest
+// crown (cloudTop = 1); wake only subtracts and the interior blends toward 0.75.
+const COVERAGE_BASE = 0.28;
+const COVERAGE_RANGE = 0.60;
+const COVERAGE_CAP = 0.96;
+const BANK_COVERAGE = 0.75;
+const CROWN_START = 0.52;
+const DECK_CEILING = 0.90;
+const RUSH_CEILING = 0.95;
+const_assert smoothstep(CROWN_START, 1.0, DECK_CEILING) > max(BANK_COVERAGE, COVERAGE_BASE + COVERAGE_RANGE);
+const_assert smoothstep(CROWN_START, 1.0, RUSH_CEILING) > max(BANK_COVERAGE, COVERAGE_CAP);
+
+fn cloudCeiling(rush: f32) -> f32 {
+  return select(RUSH_CEILING, DECK_CEILING, rush == 0.0);
+}
+
 // Evaluates 3D rolling cumulus density at world position p (z = altitude in [0, 420]).
 // All scales advect coherently with the air mass (no stationary clearing holes or mismatched
 // stencil speeds), while divergence-free 3D curl noise sculpts turbulent cauliflower crowns.
 fn sampleCloudDensity(p: vec3f, t: f32, wake: vec2f, detailLevel: bool, edgeRush: f32, ascentZ: f32) -> f32 {
   let h = cloudHeight(p.z);
-  if (h <= 0.001 || h >= 0.999) {
+  if (h <= 0.001 || h >= cloudCeiling(edgeRush)) {
     return 0.0;
   }
 
@@ -87,11 +103,11 @@ fn sampleCloudDensity(p: vec3f, t: f32, wake: vec2f, detailLevel: bool, edgeRush
   let covCoord = vec3f((p.xy - drift) / 3600.0, (p.z + ascentZ) * 0.00025 - t * 0.0012);
   let covSample = textureSampleLevel(cloudVol, repeatSamp, covCoord, 0.0);
   let covNorm = smoothstep(0.14, 0.62, covSample.r);
-  var coverage = clamp(0.28 + 0.60 * covNorm + edgeRush - length(wake) * 0.0014 * h, 0.10, 0.96);
+  var coverage = clamp(COVERAGE_BASE + COVERAGE_RANGE * covNorm + edgeRush - length(wake) * 0.0014 * h, 0.10, COVERAGE_CAP);
 
   // Vary cloud top altitude organically across the sky (low wispy shelves beside tall domes).
   let cloudTop = mix(0.62, 1.0, smoothstep(0.22, 0.78, covSample.g));
-  let heightProfile = smoothstep(0.0, 0.13, h) * (1.0 - smoothstep(cloudTop * 0.52, cloudTop, h));
+  let heightProfile = smoothstep(0.0, 0.13, h) * (1.0 - smoothstep(cloudTop * CROWN_START, cloudTop, h));
   if (heightProfile <= 0.001) {
     return 0.0;
   }
@@ -105,7 +121,7 @@ fn sampleCloudDensity(p: vec3f, t: f32, wake: vec2f, detailLevel: bool, edgeRush
   var shape = textureSampleLevel(cloudVol, repeatSamp, baseCoord, 0.0);
   if (interior > 0.0) {
     let bank = textureSampleLevel(cloudVol, repeatSamp, vec3f(xy / 330.0, boilZ * 1.8), 0.0);
-    coverage = mix(coverage, 0.75, interior);
+    coverage = mix(coverage, BANK_COVERAGE, interior);
     shape = mix(shape, bank, interior);
   }
 
@@ -194,7 +210,7 @@ fn cloudVisibility(p: vec3f, sun: vec3f, t: f32, wake: vec2f, rush: f32, z: f32)
   var depth = 0.0;
   for (var j = 0; j < 6; j++) {
     let sp = p + sun * distances[j];
-    if (sp.z > CLOUD_Z_MAX) { break; }
+    if (sp.z > CLOUD_Z_MAX * cloudCeiling(rush)) { break; }
     depth += sampleCloudDensity(sp, t, wake, j == 0, rush, z) * weights[j];
   }
   let sky = sampleCloudDensity(p + vec3f(0.0, 0.0, 46.0), t, wake, false, rush, z);

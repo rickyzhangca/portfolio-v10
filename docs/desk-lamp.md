@@ -13,6 +13,10 @@ Read this before changing the desk lamp (`desk-lamp.ts`, `DeskLampRoom`), lit su
 - `pnpm render:material [--oak] [--light x,y,z]` compares the production relief shader on Dawn with the unminified Chromium pass used by `compare:bakes`. The default sweep uses four grazing lights. It measures float fields, not the lossless preview files under `test-results/material/` (`--out` overrides it). Defaults: correlation at least 0.999 and RMSE at most 0.00001. This is a slope-decoding comparison, not a full-scene beauty render. Both `test-results` directories are transient: Playwright clears them.
 - `pnpm build && pnpm profile:gpu` profiles Chromium startup and 100 lamp-sweep frames. The JSON distinguishes pipeline creation wall time, allocation counts, base-level texels, buffer writes, draws, dispatches and GPU timestamps when available. Allocation totals are not resident memory. Use the separate uncapped benchmark for comparisons. Neither probe ships to clients.
 
+### Moss cloud bounds
+
+`cloud-raymarch.wgsl` rejects empty space above the tallest possible crown before sampling the noise volumes. The same ceiling stops ascending sunlight rays in both the light grid and direct lighting. The density remap clamps shape to one, so the crown fade must stay below the maximum coverage for any cloud to survive. `const_assert` checks both ceilings against that cutoff. Keep the original camera sample positions and step budget: advancing the starting distance instead changed FP16 contour values in GPU replays.
+
 ### Desktop lighting
 
 The folder main pass specializes `TRANSMISSIVE` at pipeline creation from the presence of optics, not the material name (the glass sleeve has optics too). All six sleeves share one pipeline. Only attaching an opaque folio compiles the other variant. At exactly zero night mix the sleeve skips the strip irradiance and softbox; every nonzero mix still evaluates both for the full transition.
