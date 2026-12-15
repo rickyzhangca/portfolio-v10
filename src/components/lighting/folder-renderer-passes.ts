@@ -1,4 +1,51 @@
+import {
+  FOLDER_CARD_INV_OFFSET,
+  FOLDER_HINGE_OFFSET,
+} from "./folder-renderer-constants";
 import type { FolderFrame } from "./folder-renderer-types";
+
+// Uniforms read by fsCompositeInner and the two blur passes. The hinge angle
+// affects the pocket through cardInv, not directly as it does in the main pass.
+const POCKET_INPUTS = [
+  0,
+  1,
+  11, // size, nocturne
+  42,
+  44,
+  45,
+  46,
+  51, // frost radius, optical tint, article mode
+  ...Array.from(
+    { length: FOLDER_HINGE_OFFSET - FOLDER_CARD_INV_OFFSET },
+    (_, i) => FOLDER_CARD_INV_OFFSET + i
+  ),
+  // Stock width, world centre and desk basis, excluding the room projection.
+  ...Array.from({ length: 7 }, (_, i) => FOLDER_HINGE_OFFSET + 1 + i),
+];
+
+export const createPocketTracker = (data: Float32Array) => {
+  const previous = new Float32Array(POCKET_INPUTS.length);
+  let binding: GPUBindGroup | undefined;
+  return {
+    isStale(group: GPUBindGroup) {
+      if (binding !== group) {
+        return true;
+      }
+      for (let i = 0; i < POCKET_INPUTS.length; i += 1) {
+        if (previous[i] !== data[POCKET_INPUTS[i]]) {
+          return true;
+        }
+      }
+      return false;
+    },
+    record(group: GPUBindGroup) {
+      binding = group;
+      for (let i = 0; i < POCKET_INPUTS.length; i += 1) {
+        previous[i] = data[POCKET_INPUTS[i]];
+      }
+    },
+  };
+};
 
 export const encodeBakePass = (
   encoder: GPUCommandEncoder,

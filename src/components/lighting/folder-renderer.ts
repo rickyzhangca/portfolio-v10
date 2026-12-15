@@ -12,6 +12,7 @@ import { createLiveCardTracker } from "./folder-renderer-live";
 import { loadFolderTextures } from "./folder-renderer-load";
 import {
   createBakeTracker,
+  createPocketTracker,
   encodeBakePass,
   encodeInnerPasses,
   encodeMainPass,
@@ -29,11 +30,7 @@ import { configureCanvas, getFrameEncoder } from "./gpu";
 import { packStudioRig } from "./lighting-rig";
 import { packOakReceiver } from "./oak-receiver";
 
-/**
- * Prepares the 4-pass separable-Gaussian optical pocket compositor over one
- * folder cover (strictly `240 × 340`; only the final pass overhangs it by
- * `FOLDER_CANVAS_MARGIN`).
- */
+/** Only the final pass overhangs the cover by `FOLDER_CANVAS_MARGIN`. */
 export const attachFolder = async ({
   canvas,
   cardPreviews,
@@ -111,6 +108,7 @@ export const attachFolder = async ({
   });
 
   const bake = createBakeTracker();
+  const pocket = getPocket && createPocketTracker(data);
 
   return {
     destroy: () => {
@@ -167,11 +165,11 @@ export const attachFolder = async ({
       }
 
       if (
-        isTransmissive &&
         compositeInnerBindGroup &&
         blurHBindGroup &&
         blurVBindGroup &&
-        innerTempView
+        innerTempView &&
+        pocket?.isStale(compositeInnerBindGroup)
       ) {
         encodeInnerPasses(encoder, {
           blurHBindGroup,
@@ -184,6 +182,7 @@ export const attachFolder = async ({
           innerRawView,
           innerTempView,
         });
+        pocket.record(compositeInnerBindGroup);
       }
 
       encodeMainPass(encoder, context, pipeline, getMain(oak));
