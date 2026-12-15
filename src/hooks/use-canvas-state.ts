@@ -7,6 +7,7 @@ import type {
   ViewportState,
 } from "@/types/canvas";
 import { canvasReducer } from "./use-canvas-state-reducer";
+import { isTouchDesk } from "./use-touch-input";
 
 export { canvasReducer } from "./use-canvas-state-reducer";
 
@@ -37,7 +38,8 @@ const createInitialState = ({
           initialItems,
           window.innerWidth,
           window.innerHeight,
-          options.compact ?? false
+          options.compact ?? false,
+          isTouchDesk()
         )
       : defaultViewportState),
   focusedItemId: null,

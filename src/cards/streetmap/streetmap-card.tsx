@@ -6,6 +6,7 @@ import { MapLighting } from "@/components/lighting/lit-map";
 import { deskLampAtom } from "@/context/atoms";
 import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { whenPageIdle } from "@/hooks/page-idle";
+import { hoverOnly } from "@/hooks/use-touch-input";
 import { FOLD_PARAMS, PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map-fold";
 import { tw } from "@/lib/utils";
 
@@ -108,7 +109,7 @@ export const StreetmapCard = ({
     <div
       className="relative"
       onFocus={prefetch}
-      onPointerEnter={prefetch}
+      onPointerEnter={hoverOnly(prefetch)}
       style={{ height: PANEL_HEIGHT, width: PANEL_WIDTH }}
     >
       {/*

@@ -1,6 +1,30 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { test, waitForCanvasEntrance } from "./fixtures";
 import { centerOf, readCamera } from "./touch-support";
+
+const FLIGHT_MODULE = /\/(?:moss-world|plane-flight-overlay)[.-]/u;
+
+async function startSwipe(page: Page, x: number, y: number) {
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  for (const delta of [30, 60, 90, 120]) {
+    // biome-ignore lint/performance/noAwaitInLoops: ordered swipe samples
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: x - delta, y }],
+    });
+  }
+  return async () => {
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await client.detach();
+  };
+}
 
 test.use({
   colorScheme: "dark",
@@ -64,18 +88,7 @@ test.describe("touch-first tablet", () => {
     await waitForCanvasEntrance(page);
     const start = await readCamera(page);
     const { x, y } = await centerOf(page, "Toggle GitHub");
-    const client = await page.context().newCDPSession(page);
-    await client.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ x, y }],
-    });
-    for (const delta of [30, 60, 90, 120]) {
-      // biome-ignore lint/performance/noAwaitInLoops: ordered swipe samples
-      await client.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [{ x: x - delta, y }],
-      });
-    }
+    const release = await startSwipe(page, x, y);
     await expect
       .poll(async () => (await readCamera(page)).x)
       .toBeLessThan(start.x - 50);
@@ -86,11 +99,42 @@ test.describe("touch-first tablet", () => {
       await folder.evaluate((el) => getComputedStyle(el, "::before").boxShadow)
     ).not.toBe("none");
     await expect(page.locator("[data-lamp-room]")).toHaveCount(0);
-    await client.send("Input.dispatchTouchEvent", {
-      type: "touchEnd",
-      touchPoints: [],
+    await release();
+  });
+
+  test("panning from the plane does not warm a flight, but tapping opens it", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "CDP touch injection");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const flights: string[] = [];
+    page.on("request", (request) => {
+      if (FLIGHT_MODULE.test(request.url())) {
+        flights.push(request.url());
+      }
     });
-    await client.detach();
+    await page.goto("/");
+    await waitForCanvasEntrance(page);
+    const plane = page.locator("[data-paper-plane]");
+    const center = () =>
+      plane.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      });
+    const { x, y } = await center();
+    const start = await readCamera(page);
+    const release = await startSwipe(page, x, y);
+    await release();
+    await expect
+      .poll(async () => (await readCamera(page)).x)
+      .toBeLessThan(start.x - 50);
+    await expect(plane).toBeVisible();
+    expect(flights).toEqual([]);
+    await plane.tap();
+    await expect(
+      page.getByRole("dialog", { name: "Moss World" })
+    ).toBeVisible();
   });
 });
 

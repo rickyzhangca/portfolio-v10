@@ -12,6 +12,7 @@ import type { ProfilePicCardContent } from "@/cards/registry";
 import type { BadgeSurface } from "@/components/lighting/badge-renderer-types";
 import { LampDeskContext } from "@/components/lighting/use-lamp-desk";
 import { deskLampAtom } from "@/context/atoms";
+import { hoverOnly } from "@/hooks/use-touch-input";
 import { tw } from "@/lib/utils";
 
 interface ProfilePicCardProps {
@@ -102,7 +103,7 @@ const ProfilePicCardComponent = ({ content }: ProfilePicCardProps) => {
       <motion.div
         className="relative h-full w-full cursor-pointer"
         onClick={handleTap}
-        onPointerEnter={warmPhoto}
+        onPointerEnter={hoverOnly(warmPhoto)}
         style={{ perspective: "1000px" }}
         whileHover={{ scale: 1.1 }}
       >

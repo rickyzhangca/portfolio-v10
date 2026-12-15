@@ -11,6 +11,8 @@ const DEFAULT_CARD_HEIGHT = 360;
 const DEFAULT_CARD_WIDTH = 240;
 const DEFAULT_FUN_COVER_HEIGHT = 156;
 const MIN_START_PADDING = 32;
+// Keep the first row clear of the dense part of the fixed notice's 160px fade.
+const TABLET_START_PADDING = 96;
 
 export const getSceneBounds = (
   items: readonly CanvasItem[]
@@ -51,7 +53,8 @@ export const getInitialCanvasViewport = (
   items: readonly CanvasItem[],
   viewportWidth: number,
   viewportHeight: number,
-  compact: boolean
+  compact: boolean,
+  touchDesk = false
 ): ViewportState => {
   const bounds = compact ? null : getSceneBounds(items);
   if (!bounds) {
@@ -69,7 +72,9 @@ export const getInitialCanvasViewport = (
       Math.round(sidePadding >= 0 ? sidePadding - bounds.left : 0)
     ),
     positionY: Math.max(
-      Math.ceil(MIN_START_PADDING - bounds.top),
+      Math.ceil(
+        (touchDesk ? TABLET_START_PADDING : MIN_START_PADDING) - bounds.top
+      ),
       Math.round(
         viewportHeight >= sceneHeight
           ? (viewportHeight - sceneHeight) / 2 - bounds.top

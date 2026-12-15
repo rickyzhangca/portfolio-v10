@@ -4,6 +4,14 @@ import { COARSE_POINTER_QUERY } from "@/lib/canvas-layout";
 /** How long after a touch pointer ends that mouse events count as its echo. */
 export const SYNTHETIC_MOUSE_WINDOW_MS = 1000;
 
+// A finger entering a card may just be starting a pan. Taps load on activation.
+export const hoverOnly =
+  (warm: () => void) => (event: Pick<PointerEvent, "pointerType">) => {
+    if (event.pointerType !== "touch") {
+      warm();
+    }
+  };
+
 type MouseEventWithCapabilities = MouseEvent & {
   sourceCapabilities?: { firesTouchEvents?: boolean } | null;
 };

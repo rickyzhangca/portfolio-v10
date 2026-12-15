@@ -12,6 +12,7 @@ import { createCarGlow } from "@/components/lighting/car-glow";
 import { warmTimeMachine } from "@/components/time-machine/load-time-machine";
 import { deskLampAtom } from "@/context/atoms";
 import { useCanvasSession } from "@/context/canvas-session";
+import { hoverOnly } from "@/hooks/use-touch-input";
 import { AnalyticsEvents, track } from "@/lib/analytics";
 import { tw } from "@/lib/utils";
 import type { Trip } from "./flux-charge";
@@ -29,13 +30,7 @@ interface TimecarCardProps {
   obscured?: boolean;
 }
 
-/**
- * A toy time machine, seen from above and a little from its side. Resting
- * the pointer on it (or focusing it) charges it up; clicking it sends it off
- * in a flash on burning tyres and opens the time machine. It comes back as
- * the camera approaches the desk. A drag only moves it. Under the desk lamp
- * it is relit with WebGPU.
- */
+/** Hover or keyboard focus charges the car. A click opens the time machine. */
 export const TimecarCard = ({
   content,
   obscured = false,
@@ -164,7 +159,7 @@ export const TimecarCard = ({
       onBlur={handleBlur}
       onClick={handleClick}
       onFocus={handleFocus}
-      onPointerEnter={startCharging}
+      onPointerEnter={hoverOnly(startCharging)}
       onPointerLeave={stopCharging}
       ref={buttonRef}
       style={{ height: HEIGHT, width: WIDTH }}

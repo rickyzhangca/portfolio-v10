@@ -30,13 +30,6 @@
   animation: experience-notice-in 600ms ease-out backwards;
 }
 
-/* The wide desk can start just 32px below the notice. */
-@media (min-width: 640px) {
-  .experience-notice[data-experience-gap="mobile"] {
-    padding-bottom: 24px;
-  }
-}
-
 .experience-notice-hidden {
   opacity: 0;
 }

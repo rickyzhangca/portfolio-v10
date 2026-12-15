@@ -128,7 +128,6 @@ export const FunProjectGroup = ({
           onKeyDown={togglePress.onKeyDown}
           onPointerCancel={togglePress.onPointerCancel}
           onPointerDown={togglePress.onPointerDown}
-          onPointerEnter={warmMossWorld}
           onPointerUp={togglePress.onPointerUp}
           ref={cardButtonRef}
           role="button"

@@ -29,11 +29,11 @@ export const usePaperPlanePointer = (
   } = core;
   const handlePointerEnter = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
-      onWarmProjects?.();
-      loadPlaneFlightOverlay().catch(() => undefined);
       if (event.pointerType === "touch" || away || flight !== null) {
         return;
       }
+      onWarmProjects?.();
+      loadPlaneFlightOverlay().catch(() => undefined);
       if (!prefersReducedMotion()) {
         const { offsets } = measurePlaneClearance(
           planeRef.current,
