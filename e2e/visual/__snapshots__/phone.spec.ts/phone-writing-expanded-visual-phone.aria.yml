@@ -98,37 +98,27 @@
       - listitem: 3D printing
 - button "Open about":
   - article:
-    - heading "Make designs happen" [level=1]
-    - paragraph: I'm a design engineer working on design systems and tooling, with a background in fintech and dev tools. I help designers and engineers move faster together.
-    - heading "What got me here?" [level=2]
-    - paragraph: I designed my first UI in grade 8, and knew right away it was what I wanted to do for the rest of my life. I also loved programming, though for a long time I didn't know how to combine the two.
+    - heading "I have fun designing" [level=1]
+    - paragraph: I'm Ricky, a design engineer at GitHub. I work on design systems and tools for people who design and build software.
+    - paragraph: I designed my first UI in grade 8 and knew almost immediately that I wanted to do this for the rest of my life. I also loved programming, though for a long time I wasn't quite sure how the two interests fit together.
     - paragraph:
-      - text: Then I read
+      - text: Then I came across
       - link "Prototyping a Smoother Map":
         - /url: https://medium.com/google-design/google-maps-cb0326d165f5
-      - text: by a Google UX engineer, and got hooked on the idea of working across design and engineering.
-    - heading "What is design engineering to me?" [level=2]
-    - paragraph: To me, it is about making designs happen and delivering experiences in their best form.
-    - paragraph: Good designs often get left on the shelf because of technical uncertainty or a lack of buy-in, and over time that drains designers. Other times they get built, but lose the details along the way and turn into mediocre software.
-    - paragraph: Sometimes it's also just faster and better to design in code. I jump between Figma and code all the time depending on what the work needs. I use Figma to explore open-ended problems, and I write code to build prototypes people can actually try, and to ship the real thing.
-    - paragraph: I care about holding a designer's bar for quality while having an engineer's control over how things are built, and picking the right tool for the job.
-    - heading "Good software should be beautiful" [level=2]
-    - paragraph: Beauty is the natural outcome of solving problems well and taking care with the details.
-    - paragraph: Craft shows how much the people behind a product cared about making it. Look and feel is also the quickest way for users to judge the quality of software and decide whether they trust it.
-    - heading "How I like to work" [level=2]
-    - list:
-      - listitem:
-        - strong: Iterate in small steps
-        - text: ": Consistent small wins beat draining our momentum in endless back-and-forth. Keep shipping."
-      - listitem:
-        - strong: Own the problem
-        - text: ": I like being the DRI on a problem area and seeing it through end to end."
-      - listitem:
-        - strong: Be trusted
-        - text: ": Not by being perfect, but by owning my work. If something's wrong, I'll fix it. If something's bad, I'll unship it."
-      - listitem:
-        - strong: Remote-first, non-corporate teams
-        - text: ": Life is short. Energy spent commuting is better spent building things we're proud of with ambitious people."
+      - text: ", written by a UX engineer at Google. I was fascinated by how much deeper a designer's understanding of a problem could be when they had the engineering skills to explore it themselves, and how much more of the final experience they could own."
+    - paragraph: That was when I knew what kind of designer I wanted to become.
+    - heading "Design systems" [level=2]
+    - paragraph: At Mosaic, my first job out of school, I got to try a little bit of everything. I designed interfaces for 3D printers, conducted user research, and worked on branding, packaging, and marketing.
+    - paragraph: Building our design system was the most rewarding of all. It was also the work that had the greatest and most lasting impact. Long after I'd moved on to other projects, the things I'd built were still shaping how we designed and developed new products.
+    - paragraph: I've been drawn to systems work ever since.
+    - paragraph: I love the feeling of reducing entropy in a system. Especially when it becomes capable of doing more, yet there's less to understand and maintain. I find order and simplicity deeply calming.
+    - paragraph: Design systems are one of my favorite ways to bring that kind of order to software.
+    - heading "Beautiful software" [level=2]
+    - paragraph: I have a soft spot for beautiful software.
+    - paragraph: Every now and then I'll come across a little detail in an app that makes me smile, partly because of the detail itself, and partly because I know someone went out of their way to put it there.
+    - paragraph: Little details like these rarely drive business growth. If anything, that makes me appreciate them even more.
+    - paragraph: I think there's something wonderful about being able to feel someone's love for their craft through a piece of software, without ever having met them.
+    - paragraph: I hope you can feel some of mine, too.
 - button "Toggle Thoughts folder" [expanded]:
   - paragraph: Thoughts
 - link "Read What's next for design teams":
@@ -182,46 +172,47 @@
   - article:
     - paragraph:
       - time: /Feb \d+, \d+/
-      - text: · 8 min read
+      - text: · 6 min read
     - heading "Ephemeral Design" [level=2]
-    - paragraph: /Since \d+, I haven't seen a single Figma file that stayed up to date as a full replica of a product's UI\. The only thing still carefully maintained is the design system\. Every other design file gets opened when someone needs it and set aside when they're done\./
-    - paragraph: At first I thought teams were just being lazy. Then I noticed almost every team works this way, and the ones that do haven't gotten worse. Many of them move faster. I started to think the design process was finding a better shape on its own.
-    - paragraph: I call this Ephemeral Design. Design files go back to being drafts and communication tools, the design system is the only asset worth maintaining long term, and designers and engineers work together around the code.
-    - heading "Two sources of truth" [level=2]
-    - paragraph: "For a long time, teams treated it as best practice to maintain two high-fidelity versions of the product: one in Figma and one in code. Figma held the intent, what the product should look like. Code held the implementation, what the product actually looks like and how it works."
-    - paragraph: That made sense when code was expensive. Changing code was slow and costly, so you simulated everything in cheap design files before writing any. But the simulations kept getting more detailed. Designers started drawing every state, every response and every logic branch at pixel level, which amounts to building a parallel universe next to the code.
-    - paragraph: However high its fidelity, a design file is still a simulator. It has no real network latency, no messy real data, no browser rendering and no screen reader feedback. Users interact with the code, and only the code contains every detail of the system.
-    - paragraph: Keeping that parallel universe running is expensive. The most common cost is designers going back after a feature ships to update Figma so it matches the implementation. That work creates no value for users. Its only purpose is to make the design file still look like the truth.
-    - paragraph: High-fidelity mockups also hide implementation complexity. An input that looks simple in Figma may involve backend validation, error states and compatibility with legacy systems. A polished static mockup suggests that every decision has already been made, so engineers hold back technical objections early, then have to raise them later, and the process gets messy. Both sides spend their time explaining details like "this shadow can't be rendered on Android" or "this data isn't available when the list first loads."
-    - paragraph: Drift is unavoidable too. Small fixes, copy tweaks and edge-case workarounds go straight into PRs every day without touching Figma. Even within the same codebase, product UI constantly drifts away from its own design system. A separate replica in Figma has no chance of keeping up.
-    - paragraph: Design and engineering often end up in something like a cold war. Designers add Dev Mode annotations, variables and tokens in Figma to get more control over the implementation. Engineers, under pressure to ship, ignore that complexity and build something that looks close enough in code. When a bug shows up, people first argue about whether the design file or the code is wrong, and the broken user experience comes second.
-    - heading "Figma got heavy" [level=2]
-    - paragraph: The variables, modes and prototyping logic Figma has added in recent years were meant to close the gap between design and code. On many teams, the result was an over-engineered design system.
-    - paragraph: Designers are now expected to think like software architects, keeping dependency trees in their heads and managing variable mappings across scenarios. Their attention moves from the user experience to system maintenance, and a lot of their time goes into fixing broken variable bindings and conflicting component properties. They end up working like Figma admins.
-    - paragraph: This logic is also fragile. When you refactor code, the IDE, linting and tests have your back. In Figma, renaming a low-level variable can silently break hundreds of component connections across every team, with no error at all, until someone opens a file and finds the damage. Rolling back is much harder than in
+    - paragraph: /Since \d+, I haven't seen a single Figma file that mirrors a product's entire UI and stays up to date\. The only thing people still take care to maintain is usually the design system\. For everything else, people start a new file when they need one and set it aside when they're done\./
+    - paragraph: I do the same. In fact, from what I've seen, the best designers and design teams work exactly this way.
+    - heading "How long should a design file last?" [level=2]
+    - paragraph: Designers use Figma for all sorts of things. Sometimes you have an idea and want to see what it looks like. Sometimes you're talking through a problem with a few people and realize it's easier to draw it than to explain it. Other times you've already decided to build a feature and need to work through the details before handing it off to an engineer.
+    - paragraph: Some of these files stay in use for months. Others have served their purpose in under an hour.
+    - paragraph: But for a long time, we expected a lot from our design files. Besides helping us design what we'd build next, we wanted them to give us an accurate picture of the entire product at any given moment. Every time a feature shipped, designers would go back and update Figma with all the changes made during development.
+    - paragraph: That's much harder than it sounds. On a product that's still in active development, changes go straight into PRs every day, many without a designer ever getting involved. Even the UI in a single codebase gradually drifts away from its own design system. What chance does a copy stand if it's maintained by hand by a different group of people in a different tool?
+    - paragraph: And when you actually need to know what a feature looks like today, the most reliable way to find out has always been to open the product and look.
+    - heading "Programming in Figma" [level=2]
+    - paragraph: Over the past few years, more and more concepts I used to encounter only when writing code have found their way into Figma. With variables, modes, conditionals, and expressions on top of components, variants, and auto layout, you can now build some pretty sophisticated systems in Figma.
+    - paragraph: As someone who works on design systems, I actually love this stuff. There's something deeply satisfying about untangling the relationships between a whole set of components and variables and getting them to behave as expected in all sorts of situations.
+    - paragraph: But I find myself wondering more and more how much of it anyone actually uses.
+    - paragraph: When you build a component in Figma, a good chunk of your time can go into making it work across different kinds of content, sizes, states, and use cases. If hundreds of designers are going to use it tens of thousands of times, that's time well spent.
+    - paragraph: But often we put much the same effort into a mockup we'll only use a handful of times. We spend ages getting it to resize properly when we drag the edge of the frame, and nobody else ever drags that edge.
+    - paragraph: When it's time to build the feature, an engineer has to solve all those problems again in code.
+    - heading "Code can be a draft, too" [level=2]
 - link "Read Verification asymmetry":
   - /url: /writing/en/verification-asymmetry
   - article:
     - paragraph:
       - time: /Jul 1, \d+/
-      - text: · 6 min read
+      - text: · 3 min read
     - heading "Verification asymmetry" [level=2]
-    - paragraph: My first job was designing the UI for a few 3D printers. I shared every version and every iteration with the team. But there was no way to put those screens on the actual machines, so nobody could use them. People looked at static Figma screens, imagined the rest, and gave me some light feedback.
-    - paragraph: Later, as engineers built the UI piece by piece, I started to see that some of my designs didn't work well for users, and others could have been better. I hadn't seen any of it coming while designing. Nobody could have told me, and I had no way to verify it myself. By then, redesigning was expensive. I could make the designs. I just couldn't tell if they were good, so it was hard to get better.
-    - paragraph: At the time I thought I just lacked experience. Then I started writing code myself, and noticed that software engineers rarely have this problem. A feature might take a week to build, but tests tell you in minutes whether it works, and you can run them whenever you want. With test-driven development, you even start with a clear target. So engineers keep improving their work, and themselves along the way.
-    - paragraph: "In software engineering, verifying is often easier than building. Design often works the other way: making something is easy compared to knowing whether it's good. I call this verification asymmetry."
-    - paragraph: "Take two extremes. A login page is easy to make and easy to verify. People can either log in or they can't, and we know which analytics to watch to confirm it works. A landing page is hard on both counts. It takes real creativity, and whether it works only shows in the data after a while, tangled with so many other factors that it's hard to attribute. Most design work sits somewhere in between, but leans the same way: verifying takes more effort and more time than making."
-    - heading "Why design reviews go in circles" [level=2]
-    - paragraph: The most direct cost of this asymmetry is the design review. Reviews are slow, and they rarely produce good decisions.
-    - paragraph: Everyone looks at static screens or a simple prototype and imagines what it would feel like to use. Each person imagines something different. Everyone can explain their reasoning, and nobody can prove they're right. The meeting runs long, people run out of energy, someone makes one more revision, and next week it starts again.
-    - paragraph: We usually blame this on design being subjective. I think subjectivity is fine. User experience is a subjective feeling, after all. The problem is that nobody has used the thing yet, so all those feelings are imagined.
-    - paragraph: "When nobody has used it, the only thing left to verify a design with is the taste you built up beforehand. Taste is a prediction: someone experienced looks at a design and can roughly guess how it will feel to use. It comes from years of watching, using all kinds of products and working on projects, a bit like a model trained on a lot of examples."
-    - paragraph: If you're lucky, someone on the team has good taste. Obviously that isn't always the case. And without anything better to go on, decisions tend to follow seniority.
-    - heading "Another way" [level=2]
-    - paragraph: It doesn't have to be like this. Teams can build better workflows, and at Wealthsimple I saw something completely different.
-    - paragraph: While we designed and built, changes showed up live in the real Wealthsimple app on our own phones. We'd make a change and feel it right away. If you wanted a coworker to try it on their phone, you didn't even need a PR review. They scanned a QR code and they were in.
-    - paragraph: "Some problems show up the moment you hold the phone: how an animated gradient looks under indoor light and in sunlight, or whether a transition feels snappy. Others take days to surface, like an order flow with enough steps to feel tedious, until using it stops being enjoyable."
-    - paragraph: So everyone dogfooded every day. We used many features for weeks or even months before rollout. After launch, we were all on Reddit reading what users said, and we enjoyed it, because it meant seeing people talk about what we'd made. Even the complaints were fun.
+    - paragraph: My first job was designing the UI for a few 3D printers.
+    - paragraph: I shared every iteration with the team. We'd look at a few screens in Figma and imagine what it'd be like to use them on a printer. They'd give me feedback, and I'd revise the design.
+    - paragraph: I finally got to try my designs when the engineers got the UI running on the printers. Some things didn't work nearly as well as I'd imagined. By then, changes were expensive.
+    - paragraph: What bothered me more was that I hadn't seen many of those problems coming. I knew I lacked experience. But how was I supposed to get that experience if I kept working this way?
+    - paragraph: When I started writing code, I envied software engineers for one thing. It's often much easier to check an answer than to come up with one. Tests won't tell you whether your architecture is any good. But in a few minutes they can tell you if a feature you spent a week building works as expected in the cases you care about.
+    - paragraph: In design, it's often the reverse. It doesn't take long to come up with a few alternatives. Finding out which one works best can take much longer. Sometimes you never find out. I call this verification asymmetry.
+    - heading "Taste" [level=2]
+    - paragraph: Take the printers. I couldn't very well ask the engineers to build every version of the UI and have everyone try them all just to decide which one to build.
+    - paragraph: I think taste is a core design skill because it helps us overcome verification asymmetry. Even before you build something, you have a sense of how it will feel to use. That helps you decide which ideas are worth testing and which ones you can drop right away.
+    - heading "At Wealthsimple" [level=2]
+    - paragraph: One thing I loved about designing at Wealthsimple was how easy it was to find out where I was wrong.
+    - paragraph: Changes we made on our computers showed up live in the Wealthsimple app on our own phones. If you wanted a coworker to try something, you didn't even have to wait for a PR review. All they had to do was scan a QR code.
+    - paragraph: Some things you could tell as soon as you picked up your phone. How did an animated gradient look under indoor lighting versus out in the sun? Did a transition feel snappy enough? You'd tweak something, pick up the phone again, and go through several versions in no time.
+    - paragraph: We used Wealthsimple to manage our own money, so we were dogfooding every day. We'd used many features for weeks or even months before we rolled them out to customers.
+    - paragraph: After a launch, we loved scrolling through Reddit to see what people were saying. It was fun to see people talking about something we'd made, even when they were complaining about it.
+    - paragraph: As a design engineer, one thing I'd like to do is make it easier for everyone on the team to test their judgment early and often.
 - button "Close":
   - img
 - heading "Ricky Zhang - Design Engineer" [level=1]

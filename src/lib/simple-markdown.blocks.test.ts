@@ -82,23 +82,13 @@ describe("parseSimpleMarkdown", () => {
     const blocks = parseSimpleMarkdown(aboutContent);
 
     expect(blocks[0]).toEqual({
-      children: [{ type: "text", value: "Make designs happen" }],
+      children: [{ type: "text", value: "I have fun designing" }],
       level: 1,
       type: "heading",
     });
 
     const headings = blocks.filter((block) => block.type === "heading");
-    expect(headings).toHaveLength(5);
-
-    const list = blocks.find((block) => block.type === "list");
-    expect(list?.type).toBe("list");
-    if (list?.type === "list") {
-      expect(list.items).toHaveLength(4);
-      expect(list.items[0][0]).toEqual({
-        children: [{ type: "text", value: "Iterate in small steps" }],
-        type: "strong",
-      });
-    }
+    expect(headings.map((heading) => heading.level)).toEqual([1, 2, 2]);
 
     const linkParagraph = blocks.find(
       (block) =>
